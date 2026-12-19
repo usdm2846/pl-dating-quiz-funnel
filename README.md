@@ -55,7 +55,8 @@ flowchart LR
 - [x] Рыночный анализ PL Dating Push + спецификация S2S-трекинга
 - [x] Креативная дирекция и боевая матрица **4 ЦА × 8 Push-креативов** (`creatives/propellerads/icons/` `192x192` + `creatives/propellerads/banners/` `720x480` и `360x240`)
 - [x] Высококонверсионный польский квиз-преленд `Blisko` + A/B варианты (`?v=a` / `?v=b`) + 20 городов в польском падеже + Back-button монетизация + студия превью (`?preview=ads`)
-- [ ] Подстановка живых ссылок BeMob/Trafee в `src/config/campaign.json` и деплой на Cloudflare Pages / Vercel *(после апрува Trafee)*
+- [x] Продакшен-деплой на Vercel: **`https://blisko-pl.vercel.app/`** (демо с Message Match: `https://blisko-pl.vercel.app/?city=Warszawa&name=Maja&v=a`)
+- [ ] Подстановка живых ссылок BeMob / Top-5 CPA (AdsEmpire, Cpamatica, LosPollos, iMonetizeIt, Trafee) в `src/config/campaign.json` *(после апрува)*
 
 ## Быстрый старт и деплой
 
