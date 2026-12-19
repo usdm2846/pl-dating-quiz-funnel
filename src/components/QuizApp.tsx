@@ -574,14 +574,14 @@ export function QuizApp({ ctx }: QuizAppProps) {
                       <img
                         src={p.avatarWebp}
                         alt={`${p.name}, ${p.age}`}
-                        width={isTop ? 66 : 56}
-                        height={isTop ? 66 : 56}
+                        width={isTop ? 64 : 56}
+                        height={isTop ? 64 : 56}
                         className={`${
-                          isTop ? 'h-[66px] w-[66px]' : 'h-[56px] w-[56px]'
+                          isTop ? 'h-[58px] w-[58px] sm:h-[66px] sm:w-[66px]' : 'h-[54px] w-[54px] sm:h-[58px] sm:w-[58px]'
                         } shrink-0 rounded-[14px] object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]`}
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-1.5">
                           <p className="truncate text-[15px] font-bold text-[#F5EFEA]">
                             {p.name}, {p.age}
                           </p>
@@ -590,7 +590,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
                           </span>
                         </div>
 
-                        <div className="mt-0.5 flex flex-nowrap items-center gap-1.5 overflow-hidden text-[11px] whitespace-nowrap">
+                        <div className="mt-0.5 flex flex-nowrap items-center gap-1 overflow-hidden text-[11px] whitespace-nowrap">
                           <span className="font-semibold text-[#7BC79A]">Online</span>
                           <span className="text-[#9E8E85]">·</span>
                           <span className="font-mono-tabular text-[#9E8E85]">{p.distanceKm}</span>
