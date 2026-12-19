@@ -40,17 +40,22 @@
 
 ---
 
-## 2. Таблица соответствия макросов
+## 2. Таблица соответствия макросов (BeMob <-> Top-5 Dating CPA & PropellerAds)
 
-| Платформа | Уникальный ID клика | Выплата / Цена | Зона / Источник | Город |
-| :--- | :--- | :--- | :--- | :--- |
-| **PropellerAds (исходящие)** | `${SUBID}` | `{cost}` | `{zoneid}` | `{city}` |
-| **BeMob (входящие / внутренние)** | `{externalId}` (вх.) -> `{clickid}` (внутр.) | `{payout}` | `{custom1}` (`zoneid`) | `{city}` |
-| **Trafee (входящие в Smartlink)** | `track={clickid}` | — | `sub1={zoneid}` *(опц.)* | авто по IP |
-| **Trafee (исходящий Postback)** | `{track}` | `{sum}` | — | — |
-| **PropellerAds (входящий Postback)** | `visitor_id={externalId}` | `payout={payout}` | — | — |
+| Платформа | Параметр Click ID в Offer URL (из BeMob) | Исходящий Postback URL (вставляется в ПП / трекер) | Примечание |
+| :--- | :--- | :--- | :--- |
+| **PropellerAds (вх. в BeMob)** | `subid=${SUBID}&zoneid={zoneid}&cost={cost}&city={city}` | `http://ad.propellerads.com/conversion.php?aid=<AID>&pid=&tid=<TID>&visitor_id={externalId}&payout={payout}` | Вставляется в BeMob -> Traffic Sources -> PropellerAds |
+| **AdsEmpire** *(BeMob template)* | `&clickid={clickId}` | `https://<BEMOB_DOMAIN>/postback?cid={clickid}&payout={payout}` | Удалить `&txid=OPTIONAL&status=OPTIONAL` |
+| **Cpamatica** *(BeMob template)* | `&subid={clickId}` | `https://<BEMOB_DOMAIN>/postback?cid={click_id}&payout={payout}&txid={transaction_id}&status={status}` | Сверить токен (`subid=` vs `click_id=`) в Get Link |
+| **LosPollos** *(BeMob template)* | `&cid={clickId}` | `https://<BEMOB_DOMAIN>/postback?cid={cid}&payout={sum}` | Обязательно удалить `&txid=OPTIONAL&status=OPTIONAL` |
+| **iMonetizeIt** *(BeMob template)* | `&click_id={clickId}` | `https://<BEMOB_DOMAIN>/postback?cid=<click_id>&payout=<payout>` | Угловые скобки `<click_id>` / `<payout>` (сверить в IMI) |
+| **Trafee** *(BeMob template)* | `&track={clickId}` | `https://<BEMOB_DOMAIN>/postback?cid={track}&payout={sum}` | Сверить `{sum}` vs `{payout}` в панели Trafee |
 
-> **Проверка перед запуском:** в личном кабинете Trafee на вкладке **Smartlink / Postback** обязательно сверь названия макросов (у Ucliq/Trafee это `{track}` и `{sum}`, но если в твоей версии панели указано `{payout}` вместо `{sum}` — используй то, что показано в подсказке панели Trafee).
+> **Правило проверки:** для всех 5 партнёрок в BeMob всегда сначала выбирать **Affiliate Networks -> New from template** (BeMob подставляет актуальные системные параметры автоматически), а перед вставкой постбэка сверять названия макросов в подсказке самой партнёрки.
+
+### 2.1. Схема 4-стороннего сплит-теста в BeMob (выбор победителя по `EPC`)
+
+В одной кампании BeMob (`Built-in Flow -> Default Path`) квиз `Blisko` стоит на `100%`, а все апрувнутые сети делят клики с CTA-кнопки поровну (`25% / 25% / 25% / 25%`). В `src/config/campaign.json` ничего менять не нужно — ссылка `https://<BEMOB_DOMAIN>/click/1` остаётся одна, а распределением трафика между партнёрками и отключением аутсайдеров управляет BeMob в реальном времени без передеплоя сайта.
 
 ---
 

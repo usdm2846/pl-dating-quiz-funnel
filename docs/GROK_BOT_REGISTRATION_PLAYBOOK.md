@@ -1,119 +1,222 @@
-# Grok Bot Playbook: Регистрация и онбординг (Trafee + PropellerAds + BeMob)
+# Grok Bot Playbook: Регистрация и онбординг (Top-5 PL Dating CPA + PropellerAds + BeMob)
 
-Этот документ предназначен для автономного агента (**Grok Bot**) или оператора, чтобы пройти регистрацию в партнёрской сети **Trafee**, рекламной сети **PropellerAds** и бесплатном трекере **BeMob** параллельно с разработкой квиза и креативов.
+Этот документ предназначен для автономного агента (**Grok Bot**) или оператора, чтобы параллельно пройти регистрацию в **топ-5 партнёрских сетях под PL Dating SOI** (**AdsEmpire**, **Cpamatica**, **LosPollos**, **iMonetizeIt**, **Trafee**), рекламной сети **PropellerAds** и облачном трекере **BeMob** — для боевого **сплит-теста по реальному `EPC`** без зависимости от одной сетки.
 
-> **P0 АНТИФРОД-ПРЕДУПРЕЖДЕНИЕ (Итог Совета ревьюеров):**  
-> - **НЕ отправляй форму Sign Up в Trafee и PropellerAds с облачного датацентр-IP бота (AWS/GCP/xAI) или headless-браузера!** Если бот создаст аккаунт с датацентр-IP, а потом владелец зайдёт со своего домашнего IP, антифрод Trafee может **заблокировать аккаунт при первом выводе**, а PropellerAds — заморозить депозит `$100` до расширенного KYC.  
-> - **Правильный режим работы:** используй Grok-бота как **копилота в локальном обычном Chrome владельца** (с чистого домашнего/мобильного IP без VPN/прокси) либо бери готовые ответы из этого документа и проходи Sign Up вручную за 3 минуты.  
-> - Если на шаге регистрации появится CAPTCHA, email-код, 2FA, Telegram-подтверждение или KYC — **остановись и подтверди руками владельца**.  
+> **Важно по безопасности и комплаенсу:**  
+> - Регистрируй аккаунты **только с чистого реального IP** (никаких бесплатных VPN/прокси или мультиаккаунтов — все 5 сетей банят аккаунты за прокси/фрод на старте).  
+> - Если на шаге регистрации появится CAPTCHA, email-код, 2FA, Telegram-подтверждение или KYC — **остановись и запроси подтверждение у владельца**.  
 > - Никогда не коммить реальные пароли, API-ключи и приватные кошельки в публичный GitHub.
 
 ---
 
-## Общий профиль медиабайера (использовать при заполнении анкет)
+## Общий профиль медиабайера (использовать во всех анкетах — «взрослое» позиционирование)
 
-- **Роль:** Solo Media Buyer / Performance Affiliate
-- **Целевая вертикаль:** Mainstream & Casual Dating (SOI Smartlink)
-- **Целевое ГЕО:** Poland (`PL`), далее расширение на Tier-2 EU (`CZ`, `SK`, `ES`)
-- **Источник трафика:** Paid Push Notifications & In-Page Push (`PropellerAds`)
-- **Воронка:** Custom Polish interactive quiz pre-lander -> BeMob S2S tracker -> Trafee Dating Smartlink
-- **Стартовый тестовый бюджет:** `$100 – $300` (планируется масштабирование по вайтлисту зон)
+> **Почему это критично:** **AdsEmpire, Cpamatica, LosPollos и iMonetizeIt** жёстче отсеивают новичков, чем Trafee. Не пиши в анкетах «я новичок, тестирую `$100`». Подавайся как **performance media buyer с готовой воронкой, собственным локализованным квиз-прелендом и S2S-трекингом**, который запускает новый ГЕО-тест на Польшу с планом масштабирования.
+
+- **Роль:** Performance Media Buyer / Independent Affiliate
+- **Целевая вертикаль:** Mainstream & Soft Casual Dating (`SOI` — Direct Offers + Smartlink)
+- **Целевое ГЕО:** Poland (`PL`), далее масштабирование на Tier-2 / Tier-1 EU (`CZ`, `SK`, `DE`, `AT`, `CH`, `ES`)
+- **Источник трафика:** Paid Push Notifications & In-Page Push (`PropellerAds`, далее `RollerAds` / `RichAds`), Android Mobile & Desktop отдельно
+- **Воронка:** Custom localized Polish 4-step quiz pre-lander (`Blisko`, Cloudflare Pages / Vercel, `<300ms`) -> BeMob S2S tracker -> Offer / Smartlink
+- **План оборота:** `$150 – $300` initial split-test & zone whitelist -> масштабирование до `$1,000 – $3,000+/mo` на плюсовых связках
 - **Метод выплат:** `USDT (TRC-20)`
-- **Мессенджер для связи с менеджером:** Telegram владельца *(запросить `@username` у владельца перед отправкой формы)*
+- **Мессенджер для связи с менеджером:** Telegram владельца *(запросить `@username` у владельца перед отправкой форм)*
+- **Живой преленд для пруфа менеджеру:** URL задеплоенного квиза `Blisko` *(как только задеплоим на Cloudflare Pages / Vercel — всегда прикладывать менеджеру, это резко повышает % апрува без старых скринов!)*
 
 ---
 
-## Этап 1. Регистрация в Trafee (Приоритет #1 — апрув занимает 24–48 часов)
+## Матрица приоритетов: в какие партнёрки подаваться (Top-5 под PL Dating SOI)
 
-### 1.1. Ссылки
-- Главная / Регистрация паблишера: `https://www.trafee.com/` -> кнопка **Sign Up** / **Registration** (обычно `https://www.trafee.com/signup` или `https://my.trafee.com/registration`)
-- О программе Starter Pack: `https://www.trafee.com/blog/news/best-dating-affiliate-programs-2026-trafee/`
+| Приоритет | Партнёрка | Главная сила в Польше (`PL`) | Ожидаемый апрув | Что запрашивать у менеджера |
+| :---: | :--- | :--- | :---: | :--- |
+| **#1** | **AdsEmpire** | Прямые эксклюзивные EU/PL SOI офферы (`$1.00–$2.50+`) + EU Smartlink | `24–72 ч` (пн–пт) | Топ-2 прямых PL SOI оффера (Mainstream/Casual Mobile) + доступ к Dating Smartlink |
+| **#2** | **Cpamatica** | Свои **in-house** Mainstream-бренды (макс. CR на нашем квизе) + `Flow` Smartlink | `24–48 ч` (пн–пт) | In-house PL Mainstream SOI офферы + настройка `Flow` под PL Push |
+| **#3** | **LosPollos** | Эталонный EU Smartlink под Push/Pop (контрольный бенчмарк `EPC`) | `24–72 ч` (пн–пт) | Доступ к Dating Smartlink (PL / EU Push-friendly) |
+| **#4** | **iMonetizeIt (IMI)** | Сильнейший Smartlink именно под Push (`PropellerAds`), `0%` потерь трафика | `24–48 ч` (пн–пт) | Dating Smartlink (Mainstream/Casual) + опционально прямые PL SOI |
+| **#5** | **Trafee** | Быстрый AI-смартлинк под Android Push + бонус **`+10%`** на 1-ю выплату | `24–48 ч` (пн–пт) | **Starter Pack** (`$50` USDT + `+10%`) + PL Mainstream/Casual Smartlink |
 
-### 1.2. Как заполнить форму регистрации
-| Поле формы | Что указывать |
-| :--- | :--- |
-| **Email** | Рабочий email владельца (Gmail / Proton, без временных почт) |
-| **Login / Nickname** | Латиницей, деловой стиль (например, `pl_push_media` или ник владельца) |
-| **Messenger (Telegram / Skype)** | Реальный Telegram владельца (менеджер Trafee почти всегда пишет туда для активации) |
-| **Vertical / Niche** | `Dating` (Mainstream Dating / Casual Dating Smartlink) |
-| **Traffic Sources** | `Push Notifications`, `In-Page Push`, `Native / Display` (PropellerAds) |
-| **Main GEOs** | `PL` (Poland), Tier-2 EU |
-| **Traffic Description / Comment** | См. готовый скрипт ниже |
-
-### 1.3. Готовые ответы менеджеру Trafee (Copy-Paste)
-
-**Английский вариант (рекомендуется для анкеты и чата с менеджером):**
-> Hi! I'm launching a focused test campaign on Poland (PL) Mainstream/Casual Dating SOI Smartlink.  
-> Traffic source: paid Push & In-Page Push from PropellerAds (separate Android Mobile and Desktop campaigns).  
-> Funnel: custom localized Polish 4-step quiz pre-lander hosted on Cloudflare Pages, tracked via BeMob S2S postback (`{track}` / `{sum}`).  
-> Starting with a `$100` initial zone-testing budget to build a clean whitelist, then scaling profitable zones.  
-> Strictly compliant traffic only — no incentivized traffic, no bots/VPN/proxies, and no restricted messenger traffic.  
-> Could you please approve my account, activate the **Starter Pack** (`$50` min payout in USDT TRC-20 + `+10%` first payout bonus), and confirm the best PL Dating Smartlink vertical (Mainstream vs Casual)?
-
-**Русский вариант (если менеджер русскоязычный — в Trafee много RU-менеджеров):**
-> Привет! Запускаю тестовую связку по Польше (PL) на Dating Smartlink (SOI).  
-> Источник трафика: платные Push и In-Page Push в PropellerAds (отдельные кампании под Android Mobile и Desktop).  
-> Воронка: свой локализованный польский квиз-преленд на 4 вопроса + S2S-трекер BeMob (`{track}` / `{sum}`).  
-> Старт со `$100` на тест и отсев зон по блэклисту, дальше масштабирование на вайтлист.  
-> Трафик строго чистый — без мотивированного, без VPN/прокси/эмуляторов и без запрещённых мессенджеров.  
-> Прошу апрувнуть аккаунт, подключить **Starter Pack** (минималка `$50` на USDT TRC-20 + бонус `+10%` на первую выплату) и подсказать оптимальный Smartlink под PL Push (Mainstream или Casual Dating).
-
-**Если менеджер спросит скриншоты прошлой статистики (частый вопрос):**
-> This is my first paid Push Dating campaign specifically on Trafee (previously worked with web/digital marketing and built my own quiz funnel + BeMob S2S tracking). I am starting with a clean `$100` PropellerAds Push test on Poland (`PL`) and can share live PropellerAds campaign & BeMob tracker screenshots as soon as the first clicks start flowing.
-
-### 1.4. КРАСНЫЕ ЛИНИИ TRAFEE (НИКОГДА НЕ НАРУШАТЬ — БАН БЕЗ ВЫПЛАТЫ)
-За следующие источники и действия Trafee блокирует аккаунт с конфискацией баланса:
-- Запрещённые источники: `Discord`, `WhatsApp`, `Snapchat`, `Kik`, `MeetMe`, `Badoo`, `POF`, `Skout`, `Manhunt.net`.
-- `Proxy / VPN / Tor / Emulators / Headless bots` — **даже самому не тестировать оффер под VPN** (для теста просить у менеджера тестовую ссылку или проверять клик 1 раз без фейковых регистраций).
-- Фейковые / мотивированные регистрации (`Incent`), обещания денег/подарков за регистрацию.
-- Спам-рассылки без opt-in.
-
-### 1.5. Что получить и сохранить после апрува Trafee
-1. **Smartlink URL** (выбрать категорию `Dating` / `Mainstream Dating` — уточнить у менеджера под PL Push).
-2. **Точное имя параметра для Click ID** в Smartlink (обычно `track=` или `sub_source=`, проверить в интерфейсе создания линка Trafee).
-3. **Настройка Global Postback в Trafee**: вставить S2S Postback URL из BeMob (см. Этап 3):
-   ```text
-   https://<YOUR_BEMOB_DOMAIN>/postback?cid={track}&payout={sum}
-   ```
-4. **Платёжные реквизиты**: указать `USDT (TRC-20)` кошелёк владельца и убедиться, что активирован **Starter Pack** (`$50` min payout, 1-я выплата холд 7 дней + `+10%` бонус).
+> **Правило выходных:** если заявки поданы в пятницу вечером / субботу / воскресенье — менеджеры и комплаенс обычно выходят на связь в **понедельник утром**. Не ждать молча: сразу писать в Live Chat кабинета или назначенному AM в Telegram.
 
 ---
 
-## Этап 2. Регистрация в BeMob (Бесплатный облачный S2S-трекер)
+## Этап 1. Регистрация в 5 партнёрских сетях (подаваться параллельно)
 
-BeMob даёт **100,000 бесплатных событий/мес** — этого с запасом хватает на весь `$100–$500` тест.
+### 1.1. AdsEmpire (Приоритет #1 — прямые PL SOI офферы до `$2.50+`)
+
+- **URL регистрации:** `https://adsempire.com/` -> **Sign Up** (`https://adsempire.com/signup` или `https://partners.adsempire.com/`)
+- **Поля анкеты:**
+  - Vertical: `Dating (Mainstream & Casual)`
+  - Traffic Sources: `Push Notifications`, `In-Page Push` (`PropellerAds`)
+  - Top GEOs: `PL` (Poland), `DE`, `CZ`, `EU`
+  - Payment Method: `USDT (TRC-20)`
+- **Готовый скрипт для анкеты / менеджера (EN — рекомендуется):**
+  > Hi! I'm a performance media buyer launching a dedicated Poland (PL) Mainstream & Soft Casual Dating SOI campaign via PropellerAds Push & In-Page Push (separate Android Mobile and Desktop streams).
+  > Funnel: custom Polish-localized 4-step quiz pre-lander (`Blisko`, mobile-first, strict Mainstream compliance) tracked via BeMob S2S (`clickid` / `payout`).
+  > I'm running an initial `$200–$300` zone-whitelisting split test with a clear plan to scale profitable PL zones and expand into DACH/CEE (`$1k–$3k+/mo`). Strictly compliant traffic — zero incent, zero VPN/proxy/bot traffic.
+  > Could you approve my account and recommend your top-converting direct PL SOI Dating offers (Android Mobile) plus your Dating Smartlink for a head-to-head EPC test?
+- **Если менеджер просит скрины прошлой статы:**
+  > I'm transitioning from general digital/performance marketing into dedicated EU Dating Push with my own custom quiz infrastructure. I don't recycle fake screenshots — instead I can share my live Polish quiz pre-lander URL right now, plus live BeMob & PropellerAds campaign stats as soon as the first test clicks start running.
+- **S2S-трекинг в BeMob:**
+  - В BeMob: `Affiliate Networks -> New from template -> AdsEmpire`.
+  - Offer URL (добавить clickid): `https://<ADSEMPIRE_LINK>&clickid={clickId}`
+  - Global Postback в AdsEmpire (**Postback URLs**):
+    ```text
+    https://<YOUR_BEMOB_DOMAIN>/postback?cid={clickid}&payout={payout}
+    ```
+    *(Удалить лишние `&txid=OPTIONAL&status=OPTIONAL`, если не используешь их.)*
+
+---
+
+### 1.2. Cpamatica (Приоритет #2 — инхаус Mainstream PL SOI + `Flow` Smartlink)
+
+- **URL регистрации:** `https://cpamatica.io/` -> **Sign Up / Publishers** (`https://partners.cpamatica.io/`)
+- **Поля анкеты:**
+  - Vertical: `Mainstream Dating / Casual Dating`
+  - Traffic Sources: `Push / In-Page Push` (`PropellerAds`), `Native`
+  - Main GEOs: `PL`, Tier-2 & Tier-1 EU
+  - Payment Method: `USDT (TRC-20)`
+- **Готовый скрипт для анкеты / менеджера (EN):**
+  > Hi! I run compliant Mainstream & Soft Casual Dating Push campaigns (PropellerAds) targeting Poland (PL) through a custom Polish 4-step interactive quiz pre-lander with BeMob S2S tracking.
+  > Our creative angles and quiz are 100% SFW Mainstream (ages 24+, localized Polish copy, zero explicit adult angles), which aligns closely with Cpamatica's in-house dating brands.
+  > Looking to split-test your top in-house PL SOI offers alongside your Flow Smartlink against competing networks, then scale the highest-EPC winner. Could you please activate my account and suggest the best PL Mainstream SOI offers for Android Push?
+- **S2S-трекинг в BeMob:**
+  - В BeMob: `Affiliate Networks -> New from template -> Cpamatica`.
+  - Offer URL: `https://<CPAMATICA_LINK>&subid={clickId}` *(проверить в интерфейсе Get Link, использует ли оффер `subid=` или `click_id=`)*.
+  - Global Postback в Cpamatica (**Conversion Tracking / Postback**):
+    ```text
+    https://<YOUR_BEMOB_DOMAIN>/postback?cid={click_id}&payout={payout}&txid={transaction_id}&status={status}
+    ```
+    *(Сверить точные названия токенов в подсказке панели Cpamatica при вставке.)*
+
+---
+
+### 1.3. LosPollos (Приоритет #3 — эталонный EU Smartlink-бенчмарк)
+
+- **URL регистрации:** `https://lospollos.com/` -> **Sign Up**
+- **Поля анкеты:**
+  - Vertical: `Dating Smartlink`
+  - Traffic Sources: `Push Notifications`, `In-Page Push` (`PropellerAds`)
+  - Main GEOs: `PL` (Poland), `EU`
+  - Payment Method: `USDT (TRC-20)`
+- **Готовый скрипт для анкеты / менеджера (EN):**
+  > Hi! I'm launching a paid Push & In-Page Push campaign on Poland (PL) via PropellerAds (Android Mobile & Desktop separated) using a custom Polish 4-step quiz pre-lander and BeMob S2S tracking (`cid` / `sum`).
+  > I want to include LosPollos Dating Smartlink as our primary EU benchmark in a controlled BeMob split test and route full scaling volume to the top EPC performer.
+  > Clean paid ad-network traffic only — no incent, no bots/proxies, no restricted messenger traffic. Ready to share live pre-lander and tracker setup upon request.
+- **S2S-трекинг в BeMob:**
+  - В BeMob: `Affiliate Networks -> New from template -> LosPollos`.
+  - Smartlink URL: `https://<LOSPOLLOS_SMARTLINK>&cid={clickId}`
+  - Global Postback в LosPollos (**Settings -> Postback**):
+    ```text
+    https://<YOUR_BEMOB_DOMAIN>/postback?cid={cid}&payout={sum}
+    ```
+    *(Критично: обязательно удалить хвост `&txid=OPTIONAL&status=OPTIONAL` — LosPollos их не использует.)*
+
+---
+
+### 1.4. iMonetizeIt / IMI (Приоритет #4 — мощный Push-смартлинк с 0% потерь)
+
+- **URL регистрации:** `https://imonetizeit.com/` -> **Sign Up**
+- **Поля анкеты:**
+  - Vertical: `Dating (Mainstream & Casual Smartlink)`
+  - Traffic Sources: `Push` / `In-Page Push` (`PropellerAds`)
+  - Main GEOs: `PL`, `CEE / EU`
+  - Payment Method: `USDT` *(порог `$500` — копим в долгую, если победит по EPC)*
+- **Готовый скрипт для анкеты / менеджера (EN):**
+  > Hi! I'm running paid Push & In-Page Push traffic on Poland (PL) from PropellerAds into a custom localized Polish quiz pre-lander with BeMob S2S postback tracking.
+  > Looking to split-test iMonetizeIt's Dating Smartlink (Mainstream/Casual) against other Tier-1 dating networks and scale the winning funnel on whitelisted PL zones. Clean paid media traffic only (zero incent/proxy/bot). Please approve my account and advise whether Mainstream or Dating Smartlink performs better on PL Android Push right now.
+- **S2S-трекинг в BeMob:**
+  - В BeMob: `Affiliate Networks -> New from template -> IMonetizeit`.
+  - Smartlink URL: `https://<IMI_SMARTLINK>&click_id={clickId}` *(или авто-подстановка из шаблона BeMob)*.
+  - Global Postback в iMonetizeIt (**Profile Settings -> Global Postback**, включить toggle):
+    ```text
+    https://<YOUR_BEMOB_DOMAIN>/postback?cid=<click_id>&payout=<payout>
+    ```
+    *(Обрати внимание на угловые скобки `<click_id>` и `<payout>` — сверить с живой подсказкой в панели IMI.)*
+
+---
+
+### 1.5. Trafee (Приоритет #5 — быстрый AI Smartlink под Android Push + бонус `+10%`)
+
+- **URL регистрации:** `https://www.trafee.com/` -> **Sign Up** (`https://my.trafee.com/registration`)
+- **О программе Starter Pack:** `https://www.trafee.com/blog/news/best-dating-affiliate-programs-2026-trafee/`
+- **Поля анкеты:**
+  - Email: рабочий email владельца (Gmail / Proton)
+  - Messenger: Telegram владельца (менеджеры Trafee активно пишут в TG)
+  - Vertical: `Dating (Mainstream / Casual Smartlink)`
+  - Traffic Sources: `Push Notifications`, `In-Page Push` (`PropellerAds`)
+  - Main GEOs: `PL` (Poland), Tier-2 EU
+- **Готовый скрипт для анкеты / менеджера (EN):**
+  > Hi! I'm launching a focused campaign on Poland (PL) Mainstream/Casual Dating SOI Smartlink.  
+  > Traffic source: paid Push & In-Page Push from PropellerAds (separate Android Mobile and Desktop campaigns).  
+  > Funnel: custom localized Polish 4-step quiz pre-lander hosted on Cloudflare Pages, tracked via BeMob S2S postback (`{track}` / `{sum}`).  
+  > Running an initial zone-whitelisting split test with plans to scale profitable PL zones. Strictly compliant traffic only — no incentivized traffic, no bots/VPN/proxies, and no restricted messenger traffic.  
+  > Could you please approve my account, activate the **Starter Pack** (`$50` min payout in USDT TRC-20 + `+10%` first payout bonus), and confirm the best PL Dating Smartlink vertical (Mainstream vs Casual)?
+- **Русский вариант (если менеджер RU-говорящий — в Trafee их много):**
+  > Привет! Запускаю связку по Польше (PL) на Dating Smartlink (SOI).  
+  > Источник трафика: платные Push и In-Page Push в PropellerAds (отдельные кампании под Android Mobile и Desktop).  
+  > Воронка: свой локализованный польский квиз-преленд на 4 вопроса + S2S-трекер BeMob (`{track}` / `{sum}`).  
+  > Делаю стартовый сплит-тест и отсев зон по блэклисту, дальше масштабирование на вайтлист. Трафик строго чистый — без мотивированного, без VPN/прокси/эмуляторов и без запрещённых мессенджеров.  
+  > Прошу апрувнуть аккаунт, подключить **Starter Pack** (минималка `$50` на USDT TRC-20 + бонус `+10%` на первую выплату) и подсказать оптимальный Smartlink под PL Push (Mainstream или Casual Dating).
+- **КРАСНЫЕ ЛИНИИ TRAFEE (бан без выплаты):**
+  - Запрещённые источники: `Discord`, `WhatsApp`, `Snapchat`, `Kik`, `MeetMe`, `Badoo`, `POF`, `Skout`, `Manhunt.net`.
+  - `Proxy / VPN / Tor / Emulators / Headless bots` — **никогда не тестировать оффер самому под VPN!**
+  - Фейковые / мотивированные регистрации (`Incent`), обещания денег/подарков.
+- **S2S-трекинг в BeMob:**
+  - В BeMob: `Affiliate Networks -> New from template -> Trafee`.
+  - Smartlink URL: `https://<TRAFEE_SMARTLINK_URL>&track={clickId}`
+  - Global Postback в Trafee (**Postback / Global Postback**):
+    ```text
+    https://<YOUR_BEMOB_DOMAIN>/postback?cid={track}&payout={sum}
+    ```
+
+---
+
+### 1.6. Скрипт запроса бампа ставки (+15–25%) и приватных PL-офферов (после первых 50–100 лидов)
+
+Как только одна из сетей выиграет сплит-тест в BeMob и наберётся `50–100` чистых SOI-лидов, отправь менеджеру победителя (особенно в **AdsEmpire** и **Cpamatica**):
+
+> Hi! We just wrapped up our initial Poland (PL) Android Push quiz split test and your funnel came out on top by EPC (`<X>` leads over the last `<N>` days, clean whitelisted PropellerAds zones, zero fraud/incent).
+> Before we shift 100% of our PL scaling budget (`$50–$100/day` next phase) into your account, could you check our lead quality with the advertiser and unlock:
+> 1) a payout bump (`+15–25%`) on our top PL SOI offer / Smartlink, and
+> 2) any private high-converting Polish Mainstream/Casual SOI offers we should test next?
+
+---
+
+## Этап 2. Регистрация в BeMob и настройка 4-стороннего сплит-теста (EPC Battle)
+
+BeMob даёт **100,000 бесплатных событий/мес** — этого с запасом хватает на тест и первые круги масштабирования.
 
 ### 2.1. Регистрация
-- URL: `https://bemob.com/` -> **Sign Up Free**
-- Подтвердить email.
+- URL: `https://bemob.com/` -> **Sign Up Free** -> подтвердить email.
 
-### 2.2. Настройка 4 сущностей в BeMob (с правками Совета ревьюеров)
-0. **Custom Tracking Domain (Обязательно!):** В BeMob -> `Settings -> Domains` привяжи свой поддомен (например, `trk.your-domain.pl` через CNAME) — голые `*.bemobtrk.com` часто режутся AdGuard и теряют 3rd-party cookies!
+### 2.2. Настройка 5 сущностей в BeMob
 1. **Traffic Source -> New from template -> `PropellerAds`**:
-   - Проверить, что `External ID` = `${SUBID}`, а кастомные параметры содержат `zoneid={zoneid}`, `cost={cost}`, `campaignid={campaignid}`, `bannerid={bannerid}`.
-   - **НЕ передавать `city={city}` в URL от PropellerAds** — город берём напрямую из встроенного **BeMob GeoIP `{city}`** в Landing URL (исключает прилёт сырого `{city}`).
-   - Включить S2S Postback URL назад в PropellerAds строго по **`https://`** (см. Этап 3).
-2. **Affiliate Network -> New from template -> `Trafee`**:
-   - Скопировать **Postback URL** BeMob и заменить токены на токены Trafee:
+   - Проверить, что `External ID` = `${SUBID}`, а кастомные параметры содержат `zoneid={zoneid}`, `cost={cost}`, `campaignid={campaignid}`, `bannerid={bannerid}`, `city={city}`.
+   - Вставить S2S Postback URL из PropellerAds (см. Этап 3).
+2. **Affiliate Networks -> New from template** — добавить все апрувнутые сетки (`AdsEmpire`, `Cpamatica`, `LosPollos`, `IMonetizeit`, `Trafee`) и вставить их Postback URL в соответствующие кабинеты ПП (см. Этап 1).
+3. **Offers -> New** — создать по 1 офферу на каждую апрувнутую сеть (с `Payout: Auto`, чтобы цена лида приходила динамически из постбэка):
+   - `AdsEmpire - PL SOI Direct / Smartlink` (`&clickid={clickId}`)
+   - `Cpamatica - PL In-house SOI / Flow` (`&subid={clickId}`)
+   - `LosPollos - PL Dating Smartlink` (`&cid={clickId}`)
+   - `IMI - PL Dating Smartlink` (`&click_id={clickId}`)
+   - `Trafee - PL Dating Smartlink` (`&track={clickId}`)
+4. **Landing -> New** *(заполняется после деплоя нашего квиз-сайта `Blisko`)*:
+   - Name: `Blisko PL Quiz Prelander`
+   - URL: `https://<DEPLOYED_QUIZ_DOMAIN>/?city={city}&zone={zoneid}&cid={clickId}`
+   - Offers count: `1`
+   - **Click URL** (вставляется в `src/config/campaign.json`):
      ```text
-     https://<YOUR_CUSTOM_BEMOB_DOMAIN>/postback?cid={track}&payout={sum}
+     https://<YOUR_BEMOB_DOMAIN>/click/1
      ```
-   - Вставить этот URL в Trafee -> **Postback / Global Postback**.
-   - **ВНИМАНИЕ (без дублирования!):** Оставь галочку `Append BeMob click ID value` **ВЫКЛЮЧЕННОЙ**, если добавляешь `&track={clickid}` руками в Offer URL (иначе BeMob отправит двойной `&track=...&track=...` и сломает постбэк!).
-3. **Offer -> New**:
-   - Name: `Trafee PL Dating Smartlink`
-   - Affiliate Network: `Trafee`
-   - Country: `Poland`
-   - URL: `<TRAFEE_SMARTLINK_URL>&track={clickid}&sub_source={zoneid}` *(проверить в панели Trafee, какой именно параметр саб-источника активен: `sub_source` или `source`)*
-   - Payout: `Auto` (приходит динамически через `{sum}`)
-4. **Landing -> New** *(заполняется после деплоя нашего квиз-сайта)*:
-   - Name: `PL Quiz Prelander v2`
-   - URL: `https://<DEPLOYED_QUIZ_DOMAIN>/?city={city}&zone={custom1}&bid={custom4}&cid={clickid}` *(где `{city}` — GeoIP BeMob, `{custom1}` — `{zoneid}`, `{custom4}` — `{bannerid}`)*
-   - Offers count: `1` (или `2`, если позже включишь отдельный `/click/2`)
-   - **Click URL** (вставить в `src/config/campaign.json`):
-     ```text
-     https://<YOUR_CUSTOM_BEMOB_DOMAIN>/click/1
-     ```
+5. **Campaign -> New (Схема сплит-теста по реальному `EPC`):**
+   - **Destination -> Built-in Flow -> Default Path**:
+     - Landing: `Blisko PL Quiz Prelander` (`100%`)
+     - Offers: добавить **все апрувнутые сети (3–4 шт.) с равным весом** (например, `25 / 25 / 25 / 25` или `33 / 33 / 34`).
+   - **Правило выбора победителя после `$150–$250` спенда (минимум 1,000+ LP-кликов на каждую сеть):**
+     - В BeMob открыть **Reports -> Offers** и сортировать по **`EPC`** (Revenue / Clicks), а не по голому Payout!
+     - Сети с `EPC` ниже среднего на `25%+` -> вес `0%` (отключить).
+     - Переключить **`80–100%`** трафика на Топ-1 / Топ-2 по `EPC` и запросить бамп ставки скриптом из раздела `1.6`.
+   - **Back-Button монетизация:** после выбора победителя можно создать в BeMob отдельный лёгкий оффер/путь на `?src=back` (например, направить отказной Back-Button трафик на **LosPollos** или **IMI**, которые лучше всех монетизируют остаточный трафик).
 
 ---
 
@@ -122,44 +225,44 @@ BeMob даёт **100,000 бесплатных событий/мес** — это
 ### 3.1. Регистрация
 - URL: `https://propellerads.com/` -> **Sign Up -> Advertiser**
 - Выбрать аккаунт `Individual` (физлицо), подтвердить email.
-- Минимальное пополнение: **`$100`** (картой не-РФ / крипто-способами через платёжные шлюзы / Capitalist / Payoneer — проверить доступные методы в разделе **Finance -> Add Funds**; **пополнение выполняет только владелец!**).
+- Пополнение: от **`$100`** (рекомендуемо `$150–$250` для статистически чистого 4-стороннего сплита партнёрок; **пополнение выполняет только владелец!**).
 
-### 3.2. Получение S2S Postback URL (строго `https://`)
+### 3.2. Получение S2S Postback URL (передача конверсий из BeMob в PropellerAds)
 1. В PropellerAds перейти в **Tracking**.
-2. Выбрать **BeMob** -> скопировать **S2S Postback URL** и обязательно убедиться, что протокол **`https://`**:
+2. Выбрать **BeMob** (или Other Tracker) -> скопировать сгенерированный **S2S Postback URL**:
    ```text
-   https://ad.propellerads.com/conversion.php?aid=XXXXXX&pid=&tid=YYYYYY&visitor_id=${SUBID}&payout=${PAYOUT}
+   http://ad.propellerads.com/conversion.php?aid=XXXXXX&pid=&tid=YYYYYY&visitor_id=${SUBID}&payout=${PAYOUT}
    ```
-3. Вставить в **BeMob -> Traffic Sources -> PropellerAds -> Postback URL**, заменив `${SUBID}` на `{externalId}` и `${PAYOUT}` на `{payout}`:
+3. Вставить этот URL в **BeMob -> Traffic Sources -> PropellerAds -> Postback URL**, заменив `${SUBID}` на `{externalId}` и `${PAYOUT}` на `{payout}`:
    ```text
-   https://ad.propellerads.com/conversion.php?aid=XXXXXX&pid=&tid=YYYYYY&visitor_id={externalId}&payout={payout}
+   http://ad.propellerads.com/conversion.php?aid=XXXXXX&pid=&tid=YYYYYY&visitor_id={externalId}&payout={payout}
    ```
 
-### 3.3. Настройки тестовой кампании (выверены Советом ревьюеров!)
-- **Ad Format:** `Push Notifications` -> **Classic Push (Android Mobile)** (для первого теста на `$100` НЕ распыляться на Desktop/iOS).
-- **Pricing Model:** `CPC` (чистый контроль цены клика на Раунде 1; после 20+ конверсий тест `CPA Goal 2.0`).
-- **Category / Traffic Type:** `Mainstream`.
-- **GEO:** `Poland (PL)`.
-- **Browser Language:** **ОБЯЗАТЕЛЬНО `Polish (pl)`** (отсекает 15–20% нецелевых мигрантов/туристов/VPN с нулевым CR на польском квизе!).
-- **Platform / OS / Browser:** `Mobile -> Android 10+`, `Chrome + Samsung Internet`.
-- **User Activity:** **НИКОГДА не смешивать `High + Medium` в одной кампании!** На старте `$50` бери строго **`High`** (максимальный SOI CR; `Medium` запускать только отдельной кампанией с бидом в 2 раза ниже).
-- **Schedule (Dayparting, CET):** **Вырезать `02:00 – 07:00 CET`** (ночные мисклики и боты). Пик конверсии PL: `18:00 – 00:30 CET` и `12:00 – 14:30 CET`.
+### 3.3. Настройки тестовой кампании (НЕ запускать до загрузки креативов и деплоя квиза!)
+- **Ad Format:** `Push Notifications` -> **Classic Push (Android Mobile)** как главная кампания, опционально отдельный сплит **In-Page Push**.
+- **Pricing Model:** `CPC` на 1-й этап чистки зон и сплита ПП -> после 20+ конверсий с работающим S2S Postback дублировать на `CPA Goal 2.0`.
+- **Category / Traffic Type:** `Mainstream` (креативы `Blisko` на 100% соответствуют Mainstream Dating).
+- **GEO:** `Poland (PL)`
+- **Platform / OS:** `Mobile -> Android` (отдельно от Desktop и iOS).
+- **User Activity:** `High` и `Medium` (не включать `Low` на старте).
 - **Frequency Capping:** `1 impression per 24 hours`.
-- **Daily Budget:** `$15 – $18 / day` | **Round 1 Total Cap:** `$50` (`$50` резерв на Round 2).
-- **Жёсткий стоп-лосс по зонам (`Zone ID`):**
-  - Расход `>= $1.75` и `0` конверсий -> **Blacklist**.
-  - `>= 25` кликов и `LP CTR < 18%` -> мгновенный **Blacklist** (кликджек/бот-зона).
-- **Target URL:** BeMob Campaign URL (с макросами `{zoneid}`, `${SUBID}`, `{cost}`, `{bannerid}`; после сохранения креативов в PropellerAds прописать их `bannerid` в `bannerPersonaMap` в `src/config/campaign.json`, чтобы сохранить 100% Message Match в одной кампании!).
+- **Daily Budget:** `$20 – $30 / day` (чтобы бюджет не слился за 15 минут до чистки мусорных зон).
+- **Target URL:** BeMob Campaign URL (с макросами `{zoneid}`, `${SUBID}`, `{cost}`, `{city}`).
 
 ---
 
 ## Этап 4. Чеклист передачи данных обратно в разработку (Handoff)
 
-Когда Grok-бот / владелец завершат регистрацию и апрув, нужно вернуть **4 значения** (записать локально в `src/config/campaign.json`, **не пушить секреты**):
+Когда Grok-бот / владелец завершат регистрацию и получат апрувы, нужно вернуть значения (записать локально в `src/config/campaign.json`, **не пушить секреты в публичный репо**):
 
 - [ ] `bemobDomain`: трекинговый домен BeMob (например, `xxxxx.bemobtrk.com`)
-- [ ] `bemobClickUrl`: ссылка клика на оффер (например, `https://xxxxx.bemobtrk.com/click/1`)
-- [ ] `bemobBackClickUrl`: отдельная ссылка для Back-Button редиректа (например, `https://xxxxx.bemobtrk.com/click/1?back=1` или второй оффер/смартлинк)
-- [ ] `trafeeSmartlinkDirect`: прямая резервная ссылка Trafee Smartlink (только на случай фолбэка без трекера)
-- [ ] Статус апрува Trafee + подтверждение активации **Starter Pack** (`$50` USDT TRC-20 + `+10%`)
-- [ ] Статус аккаунта PropellerAds + S2S Postback ID (`aid`, `tid`)
+- [ ] `bemobClickUrl`: ссылка клика на сплит-кампанию (например, `https://xxxxx.bemobtrk.com/click/1`)
+- [ ] `bemobBackClickUrl`: ссылка для Back-Button редиректа (например, `https://xxxxx.bemobtrk.com/click/1?src=back`)
+- [ ] `fallbackSmartlinkUrl`: резервная прямая ссылка победившего Smartlink (только на случай фолбэка без трекера)
+- [ ] Статусы апрува по Top-5:
+  - [ ] **AdsEmpire** (прямые PL SOI офферы + Smartlink + Global Postback)
+  - [ ] **Cpamatica** (in-house PL SOI + `Flow` Smartlink + Global Postback)
+  - [ ] **LosPollos** (Dating Smartlink + Global Postback)
+  - [ ] **iMonetizeIt** (Dating Smartlink + Global Postback)
+  - [ ] **Trafee** (Dating Smartlink + активация Starter Pack `$50` / `+10%` + Global Postback)
+- [ ] Статус аккаунта **PropellerAds** + S2S Postback ID (`aid`, `tid`)
