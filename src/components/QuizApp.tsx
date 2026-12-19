@@ -497,12 +497,14 @@ export function QuizApp({ ctx }: QuizAppProps) {
                           </span>
                         </div>
 
-                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px]">
-                          <span className="font-semibold text-[#7BC79A]">Online dziś</span>
+                        <div className="mt-0.5 flex flex-nowrap items-center gap-1.5 overflow-hidden text-[11px] whitespace-nowrap">
+                          <span className="font-semibold text-[#7BC79A]">Online</span>
                           <span className="text-[#9E8E85]">·</span>
                           <span className="font-mono-tabular text-[#9E8E85]">{p.distanceKm}</span>
                           <span className="text-[#9E8E85]">·</span>
-                          <span className="text-[#CBBDB4]">+{p.photoCount} zdjęcia</span>
+                          <span className="text-[#CBBDB4]">
+                            +{p.photoCount} {p.photoCount >= 5 ? 'zdjęć' : 'zdjęcia'}
+                          </span>
                         </div>
 
                         <p className="mt-1 truncate text-[12px] text-[#CBBDB4]">{p.bio}</p>
