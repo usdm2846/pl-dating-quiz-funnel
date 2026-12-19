@@ -12,6 +12,8 @@
 | Документ | Назначение | Кому читать |
 | :--- | :--- | :--- |
 | **[`docs/GROK_BOT_REGISTRATION_PLAYBOOK.md`](./docs/GROK_BOT_REGISTRATION_PLAYBOOK.md)** | Пошаговая инструкция для бота/оператора: регистрация в **Trafee**, **PropellerAds**, **BeMob**, скрипты ответов менеджеру, активация Starter Pack (`$50` USDT + `+10%`), красные флаги банов | **Grok Bot** / Оператор (первый шаг) |
+| **[`docs/MULTI_AUDIENCE_TEST_MATRIX.md`](./docs/MULTI_AUDIENCE_TEST_MATRIX.md)** | Боевая матрица **4 ЦА × 8 Push-креативов** (сырое селфи, зрелая 39+, вечерний флирт, локальный дейт) с готовыми файлами `192x192` / `720x480` и польскими текстами | Медиабайер (загрузка в PropellerAds) |
+| **[`docs/CREATIVE_DIRECTION_AND_AD_PACK.md`](./docs/CREATIVE_DIRECTION_AND_AD_PACK.md)** | Полная арт-дирекция `Blisko`, токены дизайна, польская сетка копирайта и 20-городской словарь падежей (`Miejscownik`) | Дизайнер / Разработчик |
 | **[`docs/MARKET_RESEARCH_PL_DATING.md`](./docs/MARKET_RESEARCH_PL_DATING.md)** | Разбор рынка дейтинг-пушей в Польше (PL): бенчмарки CTR/CPC/SOI, юнит-экономика `$100` теста, правила модерации PropellerAds Mainstream vs Adult, формулы оптимизации зон | Владелец / Медиабайер |
 | **[`docs/TRACKING_AND_FUNNEL_SPEC.md`](./docs/TRACKING_AND_FUNNEL_SPEC.md)** | Техническая схема S2S-трекинга (`PropellerAds -> BeMob -> Quiz -> Trafee -> Postback`) с точными макросами (`${SUBID}`, `{zoneid}`, `{clickid}`, `{track}`, `{sum}`) | Разработчик / Grok Bot |
 | **[`config/campaign.example.json`](./config/campaign.example.json)** | Шаблон конфигурации ссылок трекера и смартлинка (после регистрации заполнить в `src/config/campaign.json`) | Оператор / Разработчик |
@@ -50,6 +52,14 @@ flowchart LR
 
 - [x] Документация для Grok-бота (регистрация Trafee / PropellerAds / BeMob)
 - [x] Рыночный анализ PL Dating Push + спецификация S2S-трекинга
-- [ ] Креативная дирекция и пакет Push-креативов (192x192 иконки + 360x240/720x480 баннеры + тексты PL) *(в работе)*
-- [ ] Высококонверсионный польский квиз-преленд + A/B варианты + Back-button монетизация *(в работе)*
-- [ ] Деплой на статический хостинг (Cloudflare Pages / Vercel) *(ожидает готовности билда и Smartlink URL)*
+- [x] Креативная дирекция и боевая матрица **4 ЦА × 8 Push-креативов** (`creatives/propellerads/icons/` `192x192` + `creatives/propellerads/banners/` `720x480` и `360x240`)
+- [x] Высококонверсионный польский квиз-преленд `Blisko` + A/B варианты (`?v=a` / `?v=b`) + 20 городов в польском падеже + Back-button монетизация + студия превью (`?preview=ads`)
+- [ ] Подстановка живых ссылок BeMob/Trafee в `src/config/campaign.json` и деплой на Cloudflare Pages / Vercel *(после апрува Trafee)*
+
+## Быстрый старт и деплой
+
+```bash
+npm install
+npm run dev        # Локально: / (квиз) и /?preview=ads (студия Push-креативов)
+npm run build      # Сборка production-бандла в dist/ (готово к деплою на Cloudflare Pages / Vercel)
+```

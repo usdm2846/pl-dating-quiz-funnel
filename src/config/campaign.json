@@ -1,0 +1,8 @@
+{
+  "bemobClickUrl": "https://REPLACE_WITH_YOUR_BEMOB_DOMAIN/click/1",
+  "backButtonClickUrl": "https://REPLACE_WITH_YOUR_BEMOB_DOMAIN/click/1?src=back",
+  "fallbackSmartlinkUrl": "https://REPLACE_WITH_TRAFEE_SMARTLINK",
+  "enableBackButtonRedirect": true,
+  "defaultCity": "Warszawa",
+  "defaultVariant": "a"
+}
