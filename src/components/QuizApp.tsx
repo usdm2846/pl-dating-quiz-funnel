@@ -35,16 +35,24 @@ const Q1_OPTIONS = [
 ];
 
 const Q2_OPTIONS = [
-  { id: '24-29', label: '24–29 lat' },
-  { id: '30-36', label: '30–36 lat' },
-  { id: '37-44', label: '37–45+ lat' },
-  { id: 'any', label: 'Wiek nie gra roli' },
+  { id: '24-29', main: '24–29', sub: 'lat' },
+  { id: '30-36', main: '30–36', sub: 'lat' },
+  { id: '37-44', main: '37–45+', sub: 'lat' },
+  { id: 'any', main: 'Dowolny', sub: 'wiek nie gra roli' },
 ];
 
 function CheckIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+function ChevronRightIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m9 18 6-6-6-6" />
     </svg>
   );
 }
@@ -93,10 +101,10 @@ export function QuizApp({ ctx }: QuizAppProps) {
     return attachOptionalBackRedirect(ctx);
   }, [ctx]);
 
-  // Preload upcoming step avatars gently in background after Step 1 paints
+  // Background preload upcoming portraits right after Step 1 interaction
   useEffect(() => {
     if (step !== 2) return;
-    const toPreload = ['kasia', 'klaudia', 'agnieszka', 'karolina', 'wiktoria'] as PersonaId[];
+    const toPreload = ['kasia', 'klaudia', 'agnieszka', 'karolina', 'wiktoria', 'natalia'] as PersonaId[];
     toPreload.forEach((id) => {
       const img = new Image();
       img.src = PERSONAS[id].avatarWebp;
@@ -115,7 +123,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
     if (step !== 'matching') return;
 
     const start = performance.now();
-    const duration = 1500;
+    const duration = 1550;
     let rafId = 0;
 
     const tick = (now: number) => {
@@ -140,7 +148,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
     timerRef.current = window.setTimeout(() => {
       setSelectedOption(null);
       setStep(nextStep);
-    }, 135);
+    }, 170);
   };
 
   const stepIndex = step === 1 ? 1 : step === 2 ? 2 : step === 3 ? 3 : null;
@@ -183,19 +191,22 @@ export function QuizApp({ ctx }: QuizAppProps) {
     return stack.map((id) => PERSONAS[id]);
   }, [leadPersona.id]);
 
-  // Dynamic time-aware Polish greeting (safe at 10:00 AM and 11:00 PM alike)
   const activeHeaderLabel = useMemo(() => {
     const h = new Date().getHours();
-    return h >= 18 || h < 4 ? `Dziś wieczorem ${city.locative}` : `Teraz aktywne ${city.locative}`;
+    return h >= 18 || h < 4 ? `Dziś wieczorem ${city.locative}` : `Aktywne teraz ${city.locative}`;
   }, [city.locative]);
 
+  // SVG ring circumference for matching progress ring (r=44)
+  const ringCircumference = 2 * Math.PI * 44;
+  const ringOffset = ringCircumference * (1 - matchProgress / 100);
+
   return (
-    <div className="min-h-dvh bg-[#120F0E] text-[#F5EFEA] flex flex-col">
-      <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-4 pt-3 pb-6 sm:px-5">
-        {/* Compact Top Bar */}
+    <div className="canvas-ambient min-h-dvh text-[#F5EFEA] flex flex-col">
+      <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-4 pt-2.5 pb-6 sm:px-5">
+        {/* Top Editorial Bar */}
         <header className="flex items-center justify-between gap-2 py-1.5">
-          <div className="flex min-w-0 items-baseline gap-2">
-            <span className="font-display shrink-0 text-[20px] font-bold text-[#F5EFEA]">
+          <div className="flex min-w-0 items-baseline gap-2.5">
+            <span className="font-editorial shrink-0 text-[22px] font-medium text-[#F5EFEA]">
               Blisko
             </span>
             <span className="max-w-[165px] truncate text-xs font-medium text-[#9E8E85]">
@@ -204,91 +215,107 @@ export function QuizApp({ ctx }: QuizAppProps) {
           </div>
 
           {stepIndex !== null ? (
-            <span className="font-mono-tabular shrink-0 text-xs font-medium text-[#9E8E85]">
-              {String(stepIndex).padStart(2, '0')} / 03
-            </span>
+            <div className="flex items-center gap-1.5">
+              {[1, 2, 3].map((dot) => (
+                <span
+                  key={dot}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    dot === stepIndex
+                      ? 'w-5 bg-[#C7344B]'
+                      : dot < stepIndex
+                        ? 'w-2 bg-[#E2B57E]'
+                        : 'w-2 bg-[#2F2724]'
+                  }`}
+                />
+              ))}
+              <span className="font-mono-tabular ml-1 text-[11px] font-medium text-[#9E8E85]">
+                0{stepIndex}/03
+              </span>
+            </div>
           ) : (
-            <span className="shrink-0 text-xs font-medium text-[#7BC79A]">
+            <span className="shrink-0 text-[11px] font-semibold text-[#7BC79A]">
               Tryb dyskretny · 18+
             </span>
           )}
         </header>
 
-        {/* Progress Hairline */}
-        <div className="mt-1 h-[3px] w-full overflow-hidden rounded-full bg-[#2F2724]">
+        {/* Subtle Progress Hairline */}
+        <div className="mt-1 h-[2px] w-full overflow-hidden rounded-full bg-[#2A2220]">
           <div
-            className="h-full rounded-full bg-[#C7344B] transition-[width] duration-200 ease-out"
+            className="h-full rounded-full bg-gradient-to-r from-[#C7344B] to-[#E2B57E] transition-[width] duration-300 ease-out"
             style={{ width: progressWidth }}
           />
         </div>
 
         {/* Active Stage */}
-        <main className="mt-3.5 flex-1">
+        <main className="mt-3 flex-1">
           {step === 1 && (
             <div>
-              {/* Compact Hook Card: fits all 4 Q1 answers cleanly Above the Fold on 360x620 */}
+              {/* Editorial Full-Bleed Portrait Hero Card — renders immediately at 0ms opacity 1 */}
               {ctx.variant === 'a' || ctx.name ? (
-                <div className="mb-3.5 flex items-center gap-3 rounded-[20px] bg-[#1C1715] p-3">
+                <div className="relative mb-3.5 h-[132px] overflow-hidden rounded-[22px] bg-[#1C1715]">
                   <img
-                    src={leadPersona.avatarWebp}
+                    src={leadPersona.heroBannerWebp}
                     alt={`${leadPersona.name}, ${leadPersona.age}`}
-                    width={56}
-                    height={56}
-                    className="h-14 w-14 shrink-0 rounded-full object-cover"
+                    width={420}
+                    height={280}
+                    className="h-full w-full object-cover object-[50%_22%]"
                   />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[12px] font-semibold text-[#7BC79A]">Online dziś</span>
-                      <span className="font-mono-tabular text-[11px] text-[#9E8E85]">
-                        {leadPersona.distanceKm}
-                      </span>
-                    </div>
-                    <p className="text-[15px] font-bold leading-snug text-[#F5EFEA]">
+                  {/* Warm espresso bottom scrim for effortless contrast */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#120F0E] via-[#120F0E]/45 to-transparent" />
+
+                  <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-[#120F0E]/75 px-2.5 py-1 text-[11px] backdrop-blur-md">
+                    <span className="font-semibold text-[#7BC79A]">Online dziś</span>
+                    <span className="text-[#9E8E85]">·</span>
+                    <span className="font-mono-tabular text-[#F5EFEA]">{leadPersona.distanceKm}</span>
+                  </div>
+
+                  <div className="absolute right-3.5 bottom-2.5 left-3.5">
+                    <p className="text-[16px] font-bold leading-tight text-[#F5EFEA]">
                       {leadPersona.name}, {leadPersona.age}
                     </p>
-                    <p className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-[#CBBDB4]">
+                    <p className="mt-0.5 line-clamp-1 text-[12px] text-[#E6DCD5]">
                       {leadPersona.bio}
                     </p>
                   </div>
                 </div>
               ) : (
-                <div className="mb-3.5 flex items-center justify-between gap-3 rounded-[20px] bg-[#1C1715] px-3.5 py-3">
+                <div className="mb-3.5 flex items-center justify-between gap-3 rounded-[22px] bg-[#1C1715] px-4 py-3.5">
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#E2B57E]">{activeHeaderLabel}</p>
                     <p className="mt-0.5 text-xs text-[#CBBDB4]">
                       17 aktywnych profili w Twojej okolicy
                     </p>
                   </div>
-                  <div className="flex -space-x-2 shrink-0">
+                  <div className="flex -space-x-2.5 shrink-0">
                     {radarAvatars.map((p) => (
                       <img
                         key={p.id}
                         src={p.avatarWebp}
                         alt={p.name}
-                        width={38}
-                        height={38}
-                        className="h-[38px] w-[38px] rounded-full object-cover ring-2 ring-[#1C1715]"
+                        width={42}
+                        height={42}
+                        className="h-[42px] w-[42px] rounded-full object-cover ring-2 ring-[#1C1715]"
                       />
                     ))}
                   </div>
                 </div>
               )}
 
-              <h1 className="font-display text-[23px] leading-[1.16] font-bold text-[#F5EFEA] sm:text-[26px]">
+              <h1 className="font-editorial text-[24px] leading-[1.14] font-medium text-[#F5EFEA] sm:text-[26px]">
                 {ctx.variant === 'a' || ctx.name
                   ? `${leadPersona.name} i 16 kobiet ${city.locative} są dziś online`
                   : `Kogo chcesz poznać ${city.locative}?`}
               </h1>
 
-              <p className="mt-1.5 text-[14px] leading-snug text-[#CBBDB4]">
-                3 szybkie pytania, bez numeru telefonu. Pełna dyskrecja.
-              </p>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <p className="text-[13px] font-semibold text-[#F4A5AE]">
+                  Czego dokładnie szukasz?
+                </p>
+                <span className="text-[11px] text-[#9E8E85]">Bez numeru tel.</span>
+              </div>
 
-              <p className="mt-4 text-[13px] font-semibold text-[#F4A5AE]">
-                Czego dokładnie szukasz?
-              </p>
-
-              <div className="mt-2.5 space-y-2">
+              <div className="mt-2 space-y-2">
                 {Q1_OPTIONS.map((opt) => {
                   const isSelected = selectedOption === opt.id;
                   return (
@@ -303,16 +330,18 @@ export function QuizApp({ ctx }: QuizAppProps) {
                           2,
                         )
                       }
-                      className={`tap-detent flex min-h-[50px] w-full items-center justify-between rounded-[16px] px-4 py-3 text-left text-[15px] font-semibold ${
+                      className={`tap-detent group flex min-h-[48px] w-full items-center justify-between rounded-[16px] px-4 py-2.5 text-left text-[15px] font-semibold ${
                         isSelected
-                          ? 'bg-[#261F1D] text-[#F5EFEA] ring-[1.5px] ring-[#C7344B]'
-                          : 'bg-[#1C1715] text-[#F5EFEA] hover:bg-[#241E1C]'
+                          ? 'bg-[#2A211F] text-[#F5EFEA] ring-[1.5px] ring-[#C7344B]'
+                          : 'bg-[#1C1715] text-[#F5EFEA] hover:bg-[#231C1A]'
                       }`}
                     >
                       <span>{opt.label}</span>
                       <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                          isSelected ? 'bg-[#C7344B] text-white' : 'bg-[#2B2320] text-transparent'
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${
+                          isSelected
+                            ? 'animate-check-pop bg-[#C7344B] text-white'
+                            : 'bg-[#2A2220] text-transparent group-hover:bg-[#352B28]'
                         }`}
                       >
                         <CheckIcon className="h-3.5 w-3.5" />
@@ -325,22 +354,24 @@ export function QuizApp({ ctx }: QuizAppProps) {
           )}
 
           {step === 2 && (
-            <div className="pt-2">
-              <h1 className="font-display text-[25px] leading-[1.15] font-bold text-[#F5EFEA]">
+            <div key="step-2" className="animate-stage-enter pt-2">
+              <p className="text-xs font-semibold text-[#E2B57E]">Krok 2 z 3 · Preferencje</p>
+              <h1 className="font-editorial mt-1.5 text-[26px] leading-[1.14] font-medium text-[#F5EFEA]">
                 Jaki wiek najbardziej Ci odpowiada?
               </h1>
               <p className="mt-2 text-[14px] leading-snug text-[#CBBDB4]">
-                Pokażemy aktywne profile {city.locative} w wybranym wieku.
+                Pokażemy aktywne profile {city.locative} w wybranym przedziale.
               </p>
 
-              <div className="mt-5 grid grid-cols-2 gap-2.5">
-                {Q2_OPTIONS.map((opt) => {
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                {Q2_OPTIONS.map((opt, idx) => {
                   const isSelected = selectedOption === opt.id;
                   return (
                     <button
                       key={opt.id}
                       type="button"
                       disabled={selectedOption !== null}
+                      style={{ animationDelay: `${idx * 45}ms` }}
                       onClick={() =>
                         advanceStep(
                           opt.id,
@@ -348,13 +379,18 @@ export function QuizApp({ ctx }: QuizAppProps) {
                           3,
                         )
                       }
-                      className={`tap-detent flex min-h-[68px] flex-col items-center justify-center rounded-[18px] px-3 py-4 text-center text-[15px] font-semibold ${
+                      className={`animate-card-stagger tap-detent flex min-h-[82px] flex-col items-center justify-center rounded-[20px] px-3 py-4 text-center ${
                         isSelected
-                          ? 'bg-[#261F1D] text-[#F5EFEA] ring-[1.5px] ring-[#C7344B]'
-                          : 'bg-[#1C1715] text-[#F5EFEA] hover:bg-[#241E1C]'
+                          ? 'bg-[#2A211F] text-[#F5EFEA] ring-[1.5px] ring-[#C7344B]'
+                          : 'bg-[#1C1715] text-[#F5EFEA] hover:bg-[#231C1A]'
                       }`}
                     >
-                      <span>{opt.label}</span>
+                      <span className="font-editorial text-[22px] font-medium leading-none text-[#F5EFEA]">
+                        {opt.main}
+                      </span>
+                      <span className="mt-1.5 text-[12px] font-medium text-[#9E8E85]">
+                        {opt.sub}
+                      </span>
                     </button>
                   );
                 })}
@@ -363,16 +399,18 @@ export function QuizApp({ ctx }: QuizAppProps) {
           )}
 
           {step === 3 && (
-            <div className="pt-1">
-              <h1 className="font-display text-[24px] leading-[1.15] font-bold text-[#F5EFEA]">
+            <div key="step-3" className="animate-stage-enter pt-1">
+              <p className="text-xs font-semibold text-[#E2B57E]">Ostatni krok · Wybierz klimat</p>
+              <h1 className="font-editorial mt-1 text-[25px] leading-[1.14] font-medium text-[#F5EFEA]">
                 Który klimat najbardziej Ci leży?
               </h1>
-              <p className="mt-1.5 text-[14px] leading-snug text-[#CBBDB4]">
-                Kliknij opcję najbliższą temu, na co masz dziś ochotę.
+              <p className="mt-1.5 text-[13px] leading-snug text-[#CBBDB4]">
+                Kliknij kartę najbliższą temu, na co masz dziś ochotę.
               </p>
 
-              <div className="mt-4 space-y-2.5">
-                {VIBE_PERSONA_ORDER.map((id) => {
+              {/* Editorial Split Full-Bleed Portrait Cards */}
+              <div className="mt-4 space-y-3">
+                {VIBE_PERSONA_ORDER.map((id, idx) => {
                   const p = PERSONAS[id];
                   const isSelected = selectedOption === id;
                   return (
@@ -380,6 +418,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
                       key={id}
                       type="button"
                       disabled={selectedOption !== null}
+                      style={{ animationDelay: `${idx * 55}ms` }}
                       onClick={() =>
                         advanceStep(
                           id,
@@ -387,24 +426,31 @@ export function QuizApp({ ctx }: QuizAppProps) {
                           'matching',
                         )
                       }
-                      className={`tap-detent flex w-full items-center gap-3.5 rounded-[18px] p-3 text-left ${
+                      className={`animate-card-stagger tap-detent group flex h-[96px] w-full items-stretch overflow-hidden rounded-[20px] text-left ${
                         isSelected
-                          ? 'bg-[#261F1D] ring-[1.5px] ring-[#C7344B]'
-                          : 'bg-[#1C1715] hover:bg-[#241E1C]'
+                          ? 'bg-[#2A211F] ring-[1.5px] ring-[#C7344B]'
+                          : 'bg-[#1C1715] hover:bg-[#231C1A]'
                       }`}
                     >
-                      <img
-                        src={p.avatarWebp}
-                        alt={p.vibeTitle}
-                        width={72}
-                        height={72}
-                        className="h-[72px] w-[72px] shrink-0 rounded-[14px] object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[15px] font-bold text-[#F5EFEA]">{p.vibeTitle}</p>
-                        <p className="mt-0.5 text-[13px] leading-snug text-[#CBBDB4]">
-                          {p.vibeSubtitle}
-                        </p>
+                      <div className="relative w-[104px] shrink-0 overflow-hidden">
+                        <img
+                          src={p.avatarWebp}
+                          alt={p.vibeTitle}
+                          width={104}
+                          height={96}
+                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#1C1715] to-transparent" />
+                      </div>
+
+                      <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3.5 py-3">
+                        <div className="min-w-0">
+                          <p className="text-[15px] font-bold text-[#F5EFEA]">{p.vibeTitle}</p>
+                          <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-[#CBBDB4]">
+                            {p.vibeSubtitle}
+                          </p>
+                        </div>
+                        <ChevronRightIcon className="h-4 w-4 shrink-0 text-[#9E8E85] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#F5EFEA]" />
                       </div>
                     </button>
                   );
@@ -414,55 +460,95 @@ export function QuizApp({ ctx }: QuizAppProps) {
           )}
 
           {step === 'matching' && (
-            <div className="flex min-h-[340px] flex-col items-center justify-center text-center">
-              <span className="font-mono-tabular text-4xl font-semibold text-[#E2B57E]">
-                {matchProgress}%
-              </span>
-              <h2 className="font-display mt-3 text-2xl font-bold text-[#F5EFEA]">
+            <div key="matching" className="animate-stage-enter flex min-h-[360px] flex-col items-center justify-center text-center">
+              {/* Cascading Match Avatar Preview */}
+              <div className="mb-5 flex -space-x-3">
+                {orderedMatches.map((p, idx) => (
+                  <img
+                    key={p.id}
+                    src={p.avatarWebp}
+                    alt={p.name}
+                    width={52}
+                    height={52}
+                    style={{ animationDelay: `${idx * 90}ms` }}
+                    className="animate-card-stagger h-[52px] w-[52px] rounded-full object-cover ring-2 ring-[#120F0E]"
+                  />
+                ))}
+              </div>
+
+              {/* Crisp Animated Progress Ring */}
+              <div className="relative flex h-[104px] w-[104px] items-center justify-center">
+                <svg className="-rotate-90 h-full w-full" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="44"
+                    fill="none"
+                    stroke="#2A2220"
+                    strokeWidth="4"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="44"
+                    fill="none"
+                    stroke="#C7344B"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                  />
+                </svg>
+                <span className="font-mono-tabular absolute text-[22px] font-semibold text-[#E2B57E]">
+                  {matchProgress}%
+                </span>
+              </div>
+
+              <h2 className="font-editorial mt-4 text-[24px] font-medium text-[#F5EFEA]">
                 Szukamy dopasowań
               </h2>
 
-              <div className="mt-5 w-full max-w-[290px] space-y-2 text-left text-[13px]">
-                <div className={`flex items-center gap-2 ${matchProgress >= 20 ? 'text-[#F5EFEA]' : 'text-[#9E8E85]'}`}>
-                  <CheckIcon className={`h-4 w-4 shrink-0 ${matchProgress >= 20 ? 'text-[#7BC79A]' : 'text-[#2F2724]'}`} />
+              <div className="mt-4 w-full max-w-[285px] space-y-2 text-left text-[13px]">
+                <div className={`flex items-center gap-2.5 transition-colors duration-200 ${matchProgress >= 18 ? 'text-[#F5EFEA]' : 'text-[#9E8E85]/60'}`}>
+                  <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${matchProgress >= 18 ? 'animate-check-pop bg-[#7BC79A]/20 text-[#7BC79A]' : 'bg-[#2A2220] text-transparent'}`}>
+                    <CheckIcon className="h-3 w-3" />
+                  </span>
                   <span>Lokalizacja: {city.display}</span>
                 </div>
-                <div className={`flex items-center gap-2 ${matchProgress >= 58 ? 'text-[#F5EFEA]' : 'text-[#9E8E85]'}`}>
-                  <CheckIcon className={`h-4 w-4 shrink-0 ${matchProgress >= 58 ? 'text-[#7BC79A]' : 'text-[#2F2724]'}`} />
-                  <span>Sprawdzamy wiek i dostępność na dziś</span>
+                <div className={`flex items-center gap-2.5 transition-colors duration-200 ${matchProgress >= 56 ? 'text-[#F5EFEA]' : 'text-[#9E8E85]/60'}`}>
+                  <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${matchProgress >= 56 ? 'animate-check-pop bg-[#7BC79A]/20 text-[#7BC79A]' : 'bg-[#2A2220] text-transparent'}`}>
+                    <CheckIcon className="h-3 w-3" />
+                  </span>
+                  <span>Wiek i dostępność na dziś</span>
                 </div>
-                <div className={`flex items-center gap-2 ${matchProgress >= 92 ? 'text-[#F5EFEA]' : 'text-[#9E8E85]'}`}>
-                  <CheckIcon className={`h-4 w-4 shrink-0 ${matchProgress >= 92 ? 'text-[#7BC79A]' : 'text-[#2F2724]'}`} />
-                  <span>Gotowe. Wybrano Top 3 z 17 profili</span>
+                <div className={`flex items-center gap-2.5 transition-colors duration-200 ${matchProgress >= 90 ? 'text-[#F5EFEA]' : 'text-[#9E8E85]/60'}`}>
+                  <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${matchProgress >= 90 ? 'animate-check-pop bg-[#7BC79A]/20 text-[#7BC79A]' : 'bg-[#2A2220] text-transparent'}`}>
+                    <CheckIcon className="h-3 w-3" />
+                  </span>
+                  <span>Wybrano Top 3 z 17 profili</span>
                 </div>
-              </div>
-
-              <div className="mt-6 h-[4px] w-full max-w-[290px] overflow-hidden rounded-full bg-[#2F2724]">
-                <div
-                  className="h-full rounded-full bg-[#C7344B]"
-                  style={{ width: `${matchProgress}%` }}
-                />
               </div>
             </div>
           )}
 
           {step === 'result' && (
-            <div>
-              <p className="text-xs font-semibold text-[#E2B57E]">
+            <div key="result" className="animate-stage-enter">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#E2B57E]">
                 Gotowe · {city.display} · Top 3 z 17 profili
               </p>
 
-              <h1 className="font-display mt-1 text-[23px] leading-[1.15] font-bold text-[#F5EFEA] sm:text-[25px]">
+              <h1 className="font-editorial mt-1 text-[23px] leading-[1.14] font-medium text-[#F5EFEA] sm:text-[25px]">
                 3 kobiety {city.locative} pasują do Ciebie
               </h1>
 
-              <p className="mt-1.5 text-[13px] leading-snug text-[#CBBDB4]">
-                Kliknij wybrany profil, aby założyć darmowe konto i zobaczyć wszystkie zdjęcia.
+              <p className="mt-1 text-[13px] leading-snug text-[#CBBDB4]">
+                Kliknij profil, aby założyć darmowe konto i zobaczyć pełne zdjęcia.
               </p>
 
-              {/* Clickable Match Cards: zero dead clicks, compact so CTA sits Above the Fold */}
-              <div className="mt-3.5 space-y-2.5">
-                {orderedMatches.map((p) => {
+              {/* Clickable Match Cards with Featured #1 Match + Staggered Entrance */}
+              <div className="mt-3 space-y-2.5">
+                {orderedMatches.map((p, idx) => {
+                  const isTop = idx === 0;
                   const cardHref = buildOutboundClickUrl(ctx, {
                     personaId: p.id,
                     source: 'card',
@@ -478,14 +564,21 @@ export function QuizApp({ ctx }: QuizAppProps) {
                       href={cardHref}
                       onClick={handleLinkClick}
                       rel="noopener"
-                      className="tap-detent flex items-center gap-3 rounded-[18px] bg-[#1C1715] p-2.5 hover:bg-[#241E1C]"
+                      style={{ animationDelay: `${idx * 65}ms` }}
+                      className={`animate-card-stagger tap-detent group flex items-center gap-3 rounded-[20px] p-2.5 ${
+                        isTop
+                          ? 'bg-[#221B19] ring-1 ring-[#E2B57E]/30 hover:bg-[#29211E]'
+                          : 'bg-[#1C1715] hover:bg-[#231C1A]'
+                      }`}
                     >
                       <img
                         src={p.avatarWebp}
                         alt={`${p.name}, ${p.age}`}
-                        width={60}
-                        height={60}
-                        className="h-[60px] w-[60px] shrink-0 rounded-[14px] object-cover"
+                        width={isTop ? 66 : 56}
+                        height={isTop ? 66 : 56}
+                        className={`${
+                          isTop ? 'h-[66px] w-[66px]' : 'h-[56px] w-[56px]'
+                        } shrink-0 rounded-[14px] object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]`}
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
@@ -510,7 +603,13 @@ export function QuizApp({ ctx }: QuizAppProps) {
                         <p className="mt-1 truncate text-[12px] text-[#CBBDB4]">{p.bio}</p>
                       </div>
 
-                      <span className="shrink-0 rounded-full bg-[#2B2320] px-3 py-1.5 text-[12px] font-semibold text-[#F5EFEA]">
+                      <span
+                        className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                          isTop
+                            ? 'bg-[#C7344B]/20 text-[#F4A5AE] group-hover:bg-[#C7344B] group-hover:text-white'
+                            : 'bg-[#2A2220] text-[#F5EFEA] group-hover:bg-[#362C29]'
+                        }`}
+                      >
                         Napisz
                       </span>
                     </a>
@@ -519,12 +618,12 @@ export function QuizApp({ ctx }: QuizAppProps) {
               </div>
 
               {/* Sticky Above-the-Fold Single Primary Pill CTA */}
-              <div className="sticky bottom-3 mt-4 rounded-[20px] bg-[#120F0E]/95 pt-1 pb-1 backdrop-blur-sm">
+              <div className="sticky bottom-3 mt-4 rounded-[20px] bg-[#120F0E]/92 pt-1 pb-1 backdrop-blur-md">
                 <a
                   href={primaryCtaUrl}
                   onClick={handleLinkClick}
                   rel="noopener"
-                  className="tap-detent flex h-[54px] w-full items-center justify-center rounded-full bg-[#C7344B] px-5 text-[15px] font-bold text-white shadow-lg shadow-black/40 hover:bg-[#B2293F]"
+                  className="cta-magnetic flex h-[54px] w-full items-center justify-center rounded-full bg-[#C7344B] px-5 text-[15px] font-bold text-white hover:bg-[#B2293F]"
                 >
                   Zobacz pełne profile za darmo
                 </a>
@@ -545,7 +644,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
         </main>
 
         {/* Quiet 18+ & RODO Institutional Footer */}
-        <footer className="mt-8 border-t border-[#2F2724] pt-4 text-center text-[11px] leading-relaxed text-[#9E8E85]">
+        <footer className="mt-7 border-t border-[#2A2220] pt-4 text-center text-[11px] leading-relaxed text-[#9E8E85]">
           <p>
             Serwis wyłącznie dla osób pełnoletnich (18+). Blisko prezentuje poglądowe profile i
             kieruje do zweryfikowanych partnerskich platform randkowych dopasowanych do Twoich

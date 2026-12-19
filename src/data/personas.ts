@@ -16,6 +16,7 @@ export interface Persona {
   distanceKm: string;
   photoCount: number;
   avatarWebp: string;
+  heroBannerWebp: string;
   vibeTitle: string;
   vibeSubtitle: string;
   bio: string;
@@ -35,6 +36,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     distanceKm: '1,8 km',
     photoCount: 4,
     avatarWebp: '/assets/personas/kasia_avatar.webp',
+    heroBannerWebp: '/assets/banners/banner_t1_kasia_selfie.webp',
     vibeTitle: 'Na pełnym luzie',
     vibeSubtitle: 'Bez spięcia, normalna rozmowa i lekki flirt',
     bio: 'Nudzę się dziś w domu. Pogadajmy na luzie, byle nie samo „hej, co tam” ;)',
@@ -48,6 +50,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     distanceKm: '2,6 km',
     photoCount: 5,
     avatarWebp: '/assets/personas/agnieszka_avatar.webp',
+    heroBannerWebp: '/assets/banners/banner_t2_agnieszka_evening.webp',
     vibeTitle: 'Konkret, bez gierek',
     vibeSubtitle: 'Dojrzała kobieta, pełna dyskrecja i spotkanie na żywo',
     bio: 'Nie mam czasu na tygodnie pisania. Kawa albo wino, konkret i pełna dyskrecja.',
@@ -61,6 +64,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     distanceKm: '2,2 km',
     photoCount: 4,
     avatarWebp: '/assets/personas/klaudia_avatar.webp',
+    heroBannerWebp: '/assets/banners/banner_t3_klaudia_evening.webp',
     vibeTitle: 'Wieczór z pazurem',
     vibeSubtitle: 'Pełna dyskrecja, iskra i spontaniczny wypad na drinka',
     bio: 'Lubię spontaniczne wieczory, dobrego drinka i facetów, którzy nie boją się zagadać.',
@@ -74,7 +78,8 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     distanceKm: '2,1 km',
     photoCount: 3,
     avatarWebp: '/assets/personas/maja_avatar.webp',
-    vibeTitle: 'Wino i dobra rozmowa',
+    heroBannerWebp: '/assets/banners/banner_a1_maja_winebar.webp',
+    vibeTitle: 'Kawa albo wino',
     vibeSubtitle: 'Kameralna knajpka, luz i zero pośpiechu',
     bio: 'Wolny wieczór i zero planów. Znasz jakąś fajną knajpkę w okolicy, czy mam wybrać ja?',
   },
@@ -87,6 +92,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     distanceKm: '2,8 km',
     photoCount: 4,
     avatarWebp: '/assets/personas/karolina_avatar.webp',
+    heroBannerWebp: '/assets/banners/banner_b1_karolina_balcony.webp',
     vibeTitle: 'Spontan na mieście',
     vibeSubtitle: 'Szybkie wyjście po pracy, drink i zero nudy',
     bio: 'Wolę godzinę na żywo niż tydzień pisania. Jeśli masz pomysł na wieczór, daj znać.',
@@ -100,6 +106,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     distanceKm: '3,4 km',
     photoCount: 3,
     avatarWebp: '/assets/personas/natalia_avatar.webp',
+    heroBannerWebp: '/assets/banners/banner_c1_natalia_window.webp',
     vibeTitle: 'Spokojnie, blisko',
     vibeSubtitle: 'Ciepły wieczór, normalna rozmowa i zero spięcia',
     bio: 'Dziś zamiast klubu wolę koc, dobre wino i fajną rozmowę z kimś z okolicy.',
@@ -113,6 +120,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     distanceKm: '1,9 km',
     photoCount: 4,
     avatarWebp: '/assets/personas/wiktoria_avatar.webp',
+    heroBannerWebp: '/assets/banners/banner_d1_wiktoria_bistro.webp',
     vibeTitle: 'Kameralny wieczór',
     vibeSubtitle: 'Dobre towarzystwo, dystans do siebie i pełna dyskrecja',
     bio: 'Najpierw wino i dobra rozmowa, reszta wyjdzie w praniu. Pełna dyskrecja.',
@@ -137,7 +145,6 @@ export function buildOrderedMatches(
   const ordered: PersonaId[] = [];
   const lead = PERSONAS[leadId];
 
-  // Respect explicit age selection when user picked mature 37-45+ from a younger push
   const leadMatchesAge =
     !ageChoice || ageChoice === 'any' || lead.ageGroup === ageChoice;
 
@@ -155,14 +162,11 @@ export function buildOrderedMatches(
   } else if (ageChoice === '30-36') {
     agePreferredPool = ['karolina', 'wiktoria', 'maja', 'agnieszka', 'klaudia'];
   } else if (ageChoice === '24-29') {
-    // Never pair kasia + natalia on the same Results screen (distinct visual look)
-    agePreferredPool = ['kasia', 'klaudia', 'karolina', 'maja', 'wiktoria'];
+    agePreferredPool = ['kasia', 'klaudia', 'natalia', 'karolina', 'maja'];
   }
 
   for (const candidate of agePreferredPool) {
     if (ordered.length >= 3) break;
-    if (candidate === 'natalia' && ordered.includes('kasia')) continue;
-    if (candidate === 'kasia' && ordered.includes('natalia')) continue;
     if (!ordered.includes(candidate)) {
       ordered.push(candidate);
     }

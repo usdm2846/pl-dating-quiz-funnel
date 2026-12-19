@@ -3,7 +3,8 @@
 :root {
   --bg-canvas: #120F0E;
   --bg-surface: #1C1715;
-  --bg-surface-active: #261F1D;
+  --bg-surface-elevated: #231C1A;
+  --bg-surface-active: #2A211F;
   --border-hairline: #2F2724;
   --border-selected: #C7344B;
   --ink-primary: #F5EFEA;
@@ -27,9 +28,20 @@
   }
 }
 
-.font-display {
-  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  letter-spacing: -0.025em;
+.canvas-ambient {
+  background-color: #120F0E;
+  background-image: radial-gradient(
+    ellipse 85% 42% at 50% -6%,
+    rgba(199, 52, 75, 0.14) 0%,
+    rgba(226, 181, 126, 0.05) 38%,
+    rgba(18, 15, 14, 0) 75%
+  );
+}
+
+.font-editorial {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
 }
 
 .font-mono-tabular {
@@ -37,20 +49,91 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Tactile micro-interactions (<240ms, GPU-only transform + opacity) */
 .tap-detent {
-  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 130ms ease,
-    border-color 130ms ease;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 180ms ease;
 }
 
 .tap-detent:active {
-  transform: scale(0.985);
+  transform: scale(0.982);
+}
+
+.cta-magnetic {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    box-shadow 200ms ease;
+  box-shadow: 0 10px 26px -10px rgba(199, 52, 75, 0.65);
+}
+
+.cta-magnetic:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -10px rgba(199, 52, 75, 0.8);
+}
+
+.cta-magnetic:active {
+  transform: scale(0.978);
+}
+
+@keyframes stageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cardStagger {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes checkPop {
+  0% {
+    transform: scale(0.55);
+  }
+  70% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-stage-enter {
+  animation: stageEnter 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-card-stagger {
+  animation: cardStagger 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-check-pop {
+  animation: checkPop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tap-detent,
-  .tap-detent:active {
-    transition: none;
-    transform: none;
+  .tap-detent:active,
+  .cta-magnetic,
+  .cta-magnetic:hover,
+  .cta-magnetic:active,
+  .animate-stage-enter,
+  .animate-card-stagger,
+  .animate-check-pop {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
   }
 }
