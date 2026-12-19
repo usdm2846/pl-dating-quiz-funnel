@@ -17,13 +17,13 @@
 - **Целевая вертикаль:** Mainstream & Soft Casual Dating (`SOI` — Direct Offers + Smartlink)
 - **Целевое ГЕО:** Poland (`PL`), далее масштабирование на Tier-2 / Tier-1 EU (`CZ`, `SK`, `DE`, `AT`, `CH`, `ES`)
 - **Источник трафика:** Paid Push Notifications & In-Page Push (`PropellerAds`, далее `RollerAds` / `RichAds`), Android Mobile & Desktop отдельно
-- **Воронка:** Custom localized Polish 4-step quiz pre-lander (`Blisko`, Vercel Edge `<300ms`: `https://blisko-pl.vercel.app/`) -> BeMob S2S tracker -> Offer / Smartlink
+- **Воронка:** Custom localized Polish 4-step quiz pre-lander (`Blisko`, Vercel Edge `<300ms`: `https://bliskopl.online/`) -> BeMob S2S tracker -> Offer / Smartlink
 - **План оборота:** `$150 – $300` initial split-test & zone whitelist -> масштабирование до `$1,000 – $3,000+/mo` на плюсовых связках
 - **Метод выплат:** `USDT (TRC-20)`
 - **Мессенджер для связи с менеджером:** Telegram владельца *(запросить `@username` у владельца перед отправкой форм)*
 - **Живой преленд для поля `Website / Landing Page URL` в анкетах и чате с менеджером:**
-  - Основная ссылка: `https://blisko-pl.vercel.app/`
-  - Демо с Message Match под Варшаву: `https://blisko-pl.vercel.app/?city=Warszawa&name=Maja&v=a`
+  - Основная ссылка: `https://bliskopl.online/`
+  - Демо с Message Match под Варшаву: `https://bliskopl.online/?city=Warszawa&name=Maja&v=a`
 
 ---
 
@@ -53,11 +53,11 @@
   - Payment Method: `USDT (TRC-20)`
 - **Готовый скрипт для анкеты / менеджера (EN — рекомендуется):**
   > Hi! I'm a performance media buyer launching a dedicated Poland (PL) Mainstream & Soft Casual Dating SOI campaign via PropellerAds Push & In-Page Push (separate Android Mobile and Desktop streams).
-  > Funnel: custom Polish-localized 4-step quiz pre-lander (`https://blisko-pl.vercel.app/?city=Warszawa&name=Maja&v=a`, mobile-first, strict Mainstream compliance) tracked via BeMob S2S (`clickid` / `payout`).
+  > Funnel: custom Polish-localized 4-step quiz pre-lander (`https://bliskopl.online/?city=Warszawa&name=Maja&v=a`, mobile-first, strict Mainstream compliance) tracked via BeMob S2S (`clickid` / `payout`).
   > I'm running an initial `$200–$300` zone-whitelisting split test with a clear plan to scale profitable PL zones and expand into DACH/CEE (`$1k–$3k+/mo`). Strictly compliant traffic — zero incent, zero VPN/proxy/bot traffic.
   > Could you approve my account and recommend your top-converting direct PL SOI Dating offers (Android Mobile) plus your Dating Smartlink for a head-to-head EPC test?
 - **Если менеджер просит скрины прошлой статы:**
-  > I'm transitioning from general digital/performance marketing into dedicated EU Dating Push with my own custom quiz infrastructure (`https://blisko-pl.vercel.app/`). I don't recycle fake screenshots — you can inspect our live Polish quiz pre-lander right now, and I will share live BeMob & PropellerAds campaign stats as soon as the first test clicks start running.
+  > I'm transitioning from general digital/performance marketing into dedicated EU Dating Push with my own custom quiz infrastructure (`https://bliskopl.online/`). I don't recycle fake screenshots — you can inspect our live Polish quiz pre-lander right now, and I will share live BeMob & PropellerAds campaign stats as soon as the first test clicks start running.
 - **S2S-трекинг в BeMob:**
   - В BeMob: `Affiliate Networks -> New from template -> AdsEmpire`.
   - Offer URL (добавить clickid): `https://<ADSEMPIRE_LINK>&clickid={clickId}`
@@ -78,7 +78,7 @@
   - Main GEOs: `PL`, Tier-2 & Tier-1 EU
   - Payment Method: `USDT (TRC-20)`
 - **Готовый скрипт для анкеты / менеджера (EN):**
-  > Hi! I run compliant Mainstream & Soft Casual Dating Push campaigns (PropellerAds) targeting Poland (PL) through a custom Polish 4-step interactive quiz pre-lander (`https://blisko-pl.vercel.app/?city=Warszawa&name=Maja&v=a`) with BeMob S2S tracking.
+  > Hi! I run compliant Mainstream & Soft Casual Dating Push campaigns (PropellerAds) targeting Poland (PL) through a custom Polish 4-step interactive quiz pre-lander (`https://bliskopl.online/?city=Warszawa&name=Maja&v=a`) with BeMob S2S tracking.
   > Our creative angles and quiz are 100% SFW Mainstream (ages 24+, localized Polish copy, zero explicit adult angles), which aligns closely with Cpamatica's in-house dating brands.
   > Looking to split-test your top in-house PL SOI offers alongside your Flow Smartlink against competing networks, then scale the highest-EPC winner. Could you please activate my account and suggest the best PL Mainstream SOI offers for Android Push?
 - **S2S-трекинг в BeMob:**
@@ -101,7 +101,7 @@
   - Main GEOs: `PL` (Poland), `EU`
   - Payment Method: `USDT (TRC-20)`
 - **Готовый скрипт для анкеты / менеджера (EN):**
-  > Hi! I'm launching a paid Push & In-Page Push campaign on Poland (PL) via PropellerAds (Android Mobile & Desktop separated) using a custom Polish 4-step quiz pre-lander (`https://blisko-pl.vercel.app/?city=Warszawa&name=Maja&v=a`) and BeMob S2S tracking (`cid` / `sum`).
+  > Hi! I'm launching a paid Push & In-Page Push campaign on Poland (PL) via PropellerAds (Android Mobile & Desktop separated) using a custom Polish 4-step quiz pre-lander (`https://bliskopl.online/?city=Warszawa&name=Maja&v=a`) and BeMob S2S tracking (`cid` / `sum`).
   > I want to include LosPollos Dating Smartlink as our primary EU benchmark in a controlled BeMob split test and route full scaling volume to the top EPC performer.
   > Clean paid ad-network traffic only — no incent, no bots/proxies, no restricted messenger traffic. Ready to share live tracker setup upon request.
 - **S2S-трекинг в BeMob:**
@@ -124,7 +124,7 @@
   - Main GEOs: `PL`, `CEE / EU`
   - Payment Method: `USDT` *(порог `$500` — копим в долгую, если победит по EPC)*
 - **Готовый скрипт для анкеты / менеджера (EN):**
-  > Hi! I'm running paid Push & In-Page Push traffic on Poland (PL) from PropellerAds into a custom localized Polish quiz pre-lander (`https://blisko-pl.vercel.app/?city=Warszawa&name=Maja&v=a`) with BeMob S2S postback tracking.
+  > Hi! I'm running paid Push & In-Page Push traffic on Poland (PL) from PropellerAds into a custom localized Polish quiz pre-lander (`https://bliskopl.online/?city=Warszawa&name=Maja&v=a`) with BeMob S2S postback tracking.
   > Looking to split-test iMonetizeIt's Dating Smartlink (Mainstream/Casual) against other Tier-1 dating networks and scale the winning funnel on whitelisted PL zones. Clean paid media traffic only (zero incent/proxy/bot). Please approve my account and advise whether Mainstream or Dating Smartlink performs better on PL Android Push right now.
 - **S2S-трекинг в BeMob:**
   - В BeMob: `Affiliate Networks -> New from template -> IMonetizeit`.
@@ -150,7 +150,7 @@
 - **Готовый скрипт для анкеты / менеджера (EN):**
   > Hi! I'm launching a focused campaign on Poland (PL) Mainstream/Casual Dating SOI Smartlink.  
   > Traffic source: paid Push & In-Page Push from PropellerAds (separate Android Mobile and Desktop campaigns).  
-  > Funnel: custom localized Polish 4-step quiz pre-lander (`https://blisko-pl.vercel.app/?city=Warszawa&name=Maja&v=a`), tracked via BeMob S2S postback (`{track}` / `{sum}`).  
+  > Funnel: custom localized Polish 4-step quiz pre-lander (`https://bliskopl.online/?city=Warszawa&name=Maja&v=a`), tracked via BeMob S2S postback (`{track}` / `{sum}`).  
   > Running an initial zone-whitelisting split test with plans to scale profitable PL zones. Strictly compliant traffic only — no incentivized traffic, no bots/VPN/proxies, and no restricted messenger traffic.  
   > Could you please approve my account, activate the **Starter Pack** (`$50` min payout in USDT TRC-20 + `+10%` first payout bonus), and confirm the best PL Dating Smartlink vertical (Mainstream vs Casual)?
 - **Русский вариант (если менеджер RU-говорящий — в Trafee их много):**
@@ -204,7 +204,7 @@ BeMob даёт **100,000 бесплатных событий/мес** — это
    - `Trafee - PL Dating Smartlink` (`&track={clickId}`)
 4. **Landing -> New** *(квиз уже задеплоен на Vercel)*:
    - Name: `Blisko PL Quiz Prelander`
-   - URL: `https://blisko-pl.vercel.app/?city={city}&zone={zoneid}&cid={clickId}`
+   - URL: `https://bliskopl.online/?city={city}&zone={zoneid}&cid={clickId}`
    - Offers count: `1`
    - **Click URL** (вставляется в `src/config/campaign.json`):
      ```text
