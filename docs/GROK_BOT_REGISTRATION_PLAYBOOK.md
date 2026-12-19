@@ -2,9 +2,10 @@
 
 Этот документ предназначен для автономного агента (**Grok Bot**) или оператора, чтобы пройти регистрацию в партнёрской сети **Trafee**, рекламной сети **PropellerAds** и бесплатном трекере **BeMob** параллельно с разработкой квиза и креативов.
 
-> **Важно по безопасности и комплаенсу:**  
-> - Регистрируй аккаунты **только с чистого реального IP** (не используй бесплатные VPN/прокси или антидетект-мультиаккаунты — Trafee и PropellerAds банят аккаунты при подозрении на фрод/прокси).  
-> - Если на шаге регистрации появится CAPTCHA, email-код, 2FA, Telegram-подтверждение или KYC — **остановись и запроси подтверждение у владельца**.  
+> **P0 АНТИФРОД-ПРЕДУПРЕЖДЕНИЕ (Итог Совета ревьюеров):**  
+> - **НЕ отправляй форму Sign Up в Trafee и PropellerAds с облачного датацентр-IP бота (AWS/GCP/xAI) или headless-браузера!** Если бот создаст аккаунт с датацентр-IP, а потом владелец зайдёт со своего домашнего IP, антифрод Trafee может **заблокировать аккаунт при первом выводе**, а PropellerAds — заморозить депозит `$100` до расширенного KYC.  
+> - **Правильный режим работы:** используй Grok-бота как **копилота в локальном обычном Chrome владельца** (с чистого домашнего/мобильного IP без VPN/прокси) либо бери готовые ответы из этого документа и проходи Sign Up вручную за 3 минуты.  
+> - Если на шаге регистрации появится CAPTCHA, email-код, 2FA, Telegram-подтверждение или KYC — **остановись и подтверди руками владельца**.  
 > - Никогда не коммить реальные пароли, API-ключи и приватные кошельки в публичный GitHub.
 
 ---
@@ -86,30 +87,32 @@ BeMob даёт **100,000 бесплатных событий/мес** — это
 - URL: `https://bemob.com/` -> **Sign Up Free**
 - Подтвердить email.
 
-### 2.2. Настройка 4 сущностей в BeMob
+### 2.2. Настройка 4 сущностей в BeMob (с правками Совета ревьюеров)
+0. **Custom Tracking Domain (Обязательно!):** В BeMob -> `Settings -> Domains` привяжи свой поддомен (например, `trk.your-domain.pl` через CNAME) — голые `*.bemobtrk.com` часто режутся AdGuard и теряют 3rd-party cookies!
 1. **Traffic Source -> New from template -> `PropellerAds`**:
-   - Проверить, что в шаблоне `External ID` = `${SUBID}`, а кастомные параметры содержат `zoneid={zoneid}`, `cost={cost}`, `campaignid={campaignid}`, `bannerid={bannerid}`, `city={city}`.
-   - Включить Postback URL назад в PropellerAds (скопировать S2S Postback URL из кабинета PropellerAds, см. Этап 3).
-2. **Affiliate Network -> New from template -> `Trafee`** (или New manually):
+   - Проверить, что `External ID` = `${SUBID}`, а кастомные параметры содержат `zoneid={zoneid}`, `cost={cost}`, `campaignid={campaignid}`, `bannerid={bannerid}`.
+   - **НЕ передавать `city={city}` в URL от PropellerAds** — город берём напрямую из встроенного **BeMob GeoIP `{city}`** в Landing URL (исключает прилёт сырого `{city}`).
+   - Включить S2S Postback URL назад в PropellerAds строго по **`https://`** (см. Этап 3).
+2. **Affiliate Network -> New from template -> `Trafee`**:
    - Скопировать **Postback URL** BeMob и заменить токены на токены Trafee:
      ```text
-     https://<YOUR_BEMOB_DOMAIN>/postback?cid={track}&payout={sum}
+     https://<YOUR_CUSTOM_BEMOB_DOMAIN>/postback?cid={track}&payout={sum}
      ```
    - Вставить этот URL в Trafee -> **Postback / Global Postback**.
-   - Включить галочку `Append BeMob click ID value` с параметром `track` (или добавить `&track={clickid}` прямо в Offer URL).
+   - **ВНИМАНИЕ (без дублирования!):** Оставь галочку `Append BeMob click ID value` **ВЫКЛЮЧЕННОЙ**, если добавляешь `&track={clickid}` руками в Offer URL (иначе BeMob отправит двойной `&track=...&track=...` и сломает постбэк!).
 3. **Offer -> New**:
    - Name: `Trafee PL Dating Smartlink`
    - Affiliate Network: `Trafee`
    - Country: `Poland`
-   - URL: `<TRAFEE_SMARTLINK_URL>&track={clickid}` *(если в URL уже есть `?`, использовать `&`, иначе `?`)*
+   - URL: `<TRAFEE_SMARTLINK_URL>&track={clickid}&sub_source={zoneid}` *(проверить в панели Trafee, какой именно параметр саб-источника активен: `sub_source` или `source`)*
    - Payout: `Auto` (приходит динамически через `{sum}`)
 4. **Landing -> New** *(заполняется после деплоя нашего квиз-сайта)*:
-   - Name: `PL Quiz Prelander v1`
-   - URL: `https://<DEPLOYED_QUIZ_DOMAIN>/?city={city}&zone={zoneid}&cid={clickid}`
-   - Offers count: `1`
-   - **Click URL** (который нужно вставить в `src/config/campaign.json` нашего квиза):
+   - Name: `PL Quiz Prelander v2`
+   - URL: `https://<DEPLOYED_QUIZ_DOMAIN>/?city={city}&zone={custom1}&bid={custom4}&cid={clickid}` *(где `{city}` — GeoIP BeMob, `{custom1}` — `{zoneid}`, `{custom4}` — `{bannerid}`)*
+   - Offers count: `1` (или `2`, если позже включишь отдельный `/click/2`)
+   - **Click URL** (вставить в `src/config/campaign.json`):
      ```text
-     https://<YOUR_BEMOB_DOMAIN>/click/1
+     https://<YOUR_CUSTOM_BEMOB_DOMAIN>/click/1
      ```
 
 ---
@@ -121,28 +124,32 @@ BeMob даёт **100,000 бесплатных событий/мес** — это
 - Выбрать аккаунт `Individual` (физлицо), подтвердить email.
 - Минимальное пополнение: **`$100`** (картой не-РФ / крипто-способами через платёжные шлюзы / Capitalist / Payoneer — проверить доступные методы в разделе **Finance -> Add Funds**; **пополнение выполняет только владелец!**).
 
-### 3.2. Получение S2S Postback URL (для передачи конверсий из BeMob в PropellerAds)
+### 3.2. Получение S2S Postback URL (строго `https://`)
 1. В PropellerAds перейти в **Tracking**.
-2. Выбрать **BeMob** (или Other Tracker) -> скопировать сгенерированный **S2S Postback URL**, вида:
+2. Выбрать **BeMob** -> скопировать **S2S Postback URL** и обязательно убедиться, что протокол **`https://`**:
    ```text
-   http://ad.propellerads.com/conversion.php?aid=XXXXXX&pid=&tid=YYYYYY&visitor_id=${SUBID}&payout=${PAYOUT}
+   https://ad.propellerads.com/conversion.php?aid=XXXXXX&pid=&tid=YYYYYY&visitor_id=${SUBID}&payout=${PAYOUT}
    ```
-3. Вставить этот URL в **BeMob -> Traffic Sources -> PropellerAds -> Postback URL**, заменив `${SUBID}` на `{externalId}` и `${PAYOUT}` на `{payout}`:
+3. Вставить в **BeMob -> Traffic Sources -> PropellerAds -> Postback URL**, заменив `${SUBID}` на `{externalId}` и `${PAYOUT}` на `{payout}`:
    ```text
-   http://ad.propellerads.com/conversion.php?aid=XXXXXX&pid=&tid=YYYYYY&visitor_id={externalId}&payout={payout}
+   https://ad.propellerads.com/conversion.php?aid=XXXXXX&pid=&tid=YYYYYY&visitor_id={externalId}&payout={payout}
    ```
 
-### 3.3. Настройки тестовой кампании (НЕ запускать до загрузки креативов и деплоя квиза!)
-- **Ad Format:** `Push Notifications` -> на старте запустить **Classic Push (Android Mobile)** как главную кампанию (`$60` тест) и при желании отдельный сплит **In-Page Push** (`$40`).
-- **Pricing Model:** `CPC` (на первый тест для чистого контроля цены клика; как только наберётся 20+ конверсий с работающим S2S Postback — переключаться/дублировать на `CPA Goal 2.0`).
-- **Category / Traffic Type:** `Mainstream` (наши креативы и квиз на 100% соответствуют Mainstream Dating, что даёт максимальный объём и отсутствие штрафов за Adult Shock).
-- **GEO:** `Poland (PL)`
-- **Platform / OS:** `Mobile -> Android` (отдельно от Desktop и iOS, т.к. Android даёт 80%+ объёма Classic Push и лучший ROI).
-- **User Activity:** Начать с `High` и `Medium` (не включать `Low` на старте со `$100` — там ниже CR).
+### 3.3. Настройки тестовой кампании (выверены Советом ревьюеров!)
+- **Ad Format:** `Push Notifications` -> **Classic Push (Android Mobile)** (для первого теста на `$100` НЕ распыляться на Desktop/iOS).
+- **Pricing Model:** `CPC` (чистый контроль цены клика на Раунде 1; после 20+ конверсий тест `CPA Goal 2.0`).
+- **Category / Traffic Type:** `Mainstream`.
+- **GEO:** `Poland (PL)`.
+- **Browser Language:** **ОБЯЗАТЕЛЬНО `Polish (pl)`** (отсекает 15–20% нецелевых мигрантов/туристов/VPN с нулевым CR на польском квизе!).
+- **Platform / OS / Browser:** `Mobile -> Android 10+`, `Chrome + Samsung Internet`.
+- **User Activity:** **НИКОГДА не смешивать `High + Medium` в одной кампании!** На старте `$50` бери строго **`High`** (максимальный SOI CR; `Medium` запускать только отдельной кампанией с бидом в 2 раза ниже).
+- **Schedule (Dayparting, CET):** **Вырезать `02:00 – 07:00 CET`** (ночные мисклики и боты). Пик конверсии PL: `18:00 – 00:30 CET` и `12:00 – 14:30 CET`.
 - **Frequency Capping:** `1 impression per 24 hours`.
-- **Daily Budget:** `$15 – $20 / day` (чтобы бюджет не слился за 15 минут до анализа первых зон).
-- **Total Test Budget Cap (Round 1):** `$50` (остальные `$50` — резерв на Round 2 по очищенным зонам и лучшим 2 креативам).
-- **Target URL:** BeMob Campaign URL (с макросами `{zoneid}`, `${SUBID}`, `{cost}`, `{city}`).
+- **Daily Budget:** `$15 – $18 / day` | **Round 1 Total Cap:** `$50` (`$50` резерв на Round 2).
+- **Жёсткий стоп-лосс по зонам (`Zone ID`):**
+  - Расход `>= $1.75` и `0` конверсий -> **Blacklist**.
+  - `>= 25` кликов и `LP CTR < 18%` -> мгновенный **Blacklist** (кликджек/бот-зона).
+- **Target URL:** BeMob Campaign URL (с макросами `{zoneid}`, `${SUBID}`, `{cost}`, `{bannerid}`; после сохранения креативов в PropellerAds прописать их `bannerid` в `bannerPersonaMap` в `src/config/campaign.json`, чтобы сохранить 100% Message Match в одной кампании!).
 
 ---
 

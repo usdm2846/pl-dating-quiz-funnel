@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Check, Copy, ExternalLink } from 'lucide-react';
-import { PUSH_CREATIVES, PushCreativeSpec } from '../data/personas';
+import { PUSH_CREATIVES, PushCreativeSpec } from '../data/creatives';
 
-const SAMPLE_CITIES = ['Warszawa', 'Kraków', 'Wrocław', 'Gdańsk', 'Częstochowa'];
+const SAMPLE_CITIES = ['Warszawa', 'Kraków', 'Bielsko-Biała', 'Częstochowa', 'Wrocław'];
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);

@@ -1,8 +1,10 @@
 {
   "bemobClickUrl": "https://REPLACE_WITH_YOUR_BEMOB_DOMAIN/click/1",
-  "backButtonClickUrl": "https://REPLACE_WITH_YOUR_BEMOB_DOMAIN/click/1?src=back",
+  "backButtonClickUrl": "https://REPLACE_WITH_YOUR_BEMOB_DOMAIN/click/2",
   "fallbackSmartlinkUrl": "https://REPLACE_WITH_TRAFEE_SMARTLINK",
-  "enableBackButtonRedirect": true,
+  "enableBackButtonRedirect": false,
   "defaultCity": "Warszawa",
-  "defaultVariant": "a"
+  "defaultVariant": "a",
+  "supportEmail": "kontakt@blisko.pl",
+  "bannerPersonaMap": {}
 }

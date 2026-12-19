@@ -5,26 +5,31 @@ export interface CampaignContext {
   name: string | null;
   variant: 'a' | 'b';
   creativeId: string | null;
+  bannerId: string | null;
   zoneId: string | null;
   clickId: string | null;
-  clickOverride: string | null;
-  isAdStudioPreview: boolean;
+  devPreview: boolean;
 }
 
 export function parseCampaignContext(): CampaignContext {
   const params = new URLSearchParams(window.location.search);
   const vRaw = (params.get('v') ?? campaignConfig.defaultVariant).toLowerCase();
   const variant: 'a' | 'b' = vRaw === 'b' ? 'b' : 'a';
+  const bannerId = params.get('bid') ?? params.get('bannerid') ?? null;
+
+  const bannerMap = (campaignConfig.bannerPersonaMap ?? {}) as Record<string, string>;
+  const mappedName = bannerId && bannerMap[bannerId] ? bannerMap[bannerId] : null;
+  const name = params.get('name') ?? mappedName ?? null;
 
   return {
     rawCity: params.get('city') ?? null,
-    name: params.get('name') ?? null,
+    name,
     variant,
     creativeId: params.get('c') ?? null,
+    bannerId,
     zoneId: params.get('zone') ?? params.get('zoneid') ?? null,
     clickId: params.get('cid') ?? params.get('clickid') ?? null,
-    clickOverride: params.get('click') ?? null,
-    isAdStudioPreview: params.get('preview') === 'ads',
+    devPreview: import.meta.env.DEV && params.get('preview') === 'ads',
   };
 }
 
@@ -32,27 +37,55 @@ function isPlaceholderUrl(url: string): boolean {
   return !url || url.includes('REPLACE_WITH_');
 }
 
+export function getSupportEmail(): string {
+  return campaignConfig.supportEmail || 'kontakt@blisko.pl';
+}
+
+export function isLiveOfferConfigured(): boolean {
+  return (
+    !isPlaceholderUrl(campaignConfig.bemobClickUrl) ||
+    !isPlaceholderUrl(campaignConfig.fallbackSmartlinkUrl)
+  );
+}
+
 export function buildOutboundClickUrl(
   ctx: CampaignContext,
-  options?: { isBackButton?: boolean; answers?: Record<string, string> },
+  options?: {
+    isBackButton?: boolean;
+    personaId?: string;
+    source?: 'cta' | 'card' | 'back';
+    answers?: Record<string, string>;
+  },
 ): string {
-  const base =
-    ctx.clickOverride ??
-    (options?.isBackButton ? campaignConfig.backButtonClickUrl : campaignConfig.bemobClickUrl);
+  const base = options?.isBackButton
+    ? campaignConfig.backButtonClickUrl
+    : campaignConfig.bemobClickUrl;
 
   const chosen = isPlaceholderUrl(base) ? campaignConfig.fallbackSmartlinkUrl : base;
 
   if (isPlaceholderUrl(chosen)) {
-    return '#offer-not-configured';
+    return '#';
   }
 
   try {
     const url = new URL(chosen);
+    if (ctx.clickId && !url.searchParams.has('cid')) {
+      url.searchParams.set('cid', ctx.clickId);
+    }
+    if (ctx.zoneId && !url.searchParams.has('zone')) {
+      url.searchParams.set('zone', ctx.zoneId);
+    }
     if (ctx.creativeId && !url.searchParams.has('c')) {
       url.searchParams.set('c', ctx.creativeId);
     }
     if (ctx.variant && !url.searchParams.has('v')) {
       url.searchParams.set('v', ctx.variant);
+    }
+    if (options?.personaId) {
+      url.searchParams.set('p', options.personaId);
+    }
+    if (options?.source) {
+      url.searchParams.set('src', options.source);
     }
     if (options?.answers?.intent) {
       url.searchParams.set('intent', options.answers.intent);
@@ -66,36 +99,38 @@ export function buildOutboundClickUrl(
   }
 }
 
-export function isLiveOfferConfigured(ctx: CampaignContext): boolean {
-  if (ctx.clickOverride && !isPlaceholderUrl(ctx.clickOverride)) return true;
-  return (
-    !isPlaceholderUrl(campaignConfig.bemobClickUrl) ||
-    !isPlaceholderUrl(campaignConfig.fallbackSmartlinkUrl)
-  );
-}
-
-export function attachBackButtonRedirect(ctx: CampaignContext): () => void {
-  if (ctx.isAdStudioPreview || !campaignConfig.enableBackButtonRedirect) {
+export function attachOptionalBackRedirect(ctx: CampaignContext): () => void {
+  if (ctx.devPreview || !campaignConfig.enableBackButtonRedirect) {
     return () => {};
   }
 
-  const backUrl = buildOutboundClickUrl(ctx, { isBackButton: true });
-  if (backUrl === '#offer-not-configured') {
+  const backUrl = buildOutboundClickUrl(ctx, { isBackButton: true, source: 'back' });
+  if (backUrl === '#') {
     return () => {};
   }
 
-  try {
-    window.history.pushState({ bliskoTrap: true }, '', window.location.href);
-  } catch {
-    return () => {};
-  }
-
-  const onPopState = () => {
-    window.location.replace(backUrl);
+  let armed = false;
+  const armOnGesture = () => {
+    if (armed) return;
+    armed = true;
+    try {
+      window.history.pushState({ bliskoBack: 1 }, '', window.location.href);
+    } catch {
+      // ignore history errors
+    }
   };
 
+  const onPopState = () => {
+    if (armed) {
+      window.location.replace(backUrl);
+    }
+  };
+
+  window.addEventListener('pointerdown', armOnGesture, { once: true, passive: true });
   window.addEventListener('popstate', onPopState);
+
   return () => {
+    window.removeEventListener('pointerdown', armOnGesture);
     window.removeEventListener('popstate', onPopState);
   };
 }
