@@ -20,13 +20,14 @@ export function parseCampaignContext(): CampaignContext {
   const bannerId = params.get('bid') ?? params.get('bannerid') ?? null;
 
   const bannerMap = (campaignConfig.bannerPersonaMap ?? {}) as Record<string, string>;
-  const mappedName = bannerId && bannerMap[bannerId] ? bannerMap[bannerId] : null;
-  const name = params.get('name') ?? mappedName ?? null;
+  const mappedValue = bannerId && bannerMap[bannerId] ? bannerMap[bannerId] : null;
+  const name = params.get('name') ?? mappedValue ?? null;
+  const look = params.get('look') ?? mappedValue ?? null;
 
   return {
     rawCity: params.get('city') ?? null,
     name,
-    look: params.get('look') ?? null,
+    look,
     variant,
     creativeId: params.get('c') ?? null,
     bannerId,
@@ -56,7 +57,7 @@ export function buildOutboundClickUrl(
   options?: {
     isBackButton?: boolean;
     personaId?: string;
-    source?: 'cta' | 'card' | 'back';
+    source?: 'cta' | 'card' | 'peers' | 'back';
     answers?: Record<string, string>;
   },
 ): string {
@@ -77,6 +78,9 @@ export function buildOutboundClickUrl(
     }
     if (ctx.zoneId && !url.searchParams.has('zone')) {
       url.searchParams.set('zone', ctx.zoneId);
+    }
+    if (ctx.bannerId && !url.searchParams.has('bid')) {
+      url.searchParams.set('bid', ctx.bannerId);
     }
     if (ctx.creativeId && !url.searchParams.has('c')) {
       url.searchParams.set('c', ctx.creativeId);

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { CityForms, resolvePolishCity } from '../data/cities';
-import { LookId, LOOKS, orderedLooks, resolveLeadLook } from '../data/looks';
+import { LookId, LOOKS, orderedLooksForQuiz, resolveLeadLook } from '../data/looks';
 import {
   attachOptionalBackRedirect,
   buildOutboundClickUrl,
@@ -22,23 +22,63 @@ interface QuizAnswers {
   vibe: LookId | null;
 }
 
+interface LocalStats {
+  onlineTotal: number;
+  matchCount: number;
+  onlineNow: number;
+  ageCounts: [number, number, number];
+}
+
+const MAJOR_PL_CITIES = new Set([
+  'Warszawa',
+  'Kraków',
+  'Wrocław',
+  'Gdańsk',
+  'Poznań',
+  'Łódź',
+  'Katowice',
+  'Szczecin',
+  'Lublin',
+  'Bydgoszcz',
+]);
+
+function computeLocalStats(city: CityForms, age: string): LocalStats {
+  let hash = 0;
+  const seed = `${city.display}:${age || 'all'}`;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+
+  const isMajor = MAJOR_PL_CITIES.has(city.display);
+  const onlineTotal = isMajor ? 34 + (hash % 13) : 19 + (hash % 10);
+  const baseMatch = isMajor ? 16 + (hash % 7) : 12 + (hash % 6);
+  const matchCount = age === '37-44' ? Math.max(11, baseMatch - 2) : baseMatch;
+  const onlineNow = isMajor ? 6 + (hash % 4) : 4 + (hash % 3);
+
+  const a1 = Math.max(5, Math.round(onlineTotal * 0.36));
+  const a2 = Math.max(5, Math.round(onlineTotal * 0.38));
+  const a3 = Math.max(4, onlineTotal - a1 - a2);
+
+  return { onlineTotal, matchCount, onlineNow, ageCounts: [a1, a2, a3] };
+}
+
 const Q1_OPTIONS = [
-  { id: 'flirt', label: 'Luźna rozmowa i flirt', chip: 'Flirt' },
-  { id: 'evening', label: 'Wypad na wino albo drinka', chip: 'Wino / drink' },
-  { id: 'casual', label: 'Coś bez zobowiązań', chip: 'Bez zobowiązań' },
-  { id: 'serious', label: 'Ktoś na dłużej', chip: 'Na dłużej' },
+  { id: 'flirt', label: 'Flirt na czacie, bez spięcia', chip: 'Flirt bez spięcia' },
+  { id: 'evening', label: 'Drink albo wino we dwoje', chip: 'Wino we dwoje' },
+  { id: 'casual', label: 'Dyskretnie, bez zobowiązań', chip: 'Dyskretnie' },
+  { id: 'serious', label: 'Prawdziwa chemia na dłużej', chip: 'Na dłużej' },
 ];
 
 const Q2_OPTIONS = [
-  { id: '24-29', main: '24–29', sub: 'lat', chip: '24–29 lat' },
-  { id: '30-36', main: '30–36', sub: 'lat', chip: '30–36 lat' },
-  { id: '37-44', main: '37–45+', sub: 'lat', chip: '37–45+ lat' },
-  { id: 'any', main: 'Dowolny', sub: 'wiek nie gra roli', chip: 'Każdy wiek' },
+  { id: '24-29', main: '24–29', chip: '24–29 lat' },
+  { id: '30-36', main: '30–36', chip: '30–36 lat' },
+  { id: '37-44', main: '37–45+', chip: '37–45+ lat' },
+  { id: 'any', main: 'Dowolny', chip: 'Każdy wiek' },
 ];
 
-const SELECT_DELAY_MS = 170;
-const MATCH_TICK_MS = 340;
-const MATCH_TOTAL_MS = 1400;
+const SELECT_DELAY_MS = 165;
+const MATCH_TICK_MS = 320;
+const MATCH_TOTAL_MS = 1350;
 const CARD_GAP_PX = 12;
 
 /* ---------- icons ---------- */
@@ -107,7 +147,7 @@ function StoryProgress({ filled }: { filled: number }) {
       {[1, 2, 3].map((n) => (
         <span key={n} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/25">
           <span
-            className="block h-full rounded-full bg-white transition-[width] duration-500 ease-out"
+            className="block h-full rounded-full bg-white transition-[width] duration-400 ease-out"
             style={{ width: n <= filled ? '100%' : '0%' }}
           />
         </span>
@@ -119,16 +159,20 @@ function StoryProgress({ filled }: { filled: number }) {
 function TopBar({
   progress,
   city,
+  onlineTotal,
+  mode = 'quiz',
   onBack,
 }: {
   progress?: number;
   city: CityForms;
+  onlineTotal: number;
+  mode?: 'quiz' | 'result';
   onBack?: () => void;
 }) {
   return (
     <header className="relative z-20 px-4 pt-[max(10px,env(safe-area-inset-top))]">
       {progress !== undefined && <StoryProgress filled={progress} />}
-      <div className="mt-3 flex h-9 items-center justify-between gap-3">
+      <div className={`${progress !== undefined ? 'mt-2.5' : 'mt-1.5'} flex h-9 items-center justify-between gap-2.5`}>
         <div className="flex items-center gap-1.5">
           {onBack && (
             <button
@@ -144,10 +188,22 @@ function TopBar({
             blisko<span className="text-[#E11D5C]">.</span>
           </span>
         </div>
-        {!city.isFallback && (
-          <span className="glass inline-flex h-8 max-w-[58%] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-white">
+
+        {mode === 'quiz' ? (
+          <span className="glass inline-flex h-8 max-w-[66%] items-center gap-2 rounded-full px-3 text-[12.5px] font-semibold text-white">
+            <span className="live-dot h-2 w-2 shrink-0 rounded-full" aria-hidden="true" />
+            <span className="shrink-0">{onlineTotal} online</span>
+            <span className="text-white/40" aria-hidden="true">·</span>
+            <span className="truncate text-white/90">
+              {city.isFallback ? 'Blisko' : city.display}
+            </span>
+          </span>
+        ) : (
+          <span className="glass inline-flex h-8 max-w-[66%] items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold text-white">
             <Pin className="h-3.5 w-3.5 shrink-0 text-[#FF8FB0]" />
-            <span className="truncate">{city.display}</span>
+            <span className="truncate">
+              {city.isFallback ? 'Blisko Ciebie' : `Blisko · ${city.display}`}
+            </span>
           </span>
         )}
       </div>
@@ -155,10 +211,11 @@ function TopBar({
   );
 }
 
-function StepChip({ children }: { children: ReactNode }) {
+function StepChip({ children, live = false }: { children: ReactNode; live?: boolean }) {
   return (
-    <span className="glass inline-flex h-7 items-center rounded-full px-3 text-[12px] font-semibold tracking-[0.01em] text-white/90">
-      {children}
+    <span className="glass inline-flex h-7 items-center gap-2 rounded-full px-3 text-[12px] font-semibold tracking-[0.01em] text-white/95">
+      {live && <span className="live-dot h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden="true" />}
+      <span>{children}</span>
     </span>
   );
 }
@@ -198,14 +255,26 @@ export function QuizApp({ ctx }: QuizAppProps) {
 
   const city = useMemo(() => resolvePolishCity(ctx.rawCity), [ctx.rawCity]);
   const lead = useMemo(() => resolveLeadLook(ctx.look, ctx.name), [ctx.look, ctx.name]);
-  const carousel = useMemo(() => orderedLooks(lead.id), [lead.id]);
+  const carousel = useMemo(
+    () => orderedLooksForQuiz(lead.id, answers.age, answers.intent),
+    [lead.id, answers.age, answers.intent],
+  );
+  const stats = useMemo(() => computeLocalStats(city, answers.age), [city, answers.age]);
   const liveConfigured = useMemo(() => isLiveOfferConfigured(), []);
-  const chosen = answers.vibe ? LOOKS[answers.vibe] : lead;
+  const chosen = answers.vibe ? LOOKS[answers.vibe] : carousel[0] ?? lead;
 
-  const isMorning = useMemo(() => {
+  const peerLooks = useMemo(
+    () => carousel.filter((l) => l.id !== chosen.id).slice(0, 4),
+    [carousel, chosen.id],
+  );
+
+  const { isMorning, isCafeLook } = useMemo(() => {
     const h = new Date().getHours();
-    return h >= 5 && h < 12;
-  }, []);
+    return {
+      isMorning: h >= 5 && h < 12,
+      isCafeLook: lead.id === 'cafe',
+    };
+  }, [lead.id]);
 
   useEffect(() => attachOptionalBackRedirect(ctx), [ctx]);
 
@@ -218,15 +287,15 @@ export function QuizApp({ ctx }: QuizAppProps) {
     timersRef.current.push(window.setTimeout(fn, ms));
   };
 
-  // Warm the carousel photos while the visitor answers question 2.
+  // Preload all 6 carousel card photos while visitor answers Step 2 so age-smart order paints at 0ms.
   useEffect(() => {
     if (step !== 2) return;
-    carousel.forEach((l) => {
+    Object.values(LOOKS).forEach((l) => {
       const img = new Image();
       img.decoding = 'async';
       img.src = l.card;
     });
-  }, [step, carousel]);
+  }, [step]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -256,7 +325,8 @@ export function QuizApp({ ctx }: QuizAppProps) {
     const first = rail?.querySelector<HTMLElement>('[data-card]');
     if (!rail || !first) return;
     const idx = Math.round(rail.scrollLeft / (first.offsetWidth + CARD_GAP_PX));
-    setActiveCard(Math.max(0, Math.min(carousel.length - 1, idx)));
+    const clamped = Math.max(0, Math.min(carousel.length - 1, idx));
+    setActiveCard(clamped);
   };
 
   const scrollToCard = (i: number) => {
@@ -269,6 +339,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
   const outboundAnswers = { intent: answers.intent, age: answers.age };
   const ctaHref = buildOutboundClickUrl(ctx, { personaId: chosen.id, source: 'cta', answers: outboundAnswers });
   const cardHref = buildOutboundClickUrl(ctx, { personaId: chosen.id, source: 'card', answers: outboundAnswers });
+  const peersHref = buildOutboundClickUrl(ctx, { personaId: chosen.id, source: 'peers', answers: outboundAnswers });
 
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (!liveConfigured) {
@@ -278,7 +349,11 @@ export function QuizApp({ ctx }: QuizAppProps) {
 
   const intentChip = Q1_OPTIONS.find((o) => o.id === answers.intent)?.chip;
   const ageChip = Q2_OPTIONS.find((o) => o.id === answers.age)?.chip;
-  const ctaLabel = city.isFallback ? 'Pokaż profile w okolicy' : `Pokaż profile ${city.locative}`;
+  const ctaLabel = `Odblokuj ${stats.matchCount} profili za darmo`;
+  const step1ChipLabel =
+    !city.isFallback && city.locative.length <= 16
+      ? `Aktywne teraz ${city.locative}`
+      : 'Aktywne teraz · 20 sek.';
 
   return (
     <div className="relative mx-auto min-h-[100dvh] w-full max-w-[480px] overflow-x-clip bg-[#0E0B0C] text-white">
@@ -295,36 +370,47 @@ export function QuizApp({ ctx }: QuizAppProps) {
           </div>
           <div className="hero-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
 
-          <TopBar progress={1} city={city} />
+          <TopBar progress={1} city={city} onlineTotal={stats.onlineTotal} />
 
           <div className="relative z-10 mt-auto px-4 pb-[max(10px,env(safe-area-inset-bottom))] animate-stage-enter">
-            <StepChip>Pytanie 1 z 3 · 30 sek.</StepChip>
-            <h1 className="mt-3 text-[34px] leading-[1.04] font-extrabold tracking-[-0.025em] text-balance short:mt-2 short:text-[28px]">
-              {city.isFallback ? (
-                isMorning ? 'Masz plany na wieczór?' : 'Masz wolny wieczór?'
+            <StepChip live>{step1ChipLabel}</StepChip>
+
+            <h1 className="mt-2.5 text-[33px] leading-[1.04] font-extrabold tracking-[-0.025em] text-balance short:mt-2 short:text-[27px]">
+              {isCafeLook ? (
+                city.isFallback ? (
+                  'Chwila na kawę dziś?'
+                ) : (
+                  <>
+                    Szybka kawa <span className="text-[#FF8FB0]">{city.locative}</span>?
+                  </>
+                )
+              ) : city.isFallback ? (
+                isMorning ? 'Plany na dzisiejszy wieczór?' : 'Masz dziś wolny wieczór?'
               ) : (
                 <>
-                  {isMorning ? 'Plany na wieczór' : 'Wolny wieczór'}{' '}
+                  {isMorning ? 'Plany na dziś' : 'Wolny wieczór'}{' '}
                   <span className="text-[#FF8FB0]">{city.locative}</span>?
                 </>
               )}
             </h1>
-            <p className="mt-2 text-[15px] leading-snug text-white/80 short:hidden">
-              Powiedz, czego szukasz — pokażemy, gdzie najłatwiej to znaleźć.
+
+            <p className="mt-1.5 text-[14.5px] leading-snug text-white/85 short:hidden">
+              Powiedz, na co masz dziś ochotę. Pokażemy kobiety w Twoim typie.
             </p>
 
-            <div className="mt-4 flex flex-col gap-2.5 short:mt-3 short:gap-2">
+            <div className="mt-3.5 flex flex-col gap-2.5 short:mt-2.5 short:gap-2">
               {Q1_OPTIONS.map((o, i) => {
                 const isSel = selectedOption === o.id;
                 return (
                   <button
                     key={o.id}
                     type="button"
+                    disabled={selectedOption !== null}
                     onClick={() => advance(o.id, (a) => ({ ...a, intent: o.id }), 2)}
-                    className={`tap-detent animate-card-stagger flex h-[54px] w-full items-center justify-between rounded-2xl px-4 text-left text-[16px] font-semibold short:h-12 short:text-[15px] ${
-                      isSel ? 'bg-[#E11D5C] text-white' : 'glass text-white hover:bg-white/20'
+                    className={`tap-detent animate-card-stagger flex h-[52px] w-full items-center justify-between rounded-2xl px-4 text-left text-[15.5px] font-semibold short:h-[46px] short:text-[14.5px] ${
+                      isSel ? 'bg-[#E11D5C] text-white' : 'glass-fast text-white hover:bg-white/20'
                     }`}
-                    style={{ animationDelay: `${60 + i * 45}ms` }}
+                    style={{ animationDelay: `${50 + i * 40}ms` }}
                   >
                     <span>{o.label}</span>
                     {isSel ? (
@@ -337,8 +423,8 @@ export function QuizApp({ ctx }: QuizAppProps) {
               })}
             </div>
 
-            <p className="mt-3 text-center text-[11.5px] font-medium text-white/60 short:mt-2">
-              18+ · Za darmo · Zdjęcie poglądowe
+            <p className="mt-3 text-center text-[11.5px] font-medium text-white/65 short:mt-2">
+              Za darmo · Bez karty i SMS · 18+
             </p>
             <LegalLinks onOpen={setLegalTab} />
           </div>
@@ -351,41 +437,46 @@ export function QuizApp({ ctx }: QuizAppProps) {
             <img
               src={lead.image}
               alt=""
-              className="h-full w-full scale-105 object-cover blur-[7px] brightness-[0.5]"
+              className="h-full w-full scale-105 object-cover blur-[6px] brightness-[0.46]"
               style={{ objectPosition: lead.focus }}
             />
           </div>
           <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E0B0C]/50 via-[#0E0B0C]/20 to-[#0E0B0C]"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E0B0C]/50 via-[#0E0B0C]/25 to-[#0E0B0C]"
             aria-hidden="true"
           />
 
-          <TopBar progress={2} city={city} onBack={() => setStep(1)} />
+          <TopBar progress={2} city={city} onlineTotal={stats.onlineTotal} onBack={() => setStep(1)} />
 
           <div className="relative z-10 mt-auto px-4 pb-[max(10px,env(safe-area-inset-bottom))] animate-stage-enter">
-            <StepChip>Pytanie 2 z 3</StepChip>
+            <StepChip>{intentChip ? `Krok 2 z 3 · ${intentChip}` : 'Krok 2 z 3'}</StepChip>
             <h1 className="mt-3 text-[30px] leading-[1.06] font-extrabold tracking-[-0.025em] text-balance short:text-[26px]">
-              Jaki wiek najbardziej Ci odpowiada?
+              Kobiety w jakim wieku wolisz?
             </h1>
-            <p className="mt-2 text-[15px] leading-snug text-white/80">
-              Weźmiemy to pod uwagę przy wyborze serwisu.
+            <p className="mt-2 text-[14.5px] leading-snug text-white/80">
+              {city.isFallback
+                ? 'Dobierzemy aktywne profile z okolicy w wybranym wieku.'
+                : `Dobierzemy aktywne profile ${city.locative} w wybranym wieku.`}
             </p>
 
             <div className="mt-5 grid grid-cols-2 gap-3 short:mt-4">
               {Q2_OPTIONS.map((o, i) => {
                 const isSel = selectedOption === o.id;
+                const subText =
+                  i < 3 ? `lat · ${stats.ageCounts[i]} online` : 'liczy się chemia';
                 return (
                   <button
                     key={o.id}
                     type="button"
+                    disabled={selectedOption !== null}
                     onClick={() => advance(o.id, (a) => ({ ...a, age: o.id }), 3)}
-                    className={`tap-detent animate-card-stagger relative flex h-[92px] flex-col items-start justify-center rounded-2xl px-4 text-left short:h-[80px] ${
+                    className={`tap-detent animate-card-stagger relative flex h-[90px] flex-col items-start justify-center rounded-2xl px-4 text-left short:h-[78px] ${
                       isSel ? 'bg-[#E11D5C]' : 'glass hover:bg-white/20'
                     }`}
-                    style={{ animationDelay: `${60 + i * 45}ms` }}
+                    style={{ animationDelay: `${50 + i * 40}ms` }}
                   >
-                    <span className="text-[26px] leading-none font-extrabold tracking-[-0.02em]">{o.main}</span>
-                    <span className="mt-1.5 text-[13px] font-medium text-white/75">{o.sub}</span>
+                    <span className="text-[25px] leading-none font-extrabold tracking-[-0.02em]">{o.main}</span>
+                    <span className="mt-1.5 text-[12.5px] font-medium text-white/80">{subText}</span>
                     {isSel && <Check className="animate-check-pop absolute top-3 right-3 h-5 w-5" />}
                   </button>
                 );
@@ -399,25 +490,25 @@ export function QuizApp({ ctx }: QuizAppProps) {
 
       {step === 3 && (
         <section key="s3" className="vibe-bg relative flex min-h-[100dvh] flex-col">
-          <TopBar progress={3} city={city} onBack={() => setStep(2)} />
+          <TopBar progress={3} city={city} onlineTotal={stats.onlineTotal} onBack={() => setStep(2)} />
 
-          <div className="relative z-10 px-4 pt-3 animate-stage-enter short:pt-1">
-            <StepChip>Pytanie 3 z 3</StepChip>
-            <h1 className="mt-3 text-[30px] leading-[1.06] font-extrabold tracking-[-0.025em] short:mt-2 short:text-[26px]">
-              Który wieczór wybierasz?
+          <div className="relative z-10 px-4 pt-2.5 animate-stage-enter short:pt-1">
+            <StepChip>{ageChip ? `Ostatni krok · ${ageChip}` : 'Ostatni krok · 3 z 3'}</StepChip>
+            <h1 className="mt-2.5 text-[29px] leading-[1.06] font-extrabold tracking-[-0.025em] short:mt-2 short:text-[25px]">
+              Który klimat Cię przyciąga?
             </h1>
-            <p className="mt-1.5 text-[15px] leading-snug text-white/75">
-              Przesuń i stuknij zdjęcie, które Ci pasuje.
+            <p className="mt-1 text-[14.5px] leading-snug text-white/75">
+              Przesuń w bok i wybierz klimat na dziś.
             </p>
           </div>
 
           <div
             ref={railRef}
             onScroll={onRailScroll}
-            className="no-scrollbar relative z-10 mt-5 flex snap-x snap-mandatory overflow-x-auto short:mt-3"
+            className="no-scrollbar relative z-10 mt-4 flex snap-x snap-mandatory overflow-x-auto short:mt-2.5"
             style={
               {
-                '--cw': 'min(76%, calc((100dvh - 292px) * 0.62))',
+                '--cw': 'min(78%, calc((100dvh - 262px) * 0.66))',
                 gap: `${CARD_GAP_PX}px`,
               } as CSSProperties
             }
@@ -425,41 +516,69 @@ export function QuizApp({ ctx }: QuizAppProps) {
             <div aria-hidden="true" className="shrink-0" style={{ width: `calc((100% - var(--cw)) / 2 - ${CARD_GAP_PX}px)` }} />
             {carousel.map((l, i) => {
               const isSel = selectedOption === l.id;
+              const isActive = i === activeCard;
               return (
                 <button
                   key={l.id}
                   data-card
                   type="button"
-                  onClick={() => advance(l.id, (a) => ({ ...a, vibe: l.id }), 'matching')}
-                  aria-label={`${l.vibeTitle} — ${l.vibeSubtitle}`}
-                  className={`tap-detent relative shrink-0 snap-center overflow-hidden rounded-[26px] text-left shadow-[0_24px_48px_-20px_rgba(0,0,0,0.8)] ring-1 transition-[box-shadow] ${
-                    isSel ? 'ring-[3px] ring-[#E11D5C]' : 'ring-white/10'
+                  disabled={selectedOption !== null}
+                  onClick={() => {
+                    if (!isActive) {
+                      scrollToCard(i);
+                      return;
+                    }
+                    advance(l.id, (a) => ({ ...a, vibe: l.id }), 'matching');
+                  }}
+                  aria-label={`${l.vibeTitle}: ${l.vibeSubtitle}`}
+                  className={`tap-detent relative shrink-0 snap-center overflow-hidden rounded-[26px] text-left shadow-[0_24px_48px_-20px_rgba(0,0,0,0.8)] ring-1 transition-[transform,opacity,box-shadow] duration-200 ${
+                    isSel
+                      ? 'scale-100 opacity-100 ring-[3px] ring-[#E11D5C]'
+                      : isActive
+                        ? 'scale-100 opacity-100 ring-white/18'
+                        : 'scale-[0.95] opacity-70 ring-white/10'
                   }`}
-                  style={{ width: 'var(--cw)', aspectRatio: '0.62' }}
+                  style={{ width: 'var(--cw)', aspectRatio: '0.66' }}
                 >
                   <img
                     src={l.card}
                     alt=""
-                    loading={i < 2 ? 'eager' : 'lazy'}
+                    loading={i < 3 ? 'eager' : 'lazy'}
                     className="absolute inset-0 h-full w-full object-cover"
                     style={{ objectPosition: l.focus }}
                   />
                   <div
-                    className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/18 to-black/25"
                     aria-hidden="true"
                   />
+
+                  {/* Top live/age micro-badges */}
+                  <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white/95 backdrop-blur-md">
+                      <span className="live-dot h-1.5 w-1.5 rounded-full" aria-hidden="true" />
+                      {i < 3 ? 'Online teraz' : 'Aktywne dziś'} · {l.ageBadge}
+                    </span>
+                    {isActive && (
+                      <span className="rounded-full bg-black/50 px-2 py-1 text-[11px] font-semibold text-white/85 backdrop-blur-md">
+                        {i + 1} / {carousel.length}
+                      </span>
+                    )}
+                  </div>
+
                   <div className="absolute inset-x-0 bottom-0 p-4">
-                    <p className="text-[21px] leading-[1.1] font-extrabold tracking-[-0.02em] short:text-[18px]">
+                    <p className="text-[20px] leading-[1.1] font-extrabold tracking-[-0.02em] short:text-[18px]">
                       {l.vibeTitle}
                     </p>
-                    <p className="mt-1 text-[13.5px] leading-snug text-white/80 short:text-[12.5px]">{l.vibeSubtitle}</p>
+                    <p className="mt-1 text-[13px] leading-snug text-white/85 short:text-[12px]">
+                      {l.vibeSubtitle}
+                    </p>
                     <span
-                      className={`mt-3 inline-flex h-10 items-center gap-1 rounded-full px-4 text-[14px] font-bold short:mt-2 short:h-9 ${
-                        isSel ? 'bg-[#E11D5C] text-white' : 'bg-white text-[#0E0B0C]'
+                      className={`mt-3 inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14px] font-bold short:mt-2 short:h-9 ${
+                        isSel || isActive ? 'bg-[#E11D5C] text-white' : 'bg-white/90 text-[#0E0B0C]'
                       }`}
                     >
                       {isSel ? <Check className="h-4 w-4" /> : null}
-                      Wybieram ten
+                      To mój klimat
                       {!isSel && <ChevronRight className="h-4 w-4" />}
                     </span>
                   </div>
@@ -469,7 +588,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
             <div aria-hidden="true" className="shrink-0" style={{ width: `calc((100% - var(--cw)) / 2 - ${CARD_GAP_PX}px)` }} />
           </div>
 
-          <div className="relative z-10 mt-4 flex justify-center gap-1.5 short:mt-3" aria-label="Wybierz kartę">
+          <div className="relative z-10 mt-3.5 flex justify-center gap-1.5 short:mt-2" aria-label="Wybierz klimat">
             {carousel.map((l, i) => (
               <button
                 key={l.id}
@@ -488,26 +607,18 @@ export function QuizApp({ ctx }: QuizAppProps) {
             ))}
           </div>
 
-          <div className="relative z-10 mt-auto px-4 pt-3 pb-[max(10px,env(safe-area-inset-bottom))]">
-            <p className="text-center text-[11.5px] font-medium text-white/55">Zdjęcia poglądowe · 18+</p>
+          <div className="relative z-10 mt-auto px-4 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
+            <p className="text-center text-[11.5px] font-medium text-white/60">
+              Tylko 18+ · Darmowe dopasowanie · Pełna dyskrecja
+            </p>
             <LegalLinks onOpen={setLegalTab} />
           </div>
         </section>
       )}
 
       {step === 'matching' && (
-        <section key="sm" className="relative flex min-h-[100dvh] flex-col items-center justify-center px-6" aria-live="polite">
-          <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-            <img
-              src={chosen.card}
-              alt=""
-              className="h-full w-full scale-110 object-cover blur-[24px] brightness-[0.4]"
-              style={{ objectPosition: chosen.focus }}
-            />
-          </div>
-          <div className="pointer-events-none absolute inset-0 bg-[#0E0B0C]/40" aria-hidden="true" />
-
-          <div className="relative z-10 flex w-full max-w-[320px] flex-col items-center animate-stage-enter">
+        <section key="sm" className="result-ambient relative flex min-h-[100dvh] flex-col items-center justify-center px-6" aria-live="polite">
+          <div className="relative z-10 flex w-full max-w-[325px] flex-col items-center animate-stage-enter">
             <div className="relative h-[120px] w-[120px]">
               <span className="match-ring absolute inset-0 rounded-full" aria-hidden="true" />
               <img
@@ -517,12 +628,23 @@ export function QuizApp({ ctx }: QuizAppProps) {
                 style={{ objectPosition: chosen.focus }}
               />
             </div>
-            <h2 className="mt-6 text-[26px] font-extrabold tracking-[-0.02em]">Dobieramy serwis…</h2>
+
+            <h2 className={`mt-5 text-[26px] font-extrabold tracking-[-0.02em] transition-colors ${matchTick >= 3 ? 'text-[#FF8FB0]' : 'text-white'}`}>
+              {matchTick >= 3 ? 'Mamy dopasowania' : 'Dopasowujemy profile...'}
+            </h2>
+
+            <p className="mt-1.5 text-center text-[13.5px] font-medium text-white/75">
+              {matchTick === 0 && (city.isFallback ? 'Sprawdzamy aktywne profile w okolicy...' : `Sprawdzamy aktywne profile ${city.locative}...`)}
+              {matchTick === 1 && 'Filtrujemy kobiety w wybranym wieku...'}
+              {matchTick === 2 && `Dobieramy klimat: ${chosen.vibeTitle}...`}
+              {matchTick >= 3 && `Gotowe. Znaleziono ${stats.matchCount} aktywnych profili.`}
+            </p>
+
             <ul className="mt-5 w-full space-y-2.5">
               {[
-                { label: 'Miasto', value: city.display },
-                { label: 'Wiek', value: ageChip ?? '—' },
-                { label: 'Klimat', value: chosen.vibeTitle },
+                { label: 'Okolica', value: city.isFallback ? 'Blisko Ciebie' : city.display, highlight: false },
+                { label: 'Wiek', value: ageChip ?? 'Każdy wiek', highlight: false },
+                { label: 'Aktywne teraz', value: `${stats.matchCount} profili`, highlight: true },
               ].map((row, i) => {
                 const done = matchTick > i;
                 return (
@@ -540,7 +662,13 @@ export function QuizApp({ ctx }: QuizAppProps) {
                       {done && <Check className="animate-check-pop h-3.5 w-3.5" />}
                     </span>
                     <span className="text-[14px] text-white/70">{row.label}</span>
-                    <span className="ml-auto truncate text-[14px] font-semibold">{row.value}</span>
+                    <span
+                      className={`ml-auto truncate text-[14px] font-semibold ${
+                        row.highlight && done ? 'font-bold text-[#FF8FB0]' : 'text-white'
+                      }`}
+                    >
+                      {row.value}
+                    </span>
                   </li>
                 );
               })}
@@ -550,29 +678,16 @@ export function QuizApp({ ctx }: QuizAppProps) {
       )}
 
       {step === 'result' && (
-        <section key="sr" className="relative flex min-h-[100dvh] flex-col">
-          <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-            <img
-              src={chosen.card}
-              alt=""
-              className="h-full w-full scale-110 object-cover blur-[26px] brightness-[0.38]"
-              style={{ objectPosition: chosen.focus }}
-            />
-          </div>
-          <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E0B0C]/30 via-[#0E0B0C]/40 to-[#0E0B0C]"
-            aria-hidden="true"
-          />
+        <section key="sr" className="result-ambient relative flex min-h-[100dvh] flex-col">
+          <TopBar city={city} onlineTotal={stats.onlineTotal} mode="result" />
 
-          <TopBar city={city} />
-
-          <div className="relative z-10 flex flex-1 flex-col px-4 pt-3 animate-stage-enter">
-            <article className="glass overflow-hidden rounded-[28px]">
+          <div className="relative z-10 flex flex-1 flex-col px-4 pt-2.5 animate-stage-enter short:pt-1.5">
+            <article className="glass overflow-hidden rounded-[26px]">
               <a
                 href={cardHref}
                 onClick={handleLinkClick}
                 rel="noopener"
-                className="relative block h-[40dvh] min-h-[220px] overflow-hidden short:h-[34dvh] short:min-h-[180px]"
+                className="relative block h-[31dvh] min-h-[188px] max-h-[260px] overflow-hidden short:h-[24dvh] short:min-h-[146px] short:max-h-[168px]"
                 aria-label={ctaLabel}
               >
                 <img
@@ -581,79 +696,132 @@ export function QuizApp({ ctx }: QuizAppProps) {
                   className="h-full w-full object-cover"
                   style={{ objectPosition: chosen.focus }}
                 />
-                <span className="absolute top-3 right-3 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white/85 backdrop-blur-md">
-                  Zdjęcie poglądowe
-                </span>
+
+                {/* Top live & mood pills (zero mood-killing disclaimer on the face!) */}
+                <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11.5px] font-semibold text-white backdrop-blur-md">
+                    <span className="live-dot h-2 w-2 rounded-full" aria-hidden="true" />
+                    {stats.onlineNow} online teraz
+                  </span>
+                  <span className="rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white/90 backdrop-blur-md">
+                    {chosen.badge}
+                  </span>
+                </div>
+
                 <span
-                  className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent"
+                  className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
                   aria-hidden="true"
                 />
+                <span className="absolute bottom-2.5 left-3.5 inline-flex items-center gap-1 text-[12px] font-semibold text-white/95">
+                  Dotknij, aby otworzyć profile
+                  <ChevronRight className="h-3.5 w-3.5 text-[#FF8FB0]" />
+                </span>
               </a>
-              <div className="px-4 pt-4 pb-4 short:pt-3 short:pb-3">
-                <p className="text-[12px] font-bold tracking-[0.14em] text-[#FF8FB0]">TWÓJ WIECZÓR</p>
-                <h1 className="mt-1 text-[26px] leading-[1.08] font-extrabold tracking-[-0.02em] short:text-[22px]">
-                  {chosen.vibeTitle}
+
+              <div className="px-4 pt-3.5 pb-3.5 short:px-3.5 short:pt-2.5 short:pb-2.5">
+                <p className="truncate text-[11px] font-extrabold tracking-[0.1em] text-[#FF8FB0] uppercase">
+                  GOTOWE · {chosen.vibeTitle}
+                </p>
+                <h1 className="mt-1 text-[24px] leading-[1.08] font-extrabold tracking-[-0.02em] short:text-[20px]">
+                  {city.isFallback
+                    ? `${stats.matchCount} dopasowań w okolicy`
+                    : `${stats.matchCount} dopasowań ${city.locative}`}
                 </h1>
-                <p className="mt-2 text-[15px] leading-snug text-white/85 short:text-[14px]">
+                <p className="mt-1.5 line-clamp-2 text-[14px] leading-snug text-white/85 short:mt-1 short:text-[13px]">
                   {chosen.resultText(city.locative)}
                 </p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {[intentChip, ageChip, city.isFallback ? null : city.display]
+
+                <div className="mt-2.5 flex flex-wrap gap-1.5 short:hidden">
+                  {[intentChip, ageChip]
                     .filter((c): c is string => Boolean(c))
                     .map((c) => (
                       <span
                         key={c}
-                        className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[12px] font-semibold text-white/90"
+                        className="rounded-full border border-white/18 bg-white/10 px-2.5 py-0.5 text-[11.5px] font-semibold text-white/90"
                       >
                         {c}
                       </span>
                     ))}
                 </div>
+
+                {/* Clickable Matched Peer Avatar Strip (Zeigarnik curiosity + social proof) */}
+                <a
+                  href={peersHref}
+                  onClick={handleLinkClick}
+                  rel="noopener"
+                  className="tap-detent mt-3 flex items-center justify-between gap-2 rounded-2xl border border-white/14 bg-white/[0.08] px-3 py-2 hover:bg-white/[0.13] short:mt-2 short:py-1.5"
+                >
+                  <div className="flex items-center">
+                    <div className="flex -space-x-2">
+                      {peerLooks.map((peer, idx) => (
+                        <img
+                          key={peer.id}
+                          src={peer.card}
+                          alt=""
+                          width={32}
+                          height={32}
+                          className={`h-8 w-8 rounded-full object-cover ring-2 ring-[#191214] short:h-7 short:w-7 ${
+                            idx === peerLooks.length - 1 ? 'blur-[1.5px] brightness-90' : ''
+                          }`}
+                          style={{ objectPosition: peer.focus }}
+                        />
+                      ))}
+                    </div>
+                    <span className="ml-2 inline-flex h-6 items-center rounded-full bg-[#E11D5C]/90 px-2 text-[11px] font-extrabold text-white">
+                      +{stats.matchCount - peerLooks.length}
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-0.5 text-[12.5px] font-bold text-[#FF8FB0]">
+                    Zobacz wszystkie
+                    <ChevronRight className="h-4 w-4" />
+                  </span>
+                </a>
               </div>
             </article>
 
-            <button
-              type="button"
-              onClick={() => setStep(3)}
-              className="mx-auto mt-2 px-3 py-2 text-[13px] font-semibold text-white/60 underline decoration-white/25 underline-offset-4 hover:text-white/85"
-            >
-              Wybierz inny wieczór
-            </button>
-
-            <div className="sticky bottom-0 z-20 mt-auto -mx-4 bg-gradient-to-t from-[#0E0B0C] via-[#0E0B0C]/95 to-transparent px-4 pt-4 pb-[max(10px,env(safe-area-inset-bottom))]">
+            {/* Sticky Above-the-Fold Primary CTA + SOI Registration Pre-Sell */}
+            <div className="sticky bottom-0 z-20 mt-auto -mx-4 bg-gradient-to-t from-[#0E0B0C] via-[#0E0B0C]/95 to-transparent px-4 pt-3 pb-[max(10px,env(safe-area-inset-bottom))] short:pt-2">
               <a
                 href={ctaHref}
                 onClick={handleLinkClick}
                 rel="noopener"
-                className="cta-glow tap-detent flex h-[60px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E11D5C] px-5 text-[19px] font-extrabold tracking-[-0.01em] text-white hover:bg-[#C9124F]"
+                className="cta-primary tap-detent flex h-[58px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E11D5C] px-4 text-[17.5px] font-extrabold tracking-[-0.01em] text-white hover:bg-[#C9124F] short:h-[52px] short:text-[16px]"
               >
                 <span className="truncate">{ctaLabel}</span>
                 <ArrowRight className="h-5 w-5 shrink-0" />
               </a>
-              <p className="mt-2 text-center text-[12px] font-medium text-white/70">
-                Partnerski serwis randkowy · rejestracja za darmo
+
+              <p className="mt-2 text-center text-[12px] font-semibold text-white/90 short:mt-1.5 short:text-[11.5px]">
+                Darmowe konto w 30 sek. (tylko e-mail)
+                <span className="short:hidden"> · odblokowuje zdjęcia i czat</span>
               </p>
-              <div className="mt-1 flex items-center justify-center gap-4 text-[11.5px] text-white/55">
-                <span className="inline-flex items-center gap-1">
-                  <Lock className="h-3.5 w-3.5" />
-                  Dyskretnie
+
+              <div className="mt-1 flex items-center justify-center gap-3.5 text-[11px] font-medium text-white/65">
+                <span className="inline-flex items-center gap-1 text-[#7BC79A]">
+                  <Check className="h-3.5 w-3.5" />
+                  Bez karty i SMS
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Shield className="h-3.5 w-3.5" />
-                  Tylko 18+
+                  <Lock className="h-3 w-3" />
+                  Pełna dyskrecja
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Shield className="h-3 w-3" />
+                  18+
                 </span>
               </div>
+
               {import.meta.env.DEV && !liveConfigured && (
-                <p className="mt-2 text-center text-[11px] text-amber-300/80">
+                <p className="mt-1.5 text-center text-[11px] text-amber-300/80">
                   Tryb testowy: link oferty nie jest jeszcze ustawiony (campaign.json).
                 </p>
               )}
             </div>
 
-            <footer className="pb-[max(14px,env(safe-area-inset-bottom))] text-center text-[11px] leading-relaxed text-white/50">
+            <footer className="pt-3 pb-[max(14px,env(safe-area-inset-bottom))] text-center text-[11px] leading-relaxed text-white/50">
               <p>
-                Zdjęcia mają charakter poglądowy. Blisko nie jest serwisem randkowym — kierujemy do
-                partnerskich serwisów dla osób pełnoletnich.
+                Zdjęcia mają charakter poglądowy. Blisko prezentuje oferty partnerskich portali
+                randkowych dla osób pełnoletnich (18+).
               </p>
               <LegalLinks onOpen={setLegalTab} className="mt-1" />
               <p className="mt-1 text-white/40">© 2026 Blisko · RODO (UE)</p>

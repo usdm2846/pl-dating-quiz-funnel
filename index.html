@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0E0B0C" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Blisko · Wolny wieczór? Znajdź towarzystwo w okolicy</title>
+    <title>Blisko · Wolny wieczór? Zobacz, kto czeka w okolicy</title>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -17,7 +17,18 @@
       (function () {
         try {
           var looks = ['klaudia', 'kasia', 'karolina', 'city', 'mature', 'cafe'];
-          var names = { klaudia: 'klaudia', kasia: 'kasia', karolina: 'karolina', wiktoria: 'karolina', agnieszka: 'mature', maja: 'cafe', natalia: 'cafe' };
+          var names = {
+            klaudia: 'klaudia',
+            kasia: 'kasia',
+            karolina: 'karolina',
+            city: 'city',
+            mature: 'mature',
+            cafe: 'cafe',
+            wiktoria: 'karolina',
+            agnieszka: 'mature',
+            maja: 'cafe',
+            natalia: 'cafe',
+          };
           var q = new URLSearchParams(location.search);
           var key = function (v) {
             return (v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ł/g, 'l').trim();
