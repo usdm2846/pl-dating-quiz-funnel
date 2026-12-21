@@ -1,18 +1,23 @@
 {
-  "bemobClickUrl": "https://REPLACE_WITH_YOUR_BEMOB_DOMAIN/click/1",
-  "backButtonClickUrl": "https://REPLACE_WITH_YOUR_BEMOB_DOMAIN/click/2",
-  "fallbackSmartlinkUrl": "https://REPLACE_WITH_TRAFEE_SMARTLINK",
+  "bemobClickUrl": "https://4xth8.bemobtrcks.com/click/1",
+  "backButtonClickUrl": "https://4xth8.bemobtrcks.com/click/1?src=back",
+  "fallbackSmartlinkUrl": "https://p382hrn.charmingswain.org/eczpehh?s1=Fallback",
   "enableBackButtonRedirect": false,
   "defaultCity": "Warszawa",
   "defaultVariant": "a",
   "supportEmail": "kontakt@blisko.pl",
-  "bannerPersonaMap": {},
+  "bannerPersonaMap": {
+    "27974458": "klaudia",
+    "27974459": "kasia",
+    "27974460": "karolina",
+    "27974461": "mature"
+  },
   "locales": {
     "cs": {
       "defaultCity": "Praha",
       "supportEmail": "kontakt@pobliz.online",
-      "bemobClickUrl": "",
-      "fallbackSmartlinkUrl": ""
+      "bemobClickUrl": "https://4xth8.bemobtrcks.com/click/1",
+      "fallbackSmartlinkUrl": "https://p382hrn.charmingswain.org/eczpehh?s1=FallbackCZ"
     }
   }
 }
