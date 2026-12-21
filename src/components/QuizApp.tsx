@@ -8,6 +8,7 @@ import {
   attachOptionalBackRedirect,
   buildOutboundClickUrl,
   CampaignContext,
+  getOutboundOrigin,
   isLiveOfferConfigured,
 } from '../lib/tracking';
 import { LegalModal, LegalTab } from './LegalModal';
@@ -92,9 +93,9 @@ function computeLocalStats(city: CityForms, age: string, locale: Locale): LocalS
   return { onlineTotal, matchCount, onlineNow, ageCounts: [a1, a2, a3] };
 }
 
-const SELECT_DELAY_MS = 165;
-const MATCH_TICK_MS = 320;
-const MATCH_TOTAL_MS = 1350;
+const SELECT_DELAY_MS = 130;
+const MATCH_TICK_MS = 260;
+const MATCH_TOTAL_MS = 1080;
 const CARD_GAP_PX = 12;
 
 /* ---------- icons ---------- */
@@ -280,6 +281,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
   const [legalTab, setLegalTab] = useState<LegalTab>(null);
   const [activeCard, setActiveCard] = useState(0);
   const [matchTick, setMatchTick] = useState(0);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const timersRef = useRef<number[]>([]);
   const railRef = useRef<HTMLDivElement>(null);
 
@@ -307,10 +309,11 @@ export function QuizApp({ ctx }: QuizAppProps) {
     [carousel, chosen.id],
   );
 
-  const { isMorning, isCafeLook } = useMemo(() => {
+  const { isMorning, isLateNight, isCafeLook } = useMemo(() => {
     const h = new Date().getHours();
     return {
       isMorning: h >= 5 && h < 12,
+      isLateNight: h >= 23 || h < 5,
       isCafeLook: lead.id === 'cafe',
     };
   }, [lead.id]);
@@ -323,24 +326,51 @@ export function QuizApp({ ctx }: QuizAppProps) {
 
   useEffect(() => attachOptionalBackRedirect(ctx), [ctx]);
 
+  // Reset redirect spinner if user returns via browser BFCache.
   useEffect(() => {
-    const timers = timersRef.current;
-    return () => timers.forEach((t) => window.clearTimeout(t));
+    const onPageShow = () => setIsRedirecting(false);
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
   }, []);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((t) => window.clearTimeout(t));
+    timersRef.current = [];
+  };
+
+  useEffect(() => clearTimers, []);
 
   const later = (fn: () => void, ms: number) => {
     timersRef.current.push(window.setTimeout(fn, ms));
   };
 
-  // Preload all 6 carousel card photos while visitor answers Step 2 so age-smart order paints at 0ms.
+  // Warm all 6 carousel card photos quietly 800ms after Step 1 paints so Step 3 opens at 0ms.
   useEffect(() => {
-    if (step !== 2) return;
-    Object.values(LOOKS).forEach((l) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = l.card;
-    });
-  }, [step]);
+    const t = window.setTimeout(() => {
+      Object.values(LOOKS).forEach((l) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = l.card;
+      });
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  // Preconnect to BeMob / offer origin before the final CTA tap (cuts 250-450ms TLS handshake on 4G).
+  useEffect(() => {
+    if (step !== 3 && step !== 'matching' && step !== 'result') return;
+    const origin = getOutboundOrigin(locale);
+    if (!origin || document.getElementById('outbound-preconnect')) return;
+    const dns = document.createElement('link');
+    dns.rel = 'dns-prefetch';
+    dns.href = origin;
+    const pre = document.createElement('link');
+    pre.id = 'outbound-preconnect';
+    pre.rel = 'preconnect';
+    pre.href = origin;
+    document.head.appendChild(dns);
+    document.head.appendChild(pre);
+  }, [step, locale]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -365,6 +395,12 @@ export function QuizApp({ ctx }: QuizAppProps) {
     }, SELECT_DELAY_MS);
   };
 
+  const goBackTo = (prev: Step) => {
+    clearTimers();
+    setSelectedOption(null);
+    setStep(prev);
+  };
+
   const onRailScroll = () => {
     const rail = railRef.current;
     const first = rail?.querySelector<HTMLElement>('[data-card]');
@@ -387,9 +423,12 @@ export function QuizApp({ ctx }: QuizAppProps) {
   const peersHref = buildOutboundClickUrl(ctx, { personaId: chosen.id, source: 'peers', answers: outboundAnswers });
 
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (!liveConfigured) {
+    if (!liveConfigured || isRedirecting) {
       e.preventDefault();
+      return;
     }
+    setIsRedirecting(true);
+    later(() => setIsRedirecting(false), 6000);
   };
 
   const intentChip = copy.q1Options.find((o) => o.id === answers.intent)?.chip;
@@ -399,6 +438,18 @@ export function QuizApp({ ctx }: QuizAppProps) {
     !city.isFallback && city.locative.length <= 16
       ? copy.step1ChipWithLoc(city.locative)
       : copy.step1ChipFallback;
+
+  const step1FallbackH1 = isLateNight
+    ? copy.step1LateNightFallbackH1
+    : isMorning
+      ? copy.step1MorningFallbackH1
+      : copy.step1EveningFallbackH1;
+
+  const step1CityPrefix = isLateNight
+    ? copy.step1LateNightPrefix
+    : isMorning
+      ? copy.step1MorningPrefix
+      : copy.step1EveningPrefix;
 
   return (
     <div className="relative mx-auto min-h-[100dvh] w-full max-w-[480px] overflow-x-clip bg-[#0E0B0C] text-white">
@@ -430,11 +481,10 @@ export function QuizApp({ ctx }: QuizAppProps) {
                   </>
                 )
               ) : city.isFallback ? (
-                isMorning ? copy.step1MorningFallbackH1 : copy.step1EveningFallbackH1
+                step1FallbackH1
               ) : (
                 <>
-                  {isMorning ? copy.step1MorningPrefix : copy.step1EveningPrefix}{' '}
-                  <span className="text-[#FF8FB0]">{city.locative}</span>?
+                  {step1CityPrefix} <span className="text-[#FF8FB0]">{city.locative}</span>?
                 </>
               )}
             </h1>
@@ -455,13 +505,13 @@ export function QuizApp({ ctx }: QuizAppProps) {
                     className={`tap-detent animate-card-stagger flex h-[52px] w-full items-center justify-between rounded-2xl px-4 text-left text-[15.5px] font-semibold short:h-[46px] short:text-[14.5px] ${
                       isSel ? 'bg-[#E11D5C] text-white' : 'glass-fast text-white hover:bg-white/20'
                     }`}
-                    style={{ animationDelay: `${50 + i * 40}ms` }}
+                    style={{ animationDelay: `${45 + i * 35}ms` }}
                   >
                     <span>{o.label}</span>
                     {isSel ? (
                       <Check className="animate-check-pop h-5 w-5" />
                     ) : (
-                      <ChevronRight className="h-5 w-5 text-white/70" />
+                      <ChevronRight className="h-5 w-5 text-[#FF8FB0]" />
                     )}
                   </button>
                 );
@@ -491,7 +541,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
             aria-hidden="true"
           />
 
-          <TopBar progress={2} city={city} onlineTotal={stats.onlineTotal} copy={copy} onBack={() => setStep(1)} />
+          <TopBar progress={2} city={city} onlineTotal={stats.onlineTotal} copy={copy} onBack={() => goBackTo(1)} />
 
           <div className="relative z-10 mt-auto px-4 pb-[max(10px,env(safe-area-inset-bottom))] animate-stage-enter">
             <StepChip>{copy.step2Chip(intentChip)}</StepChip>
@@ -513,9 +563,9 @@ export function QuizApp({ ctx }: QuizAppProps) {
                     disabled={selectedOption !== null}
                     onClick={() => advance(o.id, (a) => ({ ...a, age: o.id }), 3)}
                     className={`tap-detent animate-card-stagger relative flex h-[90px] flex-col items-start justify-center rounded-2xl px-4 text-left short:h-[78px] ${
-                      isSel ? 'bg-[#E11D5C]' : 'glass hover:bg-white/20'
+                      isSel ? 'bg-[#E11D5C]' : 'glass-fast hover:bg-white/20'
                     }`}
-                    style={{ animationDelay: `${50 + i * 40}ms` }}
+                    style={{ animationDelay: `${45 + i * 35}ms` }}
                   >
                     <span className="text-[25px] leading-none font-extrabold tracking-[-0.02em]">{o.main}</span>
                     <span className="mt-1.5 text-[12.5px] font-medium text-white/80">{subText}</span>
@@ -532,7 +582,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
 
       {step === 3 && (
         <section key="s3" className="vibe-bg relative flex min-h-[100dvh] flex-col">
-          <TopBar progress={3} city={city} onlineTotal={stats.onlineTotal} copy={copy} onBack={() => setStep(2)} />
+          <TopBar progress={3} city={city} onlineTotal={stats.onlineTotal} copy={copy} onBack={() => goBackTo(2)} />
 
           <div className="relative z-10 px-4 pt-2.5 animate-stage-enter short:pt-1">
             <StepChip>{copy.step3Chip(ageChip)}</StepChip>
@@ -550,7 +600,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
             className="no-scrollbar relative z-10 mt-4 flex snap-x snap-mandatory overflow-x-auto short:mt-2.5"
             style={
               {
-                '--cw': 'min(78%, calc((100dvh - 262px) * 0.66))',
+                '--cw': 'min(78%, calc((100dvh - 280px) * 0.66))',
                 gap: `${CARD_GAP_PX}px`,
               } as CSSProperties
             }
@@ -691,7 +741,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
                 return (
                   <li
                     key={row.label}
-                    className={`glass flex h-12 items-center gap-3 rounded-2xl px-4 transition-opacity duration-300 ${
+                    className={`glass-fast flex h-12 items-center gap-3 rounded-2xl px-4 transition-opacity duration-300 ${
                       done ? 'opacity-100' : 'opacity-45'
                     }`}
                   >
@@ -823,10 +873,25 @@ export function QuizApp({ ctx }: QuizAppProps) {
                 href={ctaHref}
                 onClick={handleLinkClick}
                 rel="noopener"
-                className="cta-primary tap-detent flex h-[58px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E11D5C] px-4 text-[17.5px] font-extrabold tracking-[-0.01em] text-white hover:bg-[#C9124F] short:h-[52px] short:text-[16px]"
+                aria-busy={isRedirecting}
+                className={`cta-primary tap-detent flex h-[58px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E11D5C] px-4 text-[17.5px] font-extrabold tracking-[-0.01em] text-white hover:bg-[#C9124F] short:h-[52px] short:text-[16px] ${
+                  isRedirecting ? 'opacity-90' : ''
+                }`}
               >
-                <span className="truncate">{ctaLabel}</span>
-                <ArrowRight className="h-5 w-5 shrink-0" />
+                {isRedirecting ? (
+                  <>
+                    <span
+                      className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white/35 border-t-white"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{copy.resultRedirecting}</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="truncate">{ctaLabel}</span>
+                    <ArrowRight className="h-5 w-5 shrink-0" />
+                  </>
+                )}
               </a>
 
               <p className="mt-2 text-center text-[12px] font-semibold text-white/90 short:mt-1.5 short:text-[11.5px]">

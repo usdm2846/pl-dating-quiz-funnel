@@ -292,9 +292,9 @@ export const PUSH_CREATIVES: PushCreativeSpec[] = [
   },
 ];
 
-// Czech Launch Pack (CZ Mobile Push, $40-50 Phase-1 test -> LosPollos $47.32 eCPM / Trafee / Cpamatica).
-// All titles <= 30 chars EVEN on "České Budějovice" (16 chars); all descriptions <= 40 chars.
-// Phase-1 starter split: launch ONLY the 4 "Phase 1 Launch" creatives (CZ1, CZ2, CZ3, CZ5) on $45 budget.
+// Czech Launch Pack (CZ Mobile Push, $45 Phase-1 test -> 100% LosPollos $47.32 eCPM).
+// Zero-macro bulletproof titles on Phase 1 (avoids PropellerAds printing literal "{city}" or English "Prague"),
+// all titles <= 30 chars and all descriptions <= 40 chars, 100% Mainstream-safe.
 export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
   {
     id: 'CZ1',
@@ -302,9 +302,9 @@ export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
     segment: 'ЦА-3: Bold Evening Flirt (25-48)',
     angle: 'Red satin evening, main hero (Tereza, 28)',
     lookId: 'klaudia',
-    title: '{city}: volný večer?',
-    description: 'Dva drinky a jiskra. Mrkni, kdo má čas',
-    keywordsUsed: ['{city}', 'volný večer', 'drinky', 'jiskra'],
+    title: 'Tereza (28): volný večer?',
+    description: 'Sklenička a flirt? Mrkni, kdo má čas',
+    keywordsUsed: ['Tereza', 'volný večer', 'sklenička', 'flirt'],
     iconFile: 'creatives/propellerads/looks/icons/klaudia_icon_192x192.jpg',
     bannerFile: 'creatives/propellerads/looks/banners/klaudia_720x480.jpg',
     iconPreview: '/assets/push/klaudia_icon.webp',
@@ -312,17 +312,17 @@ export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
     queryParams: '?city={city}&look=klaudia&v=a&c=cz1',
     variant: 'a',
     whyItConverts:
-      'Точное эхо с чешским H1 («Volný večer v ...?»), живой разговорный крючок «Mrkni, kdo má čas» (30/30 даже на České Budějovice). Входит в топ-4 старта на $45.',
+      '0-macro защита от сбоя {city} в PropellerAds + прямое чешское намерение («Sklenička a flirt?») + эхо-матч с H1 квиза «Volný večer v ...?».',
   },
   {
     id: 'CZ2',
     round: 'Round CZ (Phase 1 Launch)',
     segment: 'ЦА-1: Raw Phone Selfie (25-42)',
-    angle: 'Cosy selfie at home, evening chat (Katka, 26)',
+    angle: 'Cosy selfie at home, all-day chat (Katka, 26)',
     lookId: 'kasia',
-    title: '{city}: nespíš?',
-    description: 'Kdo dnes taky sedí doma? Podívej se',
-    keywordsUsed: ['{city}', 'nespíš', 'doma'],
+    title: 'Katka (26) · poblíž tebe',
+    description: 'Taky sedíš doma? Mrkni, kdo je online',
+    keywordsUsed: ['Katka', 'poblíž tebe', 'doma', 'online'],
     iconFile: 'creatives/propellerads/looks/icons/kasia_icon_192x192.jpg',
     bannerFile: 'creatives/propellerads/looks/banners/kasia_720x480.jpg',
     iconPreview: '/assets/push/kasia_icon.webp',
@@ -330,7 +330,7 @@ export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
     queryParams: '?city={city}&look=kasia&v=a&c=cz2',
     variant: 'a',
     whyItConverts:
-      'Максимально аутентичный чешский образ без «инста-пластика» + главный вечерний триггер «nespíš?» без фейкового DM. Топ-1 по доверию у чехов 25-40.',
+      'Работает ровно 12:00-00:00 (убрали дневной рассинхрон «nespíš?»), нативное «poblíž tebe» усиливает бренд pobliz.online, а «kdo je online» матчится с зелёной плашкой на лендинге.',
   },
   {
     id: 'CZ3',
@@ -338,9 +338,9 @@ export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
     segment: 'ЦА-4: Warm Local Date (28-50)',
     angle: 'Balcony at dusk, after-work drink (Klára, 32)',
     lookId: 'karolina',
-    title: '{city}: na drink?',
-    description: 'Po práci bez plánu. Kdo má dnes chuť?',
-    keywordsUsed: ['{city}', 'na drink', 'po práci'],
+    title: 'Klára (32): dnes na drink?',
+    description: 'Po práci na skleničku? Profily zdarma',
+    keywordsUsed: ['Klára', 'na drink', 'po práci', 'zdarma'],
     iconFile: 'creatives/propellerads/looks/icons/karolina_icon_192x192.jpg',
     bannerFile: 'creatives/propellerads/looks/banners/karolina_720x480.jpg',
     iconPreview: '/assets/push/karolina_icon.webp',
@@ -348,7 +348,7 @@ export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
     queryParams: '?city={city}&look=karolina&v=a&c=cz3',
     variant: 'a',
     whyItConverts:
-      'Балкон выглядит как Прага-2 (Винограды) или Брно; бьёт точно в будний пик после работы (16:00-20:00 CET). Короткий заголовок даёт запас под любой город ЧР.',
+      'Бьёт в главный чешский пик после работы (16:00-21:00 CET) + выносит SOI-квалификатор «Profily zdarma» прямо в День 1 без ложного обещания «бесплатного чата».',
   },
   {
     id: 'CZ5',
@@ -356,9 +356,9 @@ export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
     segment: 'ЦА-2: Zralé 35+ (35-55+)',
     angle: 'Wine by the window, 35+ discreet (Petra, 39)',
     lookId: 'mature',
-    title: '{city}: zralé 35+',
-    description: 'Víno, úroveň a žádné hry. Diskrétně',
-    keywordsUsed: ['{city}', 'zralé 35+', 'žádné hry', 'diskrétně'],
+    title: 'Zralé ženy 35+ v okolí',
+    description: 'Diskrétně, bez her. Kdo je teď online?',
+    keywordsUsed: ['zralé ženy 35+', 'diskrétně', 'bez her', 'online'],
     iconFile: 'creatives/propellerads/looks/icons/mature_icon_192x192.jpg',
     bannerFile: 'creatives/propellerads/looks/banners/mature_720x480.jpg',
     iconPreview: '/assets/push/mature_icon.webp',
@@ -366,7 +366,7 @@ export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
     queryParams: '?city={city}&look=mature&v=a&c=cz5',
     variant: 'a',
     whyItConverts:
-      'Главный денежный сегмент в CZ Android Push (мужчины 35-55+). 4 мощнейших чешских триггера в 35 символах: вино + úroveň + анти-драма «žádné hry» + «Diskrétně».',
+      'Главный генератор профита в CZ Android Push (мужчины 35-55+): статус + приватность («Diskrétně, bez her») + реальный крючок «Kdo je teď online?».',
   },
   {
     id: 'CZ4',
@@ -374,9 +374,9 @@ export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
     segment: 'ЦА-4: Warm Local Date (28-50)',
     angle: 'Old Town street, walk & wine (Veronika, 33)',
     lookId: 'city',
-    title: '{city}: na víno?',
+    title: 'Veronika (33): na víno?',
     description: 'Večerní procházka, nic na sílu. Zdarma',
-    keywordsUsed: ['{city}', 'na víno', 'nic na sílu', 'zdarma'],
+    keywordsUsed: ['Veronika', 'na víno', 'nic na sílu', 'zdarma'],
     iconFile: 'creatives/propellerads/looks/icons/city_icon_192x192.jpg',
     bannerFile: 'creatives/propellerads/looks/banners/city_720x480.jpg',
     iconPreview: '/assets/push/city_icon.webp',
@@ -384,7 +384,7 @@ export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
     queryParams: '?city={city}&look=city&v=a&c=cz4',
     variant: 'a',
     whyItConverts:
-      'Брусчатка и огни похожи на Малу Страну / Оломоуц; включает ключевой запрос Semrush CZ «Zdarma» без ложного обещания бесплатного чата. Подключать на День 3.',
+      'Брусчатка и огни похожи на Малу Страну / Оломоуц; включает ключевой запрос Semrush CZ «Zdarma». Подключать на День 3 при ротации выгоревшего креатива.',
   },
   {
     id: 'CZ6',
@@ -392,9 +392,9 @@ export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
     segment: 'ЦА-1: Daytime Coffee (24-38)',
     angle: 'Laughing redhead in cafe, daytime (Markéta, 27)',
     lookId: 'cafe',
-    title: '{city}: rychlé kafe?',
+    title: 'Markéta (27): rychlé kafe?',
     description: 'Začne to přes den, skončí večer. Mrkni',
-    keywordsUsed: ['{city}', 'rychlé kafe', 'večer'],
+    keywordsUsed: ['Markéta', 'rychlé kafe', 'večer'],
     iconFile: 'creatives/propellerads/looks/icons/cafe_icon_192x192.jpg',
     bannerFile: 'creatives/propellerads/looks/banners/cafe_720x480.jpg',
     iconPreview: '/assets/push/cafe_icon.webp',
@@ -402,6 +402,6 @@ export const PUSH_CREATIVES_CZ: PushCreativeSpec[] = [
     queryParams: '?city={city}&look=cafe&v=a&c=cz6',
     variant: 'a',
     whyItConverts:
-      '100% message match с H1 «Rychlé kafe v ...?» + разговорное чешское «kafe» и «Mrkni». Резерв под дневной тест (10:00-16:00 CET) на 2-м этапе.',
+      '100% message match с H1 «Rychlé kafe v ...?» + разговорное чешское «kafe» и «Mrkni». Резерв под дневной тест (12:00-16:00 CET) на 2-м этапе.',
   },
 ];

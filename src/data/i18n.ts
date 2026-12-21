@@ -66,8 +66,10 @@ export interface LocaleCopy {
   step1CafePrefix: string;
   step1MorningFallbackH1: string;
   step1EveningFallbackH1: string;
+  step1LateNightFallbackH1: string;
   step1MorningPrefix: string;
   step1EveningPrefix: string;
+  step1LateNightPrefix: string;
   step1Subtitle: string;
   q1Options: QuizOption[];
   step1FooterReassurance: string;
@@ -103,6 +105,7 @@ export interface LocaleCopy {
   resultHeadline: (count: number, city: CityForms) => string;
   resultPeersCta: string;
   resultPrimaryCta: (count: number) => string;
+  resultRedirecting: string;
   resultSoiPrimary: string;
   resultSoiContinuation: string;
   trustNoCard: string;
@@ -134,8 +137,10 @@ export const UI_COPY: Record<Locale, LocaleCopy> = {
     step1CafePrefix: 'Szybka kawa',
     step1MorningFallbackH1: 'Plany na dzisiejszy wieczór?',
     step1EveningFallbackH1: 'Masz dziś wolny wieczór?',
+    step1LateNightFallbackH1: 'Jeszcze nie śpisz?',
     step1MorningPrefix: 'Plany na dziś',
     step1EveningPrefix: 'Wolny wieczór',
+    step1LateNightPrefix: 'Nie śpisz jeszcze',
     step1Subtitle: 'Powiedz, na co masz dziś ochotę. Pokażemy kobiety w Twoim typie.',
     q1Options: [
       { id: 'flirt', label: 'Flirt na czacie, bez spięcia', chip: 'Flirt bez spięcia' },
@@ -188,6 +193,7 @@ export const UI_COPY: Record<Locale, LocaleCopy> = {
       city.isFallback ? `${count} dopasowań w okolicy` : `${count} dopasowań ${city.locative}`,
     resultPeersCta: 'Zobacz wszystkie',
     resultPrimaryCta: (count) => `Odblokuj ${count} profili za darmo`,
+    resultRedirecting: 'Otwieramy profile...',
     resultSoiPrimary: 'Darmowe konto w 30 sek. (tylko e-mail)',
     resultSoiContinuation: ' · odblokowuje zdjęcia i czat',
     trustNoCard: 'Bez karty i SMS',
@@ -207,30 +213,32 @@ export const UI_COPY: Record<Locale, LocaleCopy> = {
 
   cs: {
     htmlLang: 'cs',
-    pageTitle: 'Blízko · Volný večer? Podívej se, kdo je poblíž',
-    brandWordmark: 'blízko',
-    brandDisplay: 'Blízko',
+    pageTitle: 'Poblíž · Volný večer? Zjisti, kdo je teď online',
+    brandWordmark: 'poblíž',
+    brandDisplay: 'Poblíž',
     backAria: 'Zpět',
-    topQuizFallbackCity: 'Poblíž',
-    topResultFallbackCity: 'Blízko tebe',
+    topQuizFallbackCity: 'V okolí',
+    topResultFallbackCity: 'Poblíž · V okolí',
     step1ChipWithLoc: (loc) => `Aktivní teď ${loc}`,
     step1ChipFallback: 'Aktivní teď · 20 s',
     step1CafeFallbackH1: 'Dáš si dnes kafe?',
     step1CafePrefix: 'Rychlé kafe',
     step1MorningFallbackH1: 'Plány na dnešní večer?',
     step1EveningFallbackH1: 'Máš dnes volný večer?',
+    step1LateNightFallbackH1: 'Ještě nespíš?',
     step1MorningPrefix: 'Plány na dnešek',
     step1EveningPrefix: 'Volný večer',
-    step1Subtitle: 'Vyber, na co máš dnes chuť. Ukážeme ti ženy, které ti sednou.',
+    step1LateNightPrefix: 'Ještě vzhůru',
+    step1Subtitle: 'Vyber, na co máš chuť. Hned uvidíš ženy, co jsou teď online.',
     q1Options: [
-      { id: 'flirt', label: 'Flirt na chatu, na pohodu', chip: 'Flirt na pohodu' },
+      { id: 'flirt', label: 'Psaní a flirt na pohodu', chip: 'Flirt na pohodu' },
       { id: 'evening', label: 'Drink nebo sklenička ve dvou', chip: 'Sklenička ve dvou' },
       { id: 'casual', label: 'Diskrétně, bez závazků', chip: 'Diskrétně' },
       { id: 'serious', label: 'Něco víc, když si sedneme', chip: 'Něco víc' },
     ],
     step1FooterReassurance: 'Zdarma · Bez karty a SMS · 18+',
     step2Chip: (intentChip) => (intentChip ? `Krok 2 ze 3 · ${intentChip}` : 'Krok 2 ze 3'),
-    step2H1: 'Jaký věk žen máš nejradši?',
+    step2H1: 'Jak staré ženy máš nejradši?',
     step2Subtitle: (city) =>
       city.isFallback
         ? 'Vybereme aktivní profily z okolí přesně v tomto věku.'
@@ -244,53 +252,54 @@ export const UI_COPY: Record<Locale, LocaleCopy> = {
     q2AgeSubText: (count) => `let · ${count} online`,
     q2AnySubText: 'rozhoduje jiskra',
     step3Chip: (ageChip) => (ageChip ? `Poslední krok · ${ageChip}` : 'Poslední krok · 3 ze 3'),
-    step3H1: 'Který styl tě přitahuje?',
-    step3Subtitle: 'Posuň do strany a vyber svůj styl.',
+    step3H1: 'Jaký typ tě přitahuje?',
+    step3Subtitle: 'Posuň do strany a vyber svůj typ.',
     step3BadgeOnline: 'Online teď',
     step3BadgeToday: 'Aktivní dnes',
-    step3CardCta: 'To je můj styl',
-    step3DotsAria: 'Vyber styl',
+    step3CardCta: 'To je můj typ',
+    step3DotsAria: 'Vyber typ',
     step3FooterReassurance: 'Jen 18+ · Zdarma · Plná diskrétnost',
     matchingTitleBusy: 'Hledáme shody...',
-    matchingTitleDone: 'Máme shody',
+    matchingTitleDone: 'Máme shody!',
     matchingTick0: (city) =>
       city.isFallback
         ? 'Kontrolujeme aktivní profily v okolí...'
         : `Kontrolujeme aktivní profily ${city.locative}...`,
     matchingTick1: 'Filtrujeme ženy v tomto věku...',
-    matchingTick2: (vibeTitle) => `Vybíráme styl: ${vibeTitle}...`,
+    matchingTick2: (vibeTitle) => `Vybíráme typ: ${vibeTitle}...`,
     matchingTick3: (count) =>
-      `Hotovo. Našli jsme ${count} aktivních ${czPlural(count, 'profil', 'profily', 'profilů')}.`,
+      `Hotovo. Našli jsme ${count} ${czPlural(count, 'aktivní profil', 'aktivní profily', 'aktivních profilů')}.`,
     matchingRowArea: 'Okolí',
     matchingRowAge: 'Věk',
     matchingRowActive: 'Aktivní teď',
-    matchingAreaFallback: 'Blízko tebe',
+    matchingAreaFallback: 'V tvém okolí',
     matchingAgeFallback: 'Jakýkoliv věk',
     matchingProfilesCount: (count) => `${count} ${czPlural(count, 'profil', 'profily', 'profilů')}`,
     resultOnlineNow: (count) => `${count} online teď`,
     resultPhotoCue: 'Klepni a otevři profily',
-    resultEyebrowPrefix: 'HOTOVO',
+    resultEyebrowPrefix: 'TVŮJ VÝBĚR',
     resultHeadline: (count, city) => {
       const noun = czPlural(count, 'shoda', 'shody', 'shod');
       return city.isFallback ? `${count} ${noun} v okolí` : `${count} ${noun} ${city.locative}`;
     },
-    resultPeersCta: 'Zobrazit vše',
+    resultPeersCta: 'Otevřít profily',
     resultPrimaryCta: (count) =>
       `Odemkni ${count} ${czPlural(count, 'profil', 'profily', 'profilů')} zdarma`,
-    resultSoiPrimary: 'Účet zdarma za 30 s (jen e-mail)',
-    resultSoiContinuation: ' · odemkne fotky a chat',
+    resultRedirecting: 'Otevíráme profily...',
+    resultSoiPrimary: 'Stačí zdarma zadat e-mail (30 s)',
+    resultSoiContinuation: ' · hned vidíš fotky a chat',
     trustNoCard: 'Bez karty a SMS',
     trustDiscreet: 'Plná diskrétnost',
     trustAdult: '18+',
     devOfferNotSet: 'Testovací režim: odkaz nabídky zatím není nastaven (campaign.json).',
     footerDisclaimer:
-      'Fotky jsou ilustrační. Blízko zobrazuje nabídky partnerských seznamek pro dospělé (18+).',
+      'Fotky jsou ilustrační. Poblíž zobrazuje nabídky partnerských seznamek pro dospělé (18+).',
     legalNav: {
       privacy: 'Soukromí',
       terms: 'Podmínky',
       cookies: 'Cookies',
       contact: 'Kontakt',
     },
-    footerCopyright: '© 2026 Blízko · GDPR (EU)',
+    footerCopyright: '© 2026 Poblíž · GDPR (EU)',
   },
 };

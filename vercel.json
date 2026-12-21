@@ -17,8 +17,28 @@
       "has": [
         {
           "type": "host",
+          "value": "pobliz.online"
+        }
+      ],
+      "destination": "/cz.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.pobliz.online"
+        }
+      ],
+      "destination": "/cz.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": {
-            "re": "^(.*\\.)?(blizkocz|blizko|pobliz|dnesvecer)\\..*$"
+            "re": "^(.*\\.)?(pobliz|blizkocz|blizko|dnesvecer)\\..*$"
           }
         }
       ],
@@ -35,6 +55,10 @@
     {
       "source": "/cz/:path((?!assets/|.*\\.).*)",
       "destination": "/cz.html"
+    },
+    {
+      "source": "/",
+      "destination": "/pl.html"
     }
   ]
 }

@@ -120,6 +120,24 @@ const CITY_MAP_CZ: Record<string, { display: string; locative: string }> = {
   uherskybrod: { display: 'Uherský Brod', locative: 'v Uherském Brodě' },
 };
 
+const INVALID_CZ_CITIES = new Set([
+  'unknown',
+  'none',
+  'null',
+  'undefined',
+  'na',
+  'city',
+  'default',
+  'other',
+  'czechia',
+  'czechrepublic',
+  'cesko',
+  'ceskarepublika',
+  'cz',
+  'europe',
+  'eu',
+]);
+
 function normalizeCzKey(raw: string): string {
   return raw
     .normalize('NFD')
@@ -129,24 +147,28 @@ function normalizeCzKey(raw: string): string {
 }
 
 export function resolveCzechCity(rawCity: string | null | undefined): CityForms {
-  if (!rawCity) {
-    return { display: 'Tvoje okolí', locative: 'v tvém okolí', isFallback: true };
-  }
+  const fallback: CityForms = { display: 'Tvoje okolí', locative: 'v tvém okolí', isFallback: true };
+  if (!rawCity) return fallback;
 
   const trimmed = rawCity.normalize('NFC').trim();
-  if (!trimmed || trimmed.includes('{') || trimmed.includes('}') || trimmed.length > 36) {
-    return { display: 'Tvoje okolí', locative: 'v tvém okolí', isFallback: true };
+  if (!trimmed || trimmed.length < 2 || trimmed.includes('{') || trimmed.includes('}') || trimmed.length > 36) {
+    return fallback;
   }
 
-  const exact = CITY_MAP_CZ[normalizeCzKey(trimmed)];
+  const key = normalizeCzKey(trimmed);
+  if (!key || key.length < 2 || INVALID_CZ_CITIES.has(key)) {
+    return fallback;
+  }
+
+  const exact = CITY_MAP_CZ[key];
   if (exact) {
     return { ...exact, isFallback: false };
   }
 
-  // Strip CZ carrier GeoIP district suffixes like "Praha 4", "Prague 10", "Brno-město", "Ostrava-Poruba"
+  // Strip CZ carrier GeoIP district suffixes like "Praha 4", "Prague 10", "Brno-Královo Pole", "Praha-Smíchov"
   const stripped = trimmed
     .replace(/\s+\d+[a-z]?$/i, '')
-    .replace(/[-–]\s*(m[eě]sto|v[yý]chod|z[aá]pad|sever|jih|st[rř]ed|poruba|venkov)$/i, '')
+    .replace(/[-–]\s*.*$/, '')
     .trim();
   if (stripped && stripped !== trimmed) {
     const baseHit = CITY_MAP_CZ[normalizeCzKey(stripped)];
@@ -155,9 +177,9 @@ export function resolveCzechCity(rawCity: string | null | undefined): CityForms 
     }
   }
 
-  if (/^[A-Za-zÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž\s-]+$/.test(trimmed)) {
+  if (/^[A-Za-zÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž\s-]+$/.test(trimmed) && /[A-Za-zÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž]{2}/.test(trimmed)) {
     return { display: trimmed, locative: `v okolí města ${trimmed}`, isFallback: false };
   }
 
-  return { display: 'Tvoje okolí', locative: 'v tvém okolí', isFallback: true };
+  return fallback;
 }

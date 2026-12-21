@@ -128,24 +128,44 @@ function normalizeKey(raw: string): string {
     .replace(/[^a-z]/g, '');
 }
 
+const INVALID_PL_CITIES = new Set([
+  'unknown',
+  'none',
+  'null',
+  'undefined',
+  'na',
+  'city',
+  'default',
+  'other',
+  'poland',
+  'polska',
+  'pl',
+  'europe',
+  'eu',
+]);
+
 export function resolvePolishCity(rawCity: string | null | undefined): CityForms {
-  if (!rawCity) {
-    return { display: 'Twoja okolica', locative: 'w Twojej okolicy', isFallback: true };
-  }
+  const fallback: CityForms = { display: 'Twoja okolica', locative: 'w Twojej okolicy', isFallback: true };
+  if (!rawCity) return fallback;
 
   const trimmed = rawCity.normalize('NFC').trim();
-  if (!trimmed || trimmed.includes('{') || trimmed.includes('}') || trimmed.length > 36) {
-    return { display: 'Twoja okolica', locative: 'w Twojej okolicy', isFallback: true };
+  if (!trimmed || trimmed.length < 2 || trimmed.includes('{') || trimmed.includes('}') || trimmed.length > 36) {
+    return fallback;
   }
 
-  const hit = CITY_MAP[normalizeKey(trimmed)];
+  const key = normalizeKey(trimmed);
+  if (!key || key.length < 2 || INVALID_PL_CITIES.has(key)) {
+    return fallback;
+  }
+
+  const hit = CITY_MAP[key];
   if (hit) {
     return { ...hit, isFallback: false };
   }
 
-  if (/^[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż\s-]+$/.test(trimmed)) {
+  if (/^[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż\s-]+$/.test(trimmed) && /[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2}/.test(trimmed)) {
     return { display: trimmed, locative: `w okolicy ${trimmed}`, isFallback: false };
   }
 
-  return { display: 'Twoja okolica', locative: 'w Twojej okolicy', isFallback: true };
+  return fallback;
 }

@@ -24,9 +24,16 @@ export interface CampaignContext {
   bannerId: string | null;
   zoneId: string | null;
   clickId: string | null;
-  /** Optional cookieless BeMob session token (?bemobdata=...) for ITP / cookie-blocked browsers. */
+  /** Cookieless BeMob session token (?bemobdata=...) for ITP / cookie-blocked Android browsers. */
   bemobData: string | null;
   devPreview: boolean;
+}
+
+function cleanParam(val: string | null): string | null {
+  if (!val) return null;
+  const trimmed = val.trim();
+  if (!trimmed || trimmed.includes('{') || trimmed.includes('}')) return null;
+  return trimmed;
 }
 
 export function parseCampaignContext(): CampaignContext {
@@ -36,32 +43,33 @@ export function parseCampaignContext(): CampaignContext {
     window.location.pathname,
     window.location.hostname,
   );
-  const vRaw = (params.get('v') ?? campaignConfig.defaultVariant).toLowerCase();
+  const vRaw = (cleanParam(params.get('v')) ?? campaignConfig.defaultVariant).toLowerCase();
   const variant: 'a' | 'b' = vRaw === 'b' ? 'b' : 'a';
-  const bannerId = params.get('bid') ?? params.get('bannerid') ?? null;
+  const bannerId = cleanParam(params.get('bid')) ?? cleanParam(params.get('bannerid'));
 
   const bannerMap = (campaignConfig.bannerPersonaMap ?? {}) as Record<string, string>;
   const mappedValue = bannerId && bannerMap[bannerId] ? bannerMap[bannerId] : null;
-  const name = params.get('name') ?? mappedValue ?? null;
-  const look = params.get('look') ?? mappedValue ?? null;
+  const name = cleanParam(params.get('name')) ?? mappedValue ?? null;
+  const look = cleanParam(params.get('look')) ?? mappedValue ?? null;
 
   return {
     locale,
-    rawCity: params.get('city') ?? null,
+    rawCity: cleanParam(params.get('city')),
     name,
     look,
     variant,
-    creativeId: params.get('c') ?? null,
+    creativeId: cleanParam(params.get('c')),
     bannerId,
-    zoneId: params.get('zone') ?? params.get('zoneid') ?? null,
-    clickId: params.get('cid') ?? params.get('clickid') ?? null,
-    bemobData: params.get('bemobdata') ?? null,
+    zoneId: cleanParam(params.get('zone')) ?? cleanParam(params.get('zoneid')),
+    clickId: cleanParam(params.get('cid')) ?? cleanParam(params.get('clickid')),
+    bemobData: cleanParam(params.get('bemobdata')),
     devPreview: import.meta.env.DEV && params.get('preview') === 'ads',
   };
 }
 
 function isPlaceholderUrl(url: string | undefined): boolean {
-  return !url || url.includes('REPLACE_WITH_');
+  const trimmed = url?.trim();
+  return !trimmed || trimmed.includes('REPLACE_WITH_') || !/^https?:\/\//i.test(trimmed);
 }
 
 export function getSupportEmail(locale: Locale = 'pl'): string {
@@ -78,6 +86,22 @@ export function isLiveOfferConfigured(locale: Locale = 'pl'): boolean {
     !isPlaceholderUrl(override?.fallbackSmartlinkUrl) ||
     !isPlaceholderUrl(campaignConfig.fallbackSmartlinkUrl)
   );
+}
+
+export function getOutboundOrigin(locale: Locale = 'pl'): string | null {
+  const override = LOCALE_OVERRIDES[locale];
+  const raw =
+    (!isPlaceholderUrl(override?.bemobClickUrl) ? override?.bemobClickUrl : null) ??
+    (!isPlaceholderUrl(campaignConfig.bemobClickUrl) ? campaignConfig.bemobClickUrl : null) ??
+    (!isPlaceholderUrl(override?.fallbackSmartlinkUrl) ? override?.fallbackSmartlinkUrl : null) ??
+    (!isPlaceholderUrl(campaignConfig.fallbackSmartlinkUrl) ? campaignConfig.fallbackSmartlinkUrl : null);
+
+  if (!raw) return null;
+  try {
+    return new URL(raw.trim()).origin;
+  } catch {
+    return null;
+  }
 }
 
 export function buildOutboundClickUrl(
@@ -109,7 +133,7 @@ export function buildOutboundClickUrl(
   }
 
   try {
-    const url = new URL(chosen);
+    const url = new URL(chosen.trim());
     if (ctx.bemobData && !url.searchParams.has('bemobdata')) {
       url.searchParams.set('bemobdata', ctx.bemobData);
     }
@@ -145,7 +169,7 @@ export function buildOutboundClickUrl(
     }
     return url.toString();
   } catch {
-    return chosen;
+    return chosen.trim();
   }
 }
 

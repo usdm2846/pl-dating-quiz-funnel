@@ -12,7 +12,7 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E0B0C'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23E11D5C'/%3E%3C/svg%3E"
     />
     <script>
-      // Sync locale metadata & start downloading step-1 hero before React boots.
+      // Sync locale metadata & start downloading the exact step-1 hero before React boots.
       // Keep in sync with resolveLocale() in src/data/i18n.ts and NAME_TO_LOOK in src/data/looks.ts.
       (function () {
         try {
@@ -35,7 +35,7 @@
 
           if (isCz) {
             document.documentElement.lang = 'cs';
-            document.title = 'Blízko · Volný večer? Podívej se, kdo je poblíž';
+            document.title = 'Poblíž · Volný večer? Zjisti, kdo je teď online';
           }
 
           var looks = ['klaudia', 'kasia', 'karolina', 'city', 'mature', 'cafe'];
@@ -80,8 +80,12 @@
               .replace(/ł/g, 'l')
               .trim();
           };
-          var look = key(q.get('look'));
-          var id = looks.indexOf(look) >= 0 ? look : names[key(q.get('name'))] || 'klaudia';
+          var bmap = /*__BANNER_PERSONA_MAP__*/{};
+          var bid = (q.get('bid') || q.get('bannerid') || '').trim();
+          var mapped = bid && bmap[bid] ? key(bmap[bid]) : '';
+          var look = key(q.get('look')) || mapped;
+          var nameKey = key(q.get('name')) || mapped;
+          var id = looks.indexOf(look) >= 0 ? look : names[nameKey] || 'klaudia';
           var link = document.createElement('link');
           link.rel = 'preload';
           link.as = 'image';

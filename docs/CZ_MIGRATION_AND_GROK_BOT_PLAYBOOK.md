@@ -1,115 +1,131 @@
-# CZ Mobile Push Launch & Grok Bot Migration Playbook (`Blízko.`)
+# CZ Mobile Push Launch & Profit Playbook (`Poblíž.` · `https://pobliz.online/`)
 
-Полный протокол перехода фазы старта с Польши (`PL`) на **Чехию (`CZ`, Android Mobile Classic Push)** по данным живого аукциона **PropellerAds** и eCPM **LosPollos** — **без поломки уже поданных заявок с польской ссылкой `https://bliskopl.online/`**.
+Боевой протокол запуска **Чехии (`CZ`, Android Mobile Classic Push)** на стартовый банк **`$96`** (`$45` Фаза 1 → `$51` масштабирование по вайтлисту) с фокусом на выход в **плюс с первого круга** и **без поломки уже поданных анкет с польским линком `https://bliskopl.online/`**.
 
 ---
 
-## 1. Почему Чехия (`CZ Mobile`) — фаворит №1 на стартовый бюджет `$96`
+## 1. Математика профита на стартовый бюджет `$96`
 
-| Метрика (Android Mobile Classic Push) | Польша (`PL`) | **Чехия (`CZ`)** | Выигрыш `CZ` |
+| Метрика (Android Mobile Classic Push) | Польша (`PL`) | **Чехия (`CZ`)** | Почему `CZ` даёт профит |
 | :--- | :---: | :---: | :--- |
 | PropellerAds Optimal / Max CPC | `$0.009` / `$0.043` | **`$0.007` / `$0.016`** | Потолок аукциона в **2.7× ниже** |
-| Рекомендуемая тестовая ставка (`High+Med`) | `$0.011` | **`$0.009 – $0.010`** | Надёжно выше Optimal без переплаты |
-| LosPollos Mobile Smartlink eCPM | `$16.35` (`$0.0164` EPC) | **`$47.32` (`$0.0473` EPC, #7 в мире)** | Монетизация выше в **2.89×** |
-| **Точка безубыточности по LP CTR** | `67.3%` (почти без права на ошибку) | **`19.0% – 21.1%`** | Наш 3-шаговый сторис-квиз бьёт с запасом |
-| Расчёт на фазу 1 (`$45` = `~4,500` кликов) | Высокий риск минуса | `1,350–1,575` LP-кликов -> ориентир **`$64–$74`** выручки | Шанс выйти в плюс уже на 1-м тесте |
+| Старт-ставка (`Manual CPC`, `High+Med`) | `$0.011` | **`$0.008`** *(шаг до `$0.009`)* | Ловим конвертящий `Medium` без переплаты за выгоревший `High` |
+| LosPollos Mobile Smartlink eCPM | `$16.35` | **`$47.32` (#7 в мире)** | Монетизация выше в **2.89×** |
+| **Безубыточный eCPM при `$0.0085` CPC и `28%` LP CTR** | — | **`$30.40`** | Запас прочности **`+$16.90` eCPM** до чистки зон |
+| Выход на вывод `$100` в LosPollos | Маловероятен | Фаза 1 (`$45`) + Фаза 2 Whitelist (`$51`) → **`$114–$138`** | Перекрываем минималку `$100` USDT за 1 цикл |
 
-> **Правило банкролла (`$96` в PropellerAds):** в Фазе 1 тратим ровно **`$45`** (`3 дня × $15/день`), оставляя **`$51`** на масштабирование белых зон Чехии (или резервный запуск Венгрии `HU`, `$0.006` Optimal / `$37.81` eCPM). **Не делить `$45` на 5 партнёрок и 6 креативов!** Запускать **4 креатива (`CZ1, CZ2, CZ3, CZ5`)** и **2–3 сети**.
-
----
-
-## 2. Домен и мультигео-архитектура на одном Vercel-проекте (`blisko-pl`)
-
-Один репозиторий (`pl-dating-quiz-funnel`) и один Vercel-проект (`blisko-pl`, `$0` за хостинг) одновременно обслуживают обе страны без 404 и без утечки польского `<title>` краулерам (`vercel.json` + отдельный HTML-вход `cz.html`):
-
-| URL | Язык / Бренд | Назначение |
-| :--- | :--- | :--- |
-| **`https://bliskopl.online/`** | `PL` (`Blisko.`) | **Не трогаем!** Все поданные ранее заявки в партнёрки видят живой польский квиз без несоответствий. |
-| **`https://bliskopl.online/cz`** | `CZ` (`Blízko.`) | Мгновенный рабочий URL чешской версии (готов сразу после деплоя; пригоден для смоук-теста и QA). |
-| **`https://pobliz.online/`** *(куплен и привязан в Vercel)* | `CZ` (`Blízko.`) | **Боевой домен для CZ Push:** чехи не видят `pl` в адресной строке Chrome, изолирует репутацию домена от PL и даёт чистый CNAME для BeMob (`go.pobliz.online`). |
-
-**Статус чешского домена в Vercel (`blisko-pl`):**
-- **`pobliz.online`** + **`www.pobliz.online`** (`308 -> pobliz.online`) — **куплен (`$1.49`, 1 год, `autoRenew: false`) и привязан к проекту `blisko-pl`**. Корень `https://pobliz.online/` автоматически отдаёт статический `cz.html` (`<html lang="cs">`).
-- `https://bliskopl.online/cz` — дополнительный резервный маршрут на том же деплое.
+> **Критическое правило кэшфлоу (НЕ дробить `$45`!):** на День 1–2 льём **100% на LosPollos** (который уже одобрен). Делить `$45` на 3 сети = заморозить по `$20` под порогами вывода и получить 3× статистический шум по зонам. Подключать сплит `50/50` с Trafee / Cpamatica CZ SOI — только на День 3+ **на чистых вайтлист-зонах**.
 
 ---
 
-## 3. Инструкция для Grok-бота: что поменять, а что НЕ трогать
+## 2. Домен и мультигео-архитектура (`blisko-pl` на Vercel)
 
-### Правило №0 — НЕ переподавать и НЕ редактировать анкеты на модерации!
-- **Никаких дубликатов аккаунтов** и **никакого редактирования `Website URL` (`https://bliskopl.online/`)** в уже отправленных заявках! Во всех анкетах уже указаны ГЕО `PL, DE, CZ, EU`, а корень `bliskopl.online/` остаётся 100% польским — модерация пройдёт чисто.
+В production-сборке `dist/index.html` переименовывается в `dist/pl.html`, поэтому `vercel.json` отрабатывает host-рерайты на уровне CDN (`0ms`) даже для non-JS краулеров PropellerAds:
 
-### 3.1. Матрица действий по 5 партнёрским сетям (после апрува)
-
-| Партнёрка | Тип ссылки | Нужно менять ссылку / писать AM под `CZ`? | Порог вывода (USDT) | Роль в тесте Фазы 1 (`$45`) |
-| :--- | :--- | :--- | :---: | :--- |
-| **LosPollos** | Multi-GEO Dating Smartlink | **НЕТ** — та же ссылка (`&cid={clickId}`) сама монетизирует `CZ Mobile` по `$47.32` eCPM | `$100` | **Якорь теста (`50–60%` веса).** Ничего менять не нужно. |
-| **Trafee** | Multi-GEO AI Smartlink | **НЕТ** — та же ссылка (`&track={clickId}`) сама подбирает `CZ` SOI-офферы | **`$50` (+10% Starter Pack)** | **Кэшфлоу-партнёр (`30–40%` веса).** Проверить активацию Starter Pack. |
-| **Cpamatica** | Direct SOI + `Flow` Smartlink | **ДА для прямых офферов!** Польские прямые офферы имеют жёсткий GEO-лок — **нельзя лить CZ на PL-оффер!** Запросить у AM чешские прямые SOI или настроить `Flow` под `CZ`. | **`$50`** | **Претендент (`30%` веса** после получения CZ прямого SOI). Удобный порог `$50`. |
-| **AdsEmpire** | Exclusive Direct SOI + EU Smartlink | **ДА для прямых офферов** (строгий GEO-лок). Smartlink — мультигео. Запросить топ-2 прямых CZ Android SOI. | `$250` | Подключать на Фазе 2 (или `25%` сплит только при готовности докрутить до `$250`). |
-| **iMonetizeIt (IMI)** | Multi-GEO Dating Smartlink | **НЕТ** — та же ссылка (`&click_id={clickId}`) работает на `CZ`. | **`$500`** | **Держать на `0%` в тесте `$45`!** Апрувнуть и настроить Postback сейчас, но не морозить `$15` тестовой выручки под порогом `$500`. |
-
-**Готовый скрипт менеджеру AdsEmpire / Cpamatica (EN — отправить после апрува в чат AM):**
-> Hi [Name]! Quick update on our launch sequence: based on live PropellerAds Mobile Push CPC vs EU Dating eCPM this week, we are launching our first Android Mobile Push wave on **Czech Republic (CZ)** ahead of PL, using our localized Czech 3-step story quiz pre-lander (`https://pobliz.online/?city=Praha&look=klaudia&v=a`), tracked via BeMob S2S.
->
-> Could you please unlock your **top 2 converting direct CZ SOI Dating offers (Android Mobile, Mainstream / Soft Casual)** and confirm whether your **Dating Smartlink / Flow** is optimized for CZ Push? Ready to send clean test clicks right away.
-
-**Опциональный пинг менеджеру LosPollos / Trafee (только если спросят про ГЕО):**
-> Hi [Name]! Quick heads-up: our first PropellerAds Android Mobile Push wave is launching on **Czech Republic (CZ)** through our localized Czech quiz (`https://pobliz.online/`), BeMob S2S tracked. Confirming our Dating Smartlink is ready for clean CZ Android Push (zero incent/proxy/bot). Thanks!
+| URL | Статический HTML | Бренд | Назначение |
+| :--- | :--- | :--- | :--- |
+| **`https://pobliz.online/`** *(куплен и верифицирован)* | `cz.html` (`<html lang="cs">`) | **`Poblíž.`** | **Главный боевой домен CZ Push** (100% совпадение домена, лого, `<title>`, GDPR и `kontakt@pobliz.online`). |
+| **`https://bliskopl.online/`** | `pl.html` (`<html lang="pl">`) | **`Blisko.`** | **Не трогаем!** Все поданные ранее анкеты в партнёрки видят живой польский квиз. |
+| **`https://bliskopl.online/cz`** | `cz.html` (`<html lang="cs">`) | **`Poblíž.`** | Резервный путь на чешскую версию. |
 
 ---
 
-### 3.2. Что поменять в BeMob (5 минут)
+## 3. Инструкция для Grok-бота: партнёрки и BeMob
 
-| Сущность BeMob | Действие | Точная настройка |
-| :--- | :--- | :--- |
-| **Traffic Source (`PropellerAds`)** | **Оставить как есть** | Проверить, что заведены параметры: `External ID = ${SUBID}`, `custom1 = {zoneid}`, `custom2 = {campaignid}`, **`custom3 = {bannerid}`**, `cost = {cost}`, и стоит HTTPS S2S Postback PropellerAds. |
-| **Affiliate Networks (все 5)** | **Не трогать** | Постбэки глобальные и одинаковые для PL и CZ. |
-| **Offers** | **Переиспользовать Smartlink / добавить CZ Direct** | Смартлинки `LosPollos` и `Trafee` переиспользуем как есть (мультигео). Для прямых чешских SOI из `Cpamatica` / `AdsEmpire` создать отдельные офферы (`Cpamatica - CZ SOI #1`). |
-| **Landings** | **Создать НОВЫЙ Landing** | Name: **`Blizko CZ Quiz Prelander`** · Offers count: `1` (или `2` при подключении Back-Button позже).<br>URL (боевой домен): `https://pobliz.online/?city={city}&zone={custom1}&bid={custom3}&cid={clickId}`<br>URL (резервный путь): `https://bliskopl.online/cz?city={city}&zone={custom1}&bid={custom3}&cid={clickId}`<br>*(Опционально включить в BeMob передачу `bemobdata` — наш `tracking.ts` уже умеет перехватывать и пробрасывать `bemobdata` в `/click/1` для браузеров без cookies!)* |
-| **Campaigns** | **Создать НОВУЮ Campaign** | Name: **`PropellerAds - CZ Android Push -> Blizko CZ`** · Country: `Czech Republic` · Cost: `Auto`.<br>**Built-in Flow -> Default Path:** Landing `Blizko CZ Quiz Prelander (100%)` -> **2–3 оффера максимум** (`60% LosPollos / 40% Trafee` или `40% LosPollos / 30% Cpamatica CZ SOI / 30% Trafee`). |
+### 3.1. Партнёрки (НЕ редактировать анкеты на модерации!)
+- **LosPollos (УЖЕ ОДОБРЕН — 100% веса на День 1–2):**
+  - Смартлинк Dating мультигео — менять у менеджера ничего не нужно.
+  - В **Settings -> Postback** прописать (удалив `&txid=OPTIONAL&status=OPTIONAL`):
+    ```text
+    https://<BEMOB_DOMAIN>/postback?cid={cid}&payout={sum}
+    ```
+- **Trafee / Cpamatica / AdsEmpire / iMonetizeIt:**
+  - Если на проверке — **не трогать анкеты и URL `https://bliskopl.online/`**.
+  - После апрува **Cpamatica / AdsEmpire**: **НЕ лить CZ на польские прямые офферы (GEO-лок)!** Написать AM:
+    > Hi [Name]! Based on live PropellerAds Mobile Push CPC vs EU Dating eCPM this week, we are launching our first Android Mobile Push wave on **Czech Republic (CZ)** using our localized Czech 3-step quiz pre-lander (`https://pobliz.online/?city=Praha&look=klaudia&v=a`), tracked via BeMob S2S. Could you unlock your **top 2 direct CZ Android Mobile SOI offers (Mainstream / Soft Casual)** and confirm whether your Smartlink/Flow is optimized for CZ Push?
+  - **iMonetizeIt (IMI):** прописать Postback после апрува, но держать на `0%` в тесте `$45` (минималка `$500`).
 
-> **Важно по `src/config/campaign.json`:**
-> 1. **`bemobClickUrl` (`https://<BEMOB_DOMAIN>/click/1`) работает СРАЗУ для обеих кампаний (PL и CZ)**, если они висят на одном трекинг-домене BeMob — BeMob определяет активную кампанию по сессии посетителя (cookie + `bemobdata`). Поле `locales.cs.bemobClickUrl` заполнять нужно **только** если вы вынесете чешский трекер на отдельный CNAME-домен (`go.pobliz.online/click/1`).
-> 2. **`bannerPersonaMap`:** в PropellerAds Classic Push у всех креативов одной кампании **один общий Target URL**. Чтобы фото на шаге 1 квиза на 100% совпадало с иконкой пуша: создайте 4 креатива (`CZ1, CZ2, CZ3, CZ5`) в черновике/паузе -> скопируйте их 4 числовых ID (`bannerid`) -> впишите их в `bannerPersonaMap` в `src/config/campaign.json` (`"ID1": "klaudia"`, `"ID2": "kasia"`, `"ID3": "karolina"`, `"ID4": "mature"`) -> задеплойте -> включайте трафик.
-
----
-
-### 3.3. Точные настройки кампании в PropellerAds (`CZ Android Mobile`)
-
-- **Campaign Name:** `CZ_Push_Mob_And_HighMed_Quiz_v1`
-- **Format:** `Push Notifications` -> **Classic Push ONLY** (без In-Page Push; **отключить Partner / Broker traffic**, лить только Direct Zones!).
-- **Pricing Model:** **`CPC`** (переход/дубль на `CPA Goal 2.0` после `20–30+` подтверждённых S2S-конверсий).
-- **Target URL (из новой CZ-кампании BeMob):**
-  ```text
-  https://<YOUR_BEMOB_DOMAIN>/go/<CZ_CAMPAIGN_HASH>?zoneid={zoneid}&subid=${SUBID}&cost={cost}&campaignid={campaignid}&bannerid={bannerid}
-  ```
-- **GEO:** `Czech Republic (CZ)`
-- **Platform / OS:** **`Mobile -> Android 9+`** *(строго БЕЗ Desktop, Tablet, iOS и старого Android `<8`)*.
-- **User Activity:** **`High` + `Medium`** *(отключить `Low`)*.
-- **Browser Language:** **`Czech` + `Slovak` + `English`** *(удерживает чешских IT-мужчин на английском Android и словаков в ЧР, отсекая случайных туристов)*.
-- **Frequency Capping:** `1 impression / 24 hours`.
-- **Dayparting (Prague / CET):** **`09:00 – 00:30 CET`** *(пауза `01:00 – 08:30 CET`, чтобы `$15/день` не сливались в 3 ночи)*.
-- **Bid Ladder:** старт **`$0.009` CPC** -> если спенд `<$1.50/ч` днём, шаг на **`$0.010`** (потолок discovery `$0.011`; если спенд `>$4.50/ч`, снизить до `$0.008`).
-- **Budget Caps:** **`$15 / day`**, **`$45` Total Campaign Cap** (`$51` остаётся в резерве).
-- **Правила чистки (проверять каждые `$5–$7` спенда):**
-  - Зона без конверсий при спенде **`$0.90–$1.10`** -> мгновенный **Blacklist**.
-  - Зона с `>= 80–100` кликами и **`LP CTR < 12%`** -> мгновенный **Blacklist**.
-  - Креатив с `0` конверсий после `$4–$5` спенда (при наличии конверсий у других) или `LP CTR < 18%` -> пауза, на День 3 подключаем `CZ4 (city)` / `CZ6 (cafe)`.
+### 3.2. BeMob (обязательные настройки!)
+- **Traffic Source (`PropellerAds`):** `External ID = ${SUBID}`, `custom1 = {zoneid}`, `custom2 = {campaignid}`, `custom3 = {bannerid}`, `cost = {cost}` + HTTPS Postback PropellerAds.
+- **Offer:** `LosPollos - Multi-GEO Dating Smartlink` → `<LOSPOLLOS_SMARTLINK>&cid={clickId}` (**заглавная `I` в `{clickId}`!**), `Payout: Auto`.
+- **Новый Landing (`Blizko / Pobliz CZ Quiz`):**
+  - Offers count: `1`
+  - URL:
+    ```text
+    https://pobliz.online/?city={city}&zone={custom1}&bid={custom3}&cid={clickId}
+    ```
+  - **ОБЯЗАТЕЛЬНО включить передачу `bemobdata`** (Samsung Internet / MIUI / WebView режут cookie в 10–20% кликов; наш `tracking.ts` автоматически пробрасывает `bemobdata` в `/click/1`).
+- **Новая Campaign:** `PropellerAds - CZ Android Push -> Pobliz CZ` | Country: `Czech Republic` | Cost: **`Auto`** | Landing `100%` → Offer `LosPollos 100%`.
+- **Перед запуском трафика обязательно зашить в `src/config/campaign.json` и задеплоить:**
+  1. `bemobClickUrl` (или `locales.cs.bemobClickUrl`, идеально CNAME `https://go.pobliz.online/click/1`)
+  2. `locales.cs.fallbackSmartlinkUrl` (прямой LosPollos Smartlink как страховка)
+  3. `bannerPersonaMap` — 4 числовых `{bannerid}` из PropellerAds (`klaudia / kasia / karolina / mature`) — Vite при сборке сам вошьёт их в `cz.html` для прелоада фото с `0ms`!
 
 ---
 
-## 4. Боевой CZ Push Pack (`CZ1–CZ6`) — 100% нативный разговорный чешский
+## 4. Скрытые ловушки PropellerAds UI (проверить КАЖДУЮ галочку!)
 
-Все заголовки проверены вплоть до длинного города **`České Budějovice`** (`16` символов -> макс. `30/30`!), все описания `<= 40` символов, 100% Mainstream-безопасны (никаких фейковых км, фейковых DM и adult-слов).
+1. **Classic Push ONLY:** **СНЯТЬ галочку In-Page Push (IPP)** и **НЕ включать Multi-Format / Auto-Creatives**.
+2. **Partner / Broker Traffic:** **ВЫКЛЮЧИТЬ** (только **PropellerAds Direct Zones**).
+3. **Pricing Model:** **Manual CPC** (НЕ CPA Goal и НЕ SmartCPC на тесте `$45`).
+4. **Ставка:** старт **`$0.008` CPC** (`High + Medium`, строго **выключить `Low`**).
+5. **Перелив очереди пушей (`+15–35%`):** в интерфейсе PropellerAds ставить **Daily Budget = `$12`** и **Total Budget = `$40`** — с учётом долёта очереди фактический спенд выйдет ровно на **`$14–$15/день`** и **`$45` всего**, сохраняя резерв `$51`.
+6. **Platform / OS / Browsers:** **`Mobile -> Android 9+`** ONLY (без Desktop, Tablet, iOS, Android <=8). Если доступен фильтр браузеров: `Chrome + Samsung Browser + Opera + Edge`.
+7. **Languages:** `Czech + Slovak + English`.
+8. **Frequency Capping:** **`1 impression / 24h`** на фазе разведки (на вайтлисте поднимем до `1 click / 24h`).
+9. **Schedule (ПРОВЕРИТЬ ЧАСОВОЙ ПОЯС В UI — по умолчанию UTC!):** **`12:00 – 00:00 CET`** (лучший запуск Дня 1 — в **15:30–16:00 CET** прямо в вечерний пик!).
+10. **Badge & CTA buttons (если доступны):** системный значок Heart/Flame (никаких фейковых предупреждений), кнопки на чешском (`Podívat se` / `Otevřít`).
 
-| ID | Фаза | Образ (`look`) | Title (`<=30` даже на ČB) | Description (`<=40`) | Файлы (`192x192` / `720x480`) |
+---
+
+## 5. Безопасный 2-минутный тест перед Resume (без VPN-бана!)
+
+> **Золотое правило:** **НИКОГДА** не включай VPN/прокси при переходе на LosPollos и **НИКОГДА** не отправляй фейковую регистрацию!
+
+1. **HTML-проверка (0 кликов):** `curl -s https://pobliz.online/ | head -n 10` → обязано вернуть `<html lang="cs">` и `Poblíž`. `https://bliskopl.online/` → `<html lang="pl">`.
+2. **Проверка маппинга и CTA (0 кликов в трекер):** открыть `https://pobliz.online/?city=Praha&zone=9999&bid=<ID_CZ5>&cid=TEST1&bemobdata=TESTDATA` → шаг 1 показывает `mature.webp` (Petra), CTA `href` ведёт на `https://<BEMOB>/click/1?...&bemobdata=TESTDATA&cid=TEST1...` (НЕ `#`!).
+3. **1 чистый тестовый проход через PropellerAds Tracking -> Test Conversion:**
+   - Открыть тестовую ссылку 1 раз в свежем Инкогнито со своего обычного домашнего IP (без VPN/AdBlock), Network `Preserve log`.
+   - Пройти квиз, кликнуть CTA 1 раз, убедиться что до LosPollos дошёл `&cid=<BEMOB_CLICKID>`, и **закрыть оффер без ввода e-mail**.
+   - В BeMob проверить: `1 Visit`, `1 Click`, `Cost > $0`, `custom1`/`custom3` заполнены.
+   - Дёрнуть 1 тестовый GET на BeMob Postback (`?cid=<BEMOB_CLICKID>&payout=0.01&txid=PREFLIGHT1`) → BeMob засчитал `$0.01`, PropellerAds Test Conversion стал **зелёным**.
+
+---
+
+## 6. Боевой CZ Push Pack (0-macro защита от сбоя `{city}`)
+
+PropellerAds Classic Push часто не раскрывает `{city}` в заголовке (или подставляет английское `Prague`). Используем **0-macro нативные чешские заголовки** (все `<=30` симв., описания `<=40` симв., 100% Mainstream-safe):
+
+| ID | Фаза | Образ (`look`) | Title (`<=30`) | Description (`<=40`) | Файлы (`creatives/propellerads/looks/`) |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| **CZ1** | **Фаза 1 (Старт)** | `klaudia` (Tereza, 28) | `{city}: volný večer?` | `Dva drinky a jiskra. Mrkni, kdo má čas` | `looks/icons/klaudia_icon_192x192.jpg` / `looks/banners/klaudia_720x480.jpg` |
-| **CZ2** | **Фаза 1 (Старт)** | `kasia` (Katka, 26) | `{city}: nespíš?` | `Kdo dnes taky sedí doma? Podívej se` | `looks/icons/kasia_icon_192x192.jpg` / `looks/banners/kasia_720x480.jpg` |
-| **CZ3** | **Фаза 1 (Старт)** | `karolina` (Klára, 32) | `{city}: na drink?` | `Po práci bez plánu. Kdo má dnes chuť?` | `looks/icons/karolina_icon_192x192.jpg` / `looks/banners/karolina_720x480.jpg` |
-| **CZ5** | **Фаза 1 (Старт)** | `mature` (Petra, 39) | `{city}: zralé 35+` | `Víno, úroveň a žádné hry. Diskrétně` | `looks/icons/mature_icon_192x192.jpg` / `looks/banners/mature_720x480.jpg` |
-| **CZ4** | День 3 (Резерв) | `city` (Veronika, 33) | `{city}: na víno?` | `Večerní procházka, nic na sílu. Zdarma` | `looks/icons/city_icon_192x192.jpg` / `looks/banners/city_720x480.jpg` |
-| **CZ6** | День 3 (Дневной) | `cafe` (Markéta, 27) | `{city}: rychlé kafe?` | `Začne to přes den, skončí večer. Mrkni` | `looks/icons/cafe_icon_192x192.jpg` / `looks/banners/cafe_720x480.jpg` |
+| **CZ1** | **Фаза 1 (Старт)** | `klaudia` (Tereza, 28) | `Tereza (28): volný večer?` *(25)* | `Sklenička a flirt? Mrkni, kdo má čas` *(36)* | `icons/klaudia_icon_192x192.jpg` / `banners/klaudia_720x480.jpg` |
+| **CZ2** | **Фаза 1 (Старт)** | `kasia` (Katka, 26) | `Katka (26) · poblíž tebe` *(24)* | `Taky sedíš doma? Mrkni, kdo je online` *(37)* | `icons/kasia_icon_192x192.jpg` / `banners/kasia_720x480.jpg` |
+| **CZ3** | **Фаза 1 (Старт)** | `karolina` (Klára, 32) | `Klára (32): dnes na drink?` *(26)* | `Po práci na skleničku? Profily zdarma` *(37)* | `icons/karolina_icon_192x192.jpg` / `banners/karolina_720x480.jpg` |
+| **CZ5** | **Фаза 1 (Старт)** | `mature` (Petra, 39) | `Zralé ženy 35+ v okolí` *(22)* | `Diskrétně, bez her. Kdo je teď online?` *(38)* | `icons/mature_icon_192x192.jpg` / `banners/mature_720x480.jpg` |
+| **CZ4** | День 3 (Резерв) | `city` (Veronika, 33) | `Veronika (33): na víno?` *(23)* | `Večerní procházka, nic na sílu. Zdarma` *(38)* | `icons/city_icon_192x192.jpg` / `banners/city_720x480.jpg` |
+| **CZ6** | День 3 (Дневной) | `cafe` (Markéta, 27) | `Markéta (27): rychlé kafe?` *(26)* | `Začne to přes den, skončí večer. Mrkni` *(38)* | `icons/cafe_icon_192x192.jpg` / `banners/cafe_720x480.jpg` |
 
-*(Все 6 карточек с живой подстановкой `Praha / Brno / Ostrava / České Budějovice / Hradec Králové / Zlín` и кнопками копирования доступны локально в студии `http://127.0.0.1:5173/?preview=ads`.)*
+---
+
+## 7. План оптимизации День 1 → День 3 и запуск резерва `$51`
+
+### Двухуровневое правило чистки зон (не рубить живые зоны рано!)
+- **Tier A (Бот/мусор — мгновенный килл):** `>= 50` кликов (`~$0.45`) и **`LP CTR < 12%`** → сразу в Blacklist.
+- **Tier B (0 конверсий):**
+  - `LP CTR 12–22%` и `0` лидов при **`$1.00–$1.20`** → Blacklist.
+  - `LP CTR >= 25%` (живые вовлечённые юзеры) и `0` лидов → давать до **`$1.80–$2.20`** перед блэклистом.
+- **Tier C (Предохранитель мега-зоны):** любая зона, съевшая `>$1.25` за первые 30 мин с `0` лидов и `LP CTR < 22%` → мгновенный Blacklist.
+
+### Таймлайн
+- **День 1 (`$15`, запуск в 15:30–16:00 CET):** через 15/30 мин проверить BeMob (`cost > $0`, `LP CTR >= 20%`). Если скорость `<$1/ч` через 45 мин → поднять CPC до `$0.009`; если `>$5/ч` → снизить до `$0.007`. На `$5` и `$10` спенда прогнать чистку Tier A/B/C.
+- **День 2 (`$15`, всего `$30`):** залить блэклист Дня 1 до 12:00 CET; на `$22–$25` поставить на паузу 1 худший креатив (если спенд `>=$5.50` и `0` лидов или `ROI < -40%` при плюсовых лидерах). Проверить срез **Wi-Fi vs Mobile 4G** и **Часы дня**.
+- **День 3 (`$15`, всего `$45`):** дожать сбор вайтлиста зон (все зоны с `>=2` конверсий или `1` конверсией при `ROI >= 0%`).
+
+### Триггер включения резерва `$51` (выход на чистый профит и кэшаут `$100+`)
+- **ЗЕЛЁНЫЙ СВЕТ (`>= 8–12` конвертящих зон, суммарный ROI `>= +15%`, LosPollos eCPM `>= $38`):**
+  1. Поставить широкую кампанию Дня 1–3 на **ПАУЗУ**.
+  2. Создать **Whitelist-ONLY** кампанию строго по этим зонам + Топ-2 креатива (+ ротация `CZ4`).
+  3. Поднять CPC на **`+$0.002–$0.003`** (`$0.010–$0.012`) и переключить кап на **`1 click / 24h`**.
+  4. Пролить резерв `$51` (`$12` UI cap/день ≈ `3.5` дня) → суммарно в LosPollos **`$114–$138`** → вывод **`$100+` USDT** и самоокупаемый масштаб!
+- **ЖЁЛТЫЙ СВЕТ (`-15%..+10%` ROI, `4–7` зон, eCPM `$28–$37`):** выделить `$20` на узкий Whitelist + сплит `50/50` LosPollos vs Cpamatica Direct CZ SOI (или Trafee).
+- **КРАСНЫЙ СВЕТ (`< -35%` ROI, eCPM `< $22` при `LP CTR >= 25%`):** стоп по CZ, сохраняем `$51` на Венгрию (`HU`, `$0.006` Optimal / `$37.81` eCPM).

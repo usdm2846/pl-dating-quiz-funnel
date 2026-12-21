@@ -68,7 +68,7 @@ export function LegalModal({ tab, locale, onClose }: LegalModalProps) {
     privacy: {
       title: 'Ochrana soukromí (GDPR)',
       paragraphs: [
-        'Služba Blízko slouží k nezávaznému výběru vašich preferencí a přesměrování na partnerské seznamovací platformy určené výhradně pro dospělé (18+).',
+        'Služba Poblíž slouží k nezávaznému výběru vašich preferencí a přesměrování na partnerské seznamovací platformy určené výhradně pro dospělé (18+).',
         'V tomto krátkém kvízu nesbíráme vaše jméno, e-mail ani telefonní číslo. Vaše volby se zpracovávají pouze lokálně ve vašem prohlížeči.',
         'Po přechodu na externí partnerskou platformu se správcem osobních údajů stává její provozovatel v souladu se svými zásadami ochrany soukromí, nařízením GDPR (EU 2016/679) a zákonem č. 110/2019 Sb.',
       ],
@@ -76,9 +76,9 @@ export function LegalModal({ tab, locale, onClose }: LegalModalProps) {
     terms: {
       title: 'Podmínky užívání (18+)',
       paragraphs: [
-        'Používání služby Blízko je bezplatné a určené výhradně osobám starším 18 let.',
+        'Používání služby Poblíž je bezplatné a určené výhradně osobám starším 18 let.',
         'Zobrazené fotky, popisy a profily mají ilustrační charakter a slouží k usnadnění výběru preferovaného typu seznámení před registrací na partnerské seznamce.',
-        'Blízko funguje jako partnerský (affiliate) web a může získat provizi za bezplatné registrace uživatelů na doporučených seznamovacích platformách.',
+        'Poblíž funguje jako partnerský (affiliate) web a může získat provizi za bezplatné registrace uživatelů na doporučených seznamovacích platformách.',
       ],
     },
     cookies: {
@@ -114,7 +114,7 @@ export function LegalModal({ tab, locale, onClose }: LegalModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="legal-modal-title" className="font-display text-xl font-bold">
+          <h2 id="legal-modal-title" className="text-xl font-bold">
             {content.title}
           </h2>
           <button

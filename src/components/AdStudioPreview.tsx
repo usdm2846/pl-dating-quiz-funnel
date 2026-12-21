@@ -195,12 +195,12 @@ export function AdStudioPreview() {
             </p>
             <h1 className="font-display mt-2 text-3xl font-medium tracking-[-0.02em]">
               {geo === 'cz'
-                ? 'Матрица CZ Push-креативов Blízko (Фаза 1: $45)'
+                ? 'Матрица CZ Push-креативов Poblíž (Фаза 1: $45)'
                 : 'Матрица PL Push-креативов Blisko под разные ЦА'}
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-[#CBBDB4]">
               {geo === 'cz'
-                ? 'Фаза 1 ($45, Android Mobile, ставка $0.009-$0.010): запускаем ровно 4 креатива (CZ1, CZ2, CZ3, CZ5), чтобы не размазывать бюджет. CZ4 и CZ6 подключаем на День 3.'
+                ? 'Фаза 1 ($45, Android Mobile, 100% LosPollos, Manual CPC $0.008, UI cap $12/$40): 4 0-macro креатива (CZ1, CZ2, CZ3, CZ5). CZ4 и CZ6: резерв на День 3.'
                 : 'Раунд 3 (N1-N6): обновлённые креативы под новые вертикальные образы looks/ с живым польским копирайтом.'}
             </p>
           </div>
