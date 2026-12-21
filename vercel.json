@@ -1,0 +1,40 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": {
+            "re": "^(.*\\.)?(blizkocz|blizko|pobliz|dnesvecer)\\..*$"
+          }
+        }
+      ],
+      "destination": "/cz.html"
+    },
+    {
+      "source": "/cz",
+      "destination": "/cz.html"
+    },
+    {
+      "source": "/cz/",
+      "destination": "/cz.html"
+    },
+    {
+      "source": "/cz/:path((?!assets/|.*\\.).*)",
+      "destination": "/cz.html"
+    }
+  ]
+}

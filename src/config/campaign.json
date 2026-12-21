@@ -6,5 +6,13 @@
   "defaultCity": "Warszawa",
   "defaultVariant": "a",
   "supportEmail": "kontakt@blisko.pl",
-  "bannerPersonaMap": {}
+  "bannerPersonaMap": {},
+  "locales": {
+    "cs": {
+      "defaultCity": "Praha",
+      "supportEmail": "kontakt@blizkocz.online",
+      "bemobClickUrl": "",
+      "fallbackSmartlinkUrl": ""
+    }
+  }
 }

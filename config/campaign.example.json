@@ -5,11 +5,19 @@
   "enableBackButtonRedirect": false,
   "defaultCity": "Warszawa",
   "defaultVariant": "a",
-  "supportEmail": "kontakt@your-domain.pl",
+  "supportEmail": "kontakt@blisko.pl",
   "bannerPersonaMap": {
-    "111111": "kasia",
-    "222222": "agnieszka",
-    "333333": "klaudia",
-    "444444": "maja"
+    "100001": "kasia",
+    "100002": "klaudia",
+    "100003": "mature",
+    "100004": "karolina"
+  },
+  "locales": {
+    "cs": {
+      "defaultCity": "Praha",
+      "supportEmail": "kontakt@blizkocz.online",
+      "bemobClickUrl": "",
+      "fallbackSmartlinkUrl": ""
+    }
   }
 }

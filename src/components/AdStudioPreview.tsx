@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Check, Copy, ExternalLink } from 'lucide-react';
-import { PUSH_CREATIVES, PushCreativeSpec } from '../data/creatives';
+import { PUSH_CREATIVES, PUSH_CREATIVES_CZ, PushCreativeSpec } from '../data/creatives';
 
-const SAMPLE_CITIES = ['Warszawa', 'Kraków', 'Bielsko-Biała', 'Częstochowa', 'Wrocław'];
+const SAMPLE_CITIES_CZ = ['Praha', 'Brno', 'Ostrava', 'České Budějovice', 'Hradec Králové', 'Zlín'];
+const SAMPLE_CITIES_PL = ['Warszawa', 'Kraków', 'Bielsko-Biała', 'Częstochowa', 'Wrocław'];
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -24,7 +25,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       className="inline-flex items-center gap-1.5 rounded-full bg-[#261F1D] px-3 py-1.5 text-xs font-medium text-[#F5EFEA] hover:bg-[#332A27]"
     >
       {copied ? <Check className="h-3.5 w-3.5 text-[#7BC79A]" /> : <Copy className="h-3.5 w-3.5" />}
-      {copied ? 'Skopiowano' : label}
+      {copied ? 'Скопировано' : label}
     </button>
   );
 }
@@ -33,11 +34,20 @@ function renderExpanded(template: string, city: string): string {
   return template.replace(/\{city\}/g, city);
 }
 
-function CreativeCard({ item, sampleCity }: { item: PushCreativeSpec; sampleCity: string }) {
+function CreativeCard({
+  item,
+  sampleCity,
+  geo,
+}: {
+  item: PushCreativeSpec;
+  sampleCity: string;
+  geo: 'cz' | 'pl';
+}) {
   const expandedTitle = renderExpanded(item.title, sampleCity);
   const titleLen = expandedTitle.length;
   const descLen = item.description.length;
-  const testQuizUrl = item.queryParams.replace('{city}', encodeURIComponent(sampleCity));
+  const basePath = geo === 'cz' ? '/cz' : '/';
+  const testQuizUrl = `${basePath}${item.queryParams.replace('{city}', encodeURIComponent(sampleCity))}`;
 
   return (
     <div className="flex flex-col rounded-[22px] bg-[#1C1715] p-5">
@@ -61,7 +71,7 @@ function CreativeCard({ item, sampleCity }: { item: PushCreativeSpec; sampleCity
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between text-[11px] text-[#666666]">
-              <span>Chrome · teraz</span>
+              <span>{geo === 'cz' ? 'Chrome · teď' : 'Chrome · teraz'}</span>
               <span className="font-mono-tabular">192x192</span>
             </div>
             <p className="mt-0.5 truncate text-[14px] font-bold leading-snug text-[#111111]">
@@ -148,10 +158,25 @@ function CreativeCard({ item, sampleCity }: { item: PushCreativeSpec; sampleCity
 }
 
 export function AdStudioPreview() {
-  const [sampleCity, setSampleCity] = useState('Warszawa');
-  const [filterRound, setFilterRound] = useState<'all' | 'r1' | 'r2' | 'r3'>('all');
+  const [geo, setGeo] = useState<'cz' | 'pl'>('cz');
+  const [sampleCity, setSampleCity] = useState('Praha');
+  const [filterRound, setFilterRound] = useState<'all' | 'p1' | 'p2' | 'r1' | 'r2' | 'r3'>('all');
 
-  const items = PUSH_CREATIVES.filter((c) => {
+  const switchGeo = (nextGeo: 'cz' | 'pl') => {
+    setGeo(nextGeo);
+    setSampleCity(nextGeo === 'cz' ? 'Praha' : 'Warszawa');
+    setFilterRound('all');
+  };
+
+  const cities = geo === 'cz' ? SAMPLE_CITIES_CZ : SAMPLE_CITIES_PL;
+  const sourceList = geo === 'cz' ? PUSH_CREATIVES_CZ : PUSH_CREATIVES;
+
+  const items = sourceList.filter((c) => {
+    if (geo === 'cz') {
+      if (filterRound === 'p1') return c.round.includes('Phase 1');
+      if (filterRound === 'p2') return c.round.includes('Day-3');
+      return true;
+    }
     if (filterRound === 'r1') return c.round.startsWith('Round 1');
     if (filterRound === 'r2') return c.round.startsWith('Round 2');
     if (filterRound === 'r3') return c.round.startsWith('Round 3');
@@ -164,30 +189,55 @@ export function AdStudioPreview() {
         <header className="flex flex-col gap-4 border-b border-[#2F2724] pb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-mono-tabular text-xs font-medium text-[#E2B57E]">
-              PROPELLERADS PUSH STUDIO · POLAND (PL) · 4 TARGET SEGMENTS
+              {geo === 'cz'
+                ? 'PROPELLERADS PUSH STUDIO · CZECH REPUBLIC (CZ) · MOBILE ANDROID PRIORITY'
+                : 'PROPELLERADS PUSH STUDIO · POLAND (PL) · 4 TARGET SEGMENTS'}
             </p>
             <h1 className="font-display mt-2 text-3xl font-medium tracking-[-0.02em]">
-              Матрица Push-креативов Blisko под разные ЦА
+              {geo === 'cz'
+                ? 'Матрица CZ Push-креативов Blízko (Фаза 1: $45)'
+                : 'Матрица PL Push-креативов Blisko под разные ЦА'}
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-[#CBBDB4]">
-              Раунд 1 ($50): тестируем 4 разных визуальных гипотезы (сырое селфи, зрелая 39+,
-              смелый вечерний флирт, тёплая локальная дата). Раунд 2 ($50): 4 свежих креатива на
-              День 4 для масштабирования по вайтлисту зон.
+              {geo === 'cz'
+                ? 'Фаза 1 ($45, Android Mobile, ставка $0.009-$0.010): запускаем ровно 4 креатива (CZ1, CZ2, CZ3, CZ5), чтобы не размазывать бюджет. CZ4 и CZ6 подключаем на День 3.'
+                : 'Раунд 3 (N1-N6): обновлённые креативы под новые вертикальные образы looks/ с живым польским копирайтом.'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-full bg-[#1C1715] p-1">
+              <button
+                type="button"
+                onClick={() => switchGeo('cz')}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                  geo === 'cz' ? 'bg-[#C7344B] text-white' : 'text-[#CBBDB4] hover:text-white'
+                }`}
+              >
+                CZ · Чехия (#1)
+              </button>
+              <button
+                type="button"
+                onClick={() => switchGeo('pl')}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                  geo === 'pl' ? 'bg-[#C7344B] text-white' : 'text-[#CBBDB4] hover:text-white'
+                }`}
+              >
+                PL · Польша
+              </button>
+            </div>
+
             <a
-              href="/?city=Warszawa&name=Kasia&v=a&c=t1"
+              href="/cz?city=Praha&look=klaudia&v=a&c=cz1"
               className="rounded-full bg-[#261F1D] px-4 py-2 text-xs font-semibold text-[#F5EFEA] hover:bg-[#332A27]"
             >
-              Открыть квиз (Вариант A)
+              Открыть CZ квиз (/cz)
             </a>
             <a
-              href="/?city=Krakow&name=Agnieszka&v=b&c=t2"
+              href="/?city=Warszawa&look=klaudia&v=a&c=n1"
               className="rounded-full bg-[#261F1D] px-4 py-2 text-xs font-semibold text-[#F5EFEA] hover:bg-[#332A27]"
             >
-              Открыть квиз (Вариант B)
+              Открыть PL квиз (/)
             </a>
           </div>
         </header>
@@ -196,7 +246,7 @@ export function AdStudioPreview() {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-[#9E8E85]">Подстановка {'{city}'}:</span>
-            {SAMPLE_CITIES.map((c) => (
+            {cities.map((c) => (
               <button
                 key={c}
                 type="button"
@@ -212,14 +262,19 @@ export function AdStudioPreview() {
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
-            {(
-              [
-                ['all', 'Все креативы'],
-                ['r1', 'Раунд 1 (4 ЦА)'],
-                ['r2', 'Раунд 2 (День 4)'],
-                ['r3', 'Раунд 3 (новые фото)'],
-              ] as const
+          <div className="flex flex-wrap items-center gap-2">
+            {(geo === 'cz'
+              ? ([
+                  ['all', 'Все CZ (6)'],
+                  ['p1', 'Фаза 1: Старт (4)'],
+                  ['p2', 'День 3: Резерв (2)'],
+                ] as const)
+              : ([
+                  ['all', 'Все PL (14)'],
+                  ['r3', 'Раунд 3 (новые фото)'],
+                  ['r1', 'Раунд 1 (4 ЦА)'],
+                  ['r2', 'Раунд 2 (День 4)'],
+                ] as const)
             ).map(([key, label]) => (
               <button
                 key={key}
@@ -240,7 +295,7 @@ export function AdStudioPreview() {
         {/* Grid */}
         <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
-            <CreativeCard key={item.id} item={item} sampleCity={sampleCity} />
+            <CreativeCard key={item.id} item={item} sampleCity={sampleCity} geo={geo} />
           ))}
         </div>
       </div>

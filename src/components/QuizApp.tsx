@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { CityForms, resolvePolishCity } from '../data/cities';
-import { LookId, LOOKS, orderedLooksForQuiz, resolveLeadLook } from '../data/looks';
+import { resolveCzechCity, TIER1_CZ_CITIES, TIER2_CZ_CITIES } from '../data/citiesCz';
+import { Locale, LocaleCopy, UI_COPY } from '../data/i18n';
+import { getLook, LookId, LOOKS, orderedLooksForQuiz, resolveLeadLook } from '../data/looks';
 import {
   attachOptionalBackRedirect,
   buildOutboundClickUrl,
@@ -42,11 +44,39 @@ const MAJOR_PL_CITIES = new Set([
   'Bydgoszcz',
 ]);
 
-function computeLocalStats(city: CityForms, age: string): LocalStats {
+function computeLocalStats(city: CityForms, age: string, locale: Locale): LocalStats {
   let hash = 0;
-  const seed = `${city.display}:${age || 'all'}`;
+  const seed = `${locale}:${city.display}:${age || 'all'}`;
   for (let i = 0; i < seed.length; i += 1) {
     hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+
+  if (locale === 'cs') {
+    // 3-tier Czech city calibration: Prague (>1M), regional hubs (100k-400k), medium/small towns
+    let onlineTotal: number;
+    let baseMatch: number;
+    let onlineNow: number;
+
+    if (TIER1_CZ_CITIES.has(city.display)) {
+      onlineTotal = 38 + (hash % 15); // 38-52
+      baseMatch = 17 + (hash % 8); // 17-24
+      onlineNow = 7 + (hash % 5); // 7-11
+    } else if (TIER2_CZ_CITIES.has(city.display)) {
+      onlineTotal = 22 + (hash % 12); // 22-33
+      baseMatch = 12 + (hash % 6); // 12-17
+      onlineNow = 4 + (hash % 4); // 4-7
+    } else {
+      onlineTotal = 11 + (hash % 8); // 11-18
+      baseMatch = 8 + (hash % 4); // 8-11
+      onlineNow = 3 + (hash % 3); // 3-5
+    }
+
+    const matchCount = age === '37-44' ? Math.max(7, baseMatch - 2) : baseMatch;
+    const a1 = Math.max(3, Math.round(onlineTotal * 0.36));
+    const a2 = Math.max(3, Math.round(onlineTotal * 0.38));
+    const a3 = Math.max(3, onlineTotal - a1 - a2);
+
+    return { onlineTotal, matchCount, onlineNow, ageCounts: [a1, a2, a3] };
   }
 
   const isMajor = MAJOR_PL_CITIES.has(city.display);
@@ -61,20 +91,6 @@ function computeLocalStats(city: CityForms, age: string): LocalStats {
 
   return { onlineTotal, matchCount, onlineNow, ageCounts: [a1, a2, a3] };
 }
-
-const Q1_OPTIONS = [
-  { id: 'flirt', label: 'Flirt na czacie, bez spięcia', chip: 'Flirt bez spięcia' },
-  { id: 'evening', label: 'Drink albo wino we dwoje', chip: 'Wino we dwoje' },
-  { id: 'casual', label: 'Dyskretnie, bez zobowiązań', chip: 'Dyskretnie' },
-  { id: 'serious', label: 'Prawdziwa chemia na dłużej', chip: 'Na dłużej' },
-];
-
-const Q2_OPTIONS = [
-  { id: '24-29', main: '24–29', chip: '24–29 lat' },
-  { id: '30-36', main: '30–36', chip: '30–36 lat' },
-  { id: '37-44', main: '37–45+', chip: '37–45+ lat' },
-  { id: 'any', main: 'Dowolny', chip: 'Każdy wiek' },
-];
 
 const SELECT_DELAY_MS = 165;
 const MATCH_TICK_MS = 320;
@@ -160,12 +176,14 @@ function TopBar({
   progress,
   city,
   onlineTotal,
+  copy,
   mode = 'quiz',
   onBack,
 }: {
   progress?: number;
   city: CityForms;
   onlineTotal: number;
+  copy: LocaleCopy;
   mode?: 'quiz' | 'result';
   onBack?: () => void;
 }) {
@@ -178,14 +196,15 @@ function TopBar({
             <button
               type="button"
               onClick={onBack}
-              aria-label="Wróć"
+              aria-label={copy.backAria}
               className="tap-detent -ml-1 grid h-9 w-9 place-items-center rounded-full text-white/90 hover:bg-white/10"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
           )}
           <span className="text-[20px] font-extrabold tracking-[-0.03em] text-white">
-            blisko<span className="text-[#E11D5C]">.</span>
+            {copy.brandWordmark}
+            <span className="text-[#E11D5C]">.</span>
           </span>
         </div>
 
@@ -195,14 +214,14 @@ function TopBar({
             <span className="shrink-0">{onlineTotal} online</span>
             <span className="text-white/40" aria-hidden="true">·</span>
             <span className="truncate text-white/90">
-              {city.isFallback ? 'Blisko' : city.display}
+              {city.isFallback ? copy.topQuizFallbackCity : city.display}
             </span>
           </span>
         ) : (
           <span className="glass inline-flex h-8 max-w-[66%] items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold text-white">
             <Pin className="h-3.5 w-3.5 shrink-0 text-[#FF8FB0]" />
             <span className="truncate">
-              {city.isFallback ? 'Blisko Ciebie' : `Blisko · ${city.display}`}
+              {city.isFallback ? copy.topResultFallbackCity : `${copy.brandDisplay} · ${city.display}`}
             </span>
           </span>
         )}
@@ -220,12 +239,20 @@ function StepChip({ children, live = false }: { children: ReactNode; live?: bool
   );
 }
 
-function LegalLinks({ onOpen, className = '' }: { onOpen: (tab: LegalTab) => void; className?: string }) {
+function LegalLinks({
+  copy,
+  onOpen,
+  className = '',
+}: {
+  copy: LocaleCopy;
+  onOpen: (tab: LegalTab) => void;
+  className?: string;
+}) {
   const links: [Exclude<LegalTab, null>, string][] = [
-    ['privacy', 'Prywatność'],
-    ['terms', 'Regulamin'],
-    ['cookies', 'Cookies'],
-    ['contact', 'Kontakt'],
+    ['privacy', copy.legalNav.privacy],
+    ['terms', copy.legalNav.terms],
+    ['cookies', copy.legalNav.cookies],
+    ['contact', copy.legalNav.contact],
   ];
   return (
     <nav className={`flex flex-wrap items-center justify-center gap-x-1 text-[11px] text-white/55 ${className}`}>
@@ -244,6 +271,9 @@ function LegalLinks({ onOpen, className = '' }: { onOpen: (tab: LegalTab) => voi
 /* ---------- main ---------- */
 
 export function QuizApp({ ctx }: QuizAppProps) {
+  const locale = ctx.locale;
+  const copy = UI_COPY[locale];
+
   const [step, setStep] = useState<Step>(1);
   const [answers, setAnswers] = useState<QuizAnswers>({ intent: '', age: '', vibe: null });
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -253,15 +283,24 @@ export function QuizApp({ ctx }: QuizAppProps) {
   const timersRef = useRef<number[]>([]);
   const railRef = useRef<HTMLDivElement>(null);
 
-  const city = useMemo(() => resolvePolishCity(ctx.rawCity), [ctx.rawCity]);
-  const lead = useMemo(() => resolveLeadLook(ctx.look, ctx.name), [ctx.look, ctx.name]);
-  const carousel = useMemo(
-    () => orderedLooksForQuiz(lead.id, answers.age, answers.intent),
-    [lead.id, answers.age, answers.intent],
+  const city = useMemo(
+    () => (locale === 'cs' ? resolveCzechCity(ctx.rawCity) : resolvePolishCity(ctx.rawCity)),
+    [locale, ctx.rawCity],
   );
-  const stats = useMemo(() => computeLocalStats(city, answers.age), [city, answers.age]);
-  const liveConfigured = useMemo(() => isLiveOfferConfigured(), []);
-  const chosen = answers.vibe ? LOOKS[answers.vibe] : carousel[0] ?? lead;
+  const lead = useMemo(
+    () => resolveLeadLook(ctx.look, ctx.name, locale),
+    [ctx.look, ctx.name, locale],
+  );
+  const carousel = useMemo(
+    () => orderedLooksForQuiz(lead.id, answers.age, answers.intent, locale),
+    [lead.id, answers.age, answers.intent, locale],
+  );
+  const stats = useMemo(
+    () => computeLocalStats(city, answers.age, locale),
+    [city, answers.age, locale],
+  );
+  const liveConfigured = useMemo(() => isLiveOfferConfigured(locale), [locale]);
+  const chosen = answers.vibe ? getLook(answers.vibe, locale) : carousel[0] ?? lead;
 
   const peerLooks = useMemo(
     () => carousel.filter((l) => l.id !== chosen.id).slice(0, 4),
@@ -275,6 +314,12 @@ export function QuizApp({ ctx }: QuizAppProps) {
       isCafeLook: lead.id === 'cafe',
     };
   }, [lead.id]);
+
+  // Keep <html lang> and <title> strictly synced with active locale.
+  useEffect(() => {
+    document.documentElement.lang = copy.htmlLang;
+    document.title = copy.pageTitle;
+  }, [copy.htmlLang, copy.pageTitle]);
 
   useEffect(() => attachOptionalBackRedirect(ctx), [ctx]);
 
@@ -347,13 +392,13 @@ export function QuizApp({ ctx }: QuizAppProps) {
     }
   };
 
-  const intentChip = Q1_OPTIONS.find((o) => o.id === answers.intent)?.chip;
-  const ageChip = Q2_OPTIONS.find((o) => o.id === answers.age)?.chip;
-  const ctaLabel = `Odblokuj ${stats.matchCount} profili za darmo`;
+  const intentChip = copy.q1Options.find((o) => o.id === answers.intent)?.chip;
+  const ageChip = copy.q2Options.find((o) => o.id === answers.age)?.chip;
+  const ctaLabel = copy.resultPrimaryCta(stats.matchCount);
   const step1ChipLabel =
     !city.isFallback && city.locative.length <= 16
-      ? `Aktywne teraz ${city.locative}`
-      : 'Aktywne teraz · 20 sek.';
+      ? copy.step1ChipWithLoc(city.locative)
+      : copy.step1ChipFallback;
 
   return (
     <div className="relative mx-auto min-h-[100dvh] w-full max-w-[480px] overflow-x-clip bg-[#0E0B0C] text-white">
@@ -370,7 +415,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
           </div>
           <div className="hero-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
 
-          <TopBar progress={1} city={city} onlineTotal={stats.onlineTotal} />
+          <TopBar progress={1} city={city} onlineTotal={stats.onlineTotal} copy={copy} />
 
           <div className="relative z-10 mt-auto px-4 pb-[max(10px,env(safe-area-inset-bottom))] animate-stage-enter">
             <StepChip live>{step1ChipLabel}</StepChip>
@@ -378,28 +423,28 @@ export function QuizApp({ ctx }: QuizAppProps) {
             <h1 className="mt-2.5 text-[33px] leading-[1.04] font-extrabold tracking-[-0.025em] text-balance short:mt-2 short:text-[27px]">
               {isCafeLook ? (
                 city.isFallback ? (
-                  'Chwila na kawę dziś?'
+                  copy.step1CafeFallbackH1
                 ) : (
                   <>
-                    Szybka kawa <span className="text-[#FF8FB0]">{city.locative}</span>?
+                    {copy.step1CafePrefix} <span className="text-[#FF8FB0]">{city.locative}</span>?
                   </>
                 )
               ) : city.isFallback ? (
-                isMorning ? 'Plany na dzisiejszy wieczór?' : 'Masz dziś wolny wieczór?'
+                isMorning ? copy.step1MorningFallbackH1 : copy.step1EveningFallbackH1
               ) : (
                 <>
-                  {isMorning ? 'Plany na dziś' : 'Wolny wieczór'}{' '}
+                  {isMorning ? copy.step1MorningPrefix : copy.step1EveningPrefix}{' '}
                   <span className="text-[#FF8FB0]">{city.locative}</span>?
                 </>
               )}
             </h1>
 
             <p className="mt-1.5 text-[14.5px] leading-snug text-white/85 short:hidden">
-              Powiedz, na co masz dziś ochotę. Pokażemy kobiety w Twoim typie.
+              {copy.step1Subtitle}
             </p>
 
             <div className="mt-3.5 flex flex-col gap-2.5 short:mt-2.5 short:gap-2">
-              {Q1_OPTIONS.map((o, i) => {
+              {copy.q1Options.map((o, i) => {
                 const isSel = selectedOption === o.id;
                 return (
                   <button
@@ -424,9 +469,9 @@ export function QuizApp({ ctx }: QuizAppProps) {
             </div>
 
             <p className="mt-3 text-center text-[11.5px] font-medium text-white/65 short:mt-2">
-              Za darmo · Bez karty i SMS · 18+
+              {copy.step1FooterReassurance}
             </p>
-            <LegalLinks onOpen={setLegalTab} />
+            <LegalLinks copy={copy} onOpen={setLegalTab} />
           </div>
         </section>
       )}
@@ -446,24 +491,21 @@ export function QuizApp({ ctx }: QuizAppProps) {
             aria-hidden="true"
           />
 
-          <TopBar progress={2} city={city} onlineTotal={stats.onlineTotal} onBack={() => setStep(1)} />
+          <TopBar progress={2} city={city} onlineTotal={stats.onlineTotal} copy={copy} onBack={() => setStep(1)} />
 
           <div className="relative z-10 mt-auto px-4 pb-[max(10px,env(safe-area-inset-bottom))] animate-stage-enter">
-            <StepChip>{intentChip ? `Krok 2 z 3 · ${intentChip}` : 'Krok 2 z 3'}</StepChip>
+            <StepChip>{copy.step2Chip(intentChip)}</StepChip>
             <h1 className="mt-3 text-[30px] leading-[1.06] font-extrabold tracking-[-0.025em] text-balance short:text-[26px]">
-              Kobiety w jakim wieku wolisz?
+              {copy.step2H1}
             </h1>
             <p className="mt-2 text-[14.5px] leading-snug text-white/80">
-              {city.isFallback
-                ? 'Dobierzemy aktywne profile z okolicy w wybranym wieku.'
-                : `Dobierzemy aktywne profile ${city.locative} w wybranym wieku.`}
+              {copy.step2Subtitle(city)}
             </p>
 
             <div className="mt-5 grid grid-cols-2 gap-3 short:mt-4">
-              {Q2_OPTIONS.map((o, i) => {
+              {copy.q2Options.map((o, i) => {
                 const isSel = selectedOption === o.id;
-                const subText =
-                  i < 3 ? `lat · ${stats.ageCounts[i]} online` : 'liczy się chemia';
+                const subText = i < 3 ? copy.q2AgeSubText(stats.ageCounts[i]) : copy.q2AnySubText;
                 return (
                   <button
                     key={o.id}
@@ -483,22 +525,22 @@ export function QuizApp({ ctx }: QuizAppProps) {
               })}
             </div>
 
-            <LegalLinks onOpen={setLegalTab} className="mt-4" />
+            <LegalLinks copy={copy} onOpen={setLegalTab} className="mt-4" />
           </div>
         </section>
       )}
 
       {step === 3 && (
         <section key="s3" className="vibe-bg relative flex min-h-[100dvh] flex-col">
-          <TopBar progress={3} city={city} onlineTotal={stats.onlineTotal} onBack={() => setStep(2)} />
+          <TopBar progress={3} city={city} onlineTotal={stats.onlineTotal} copy={copy} onBack={() => setStep(2)} />
 
           <div className="relative z-10 px-4 pt-2.5 animate-stage-enter short:pt-1">
-            <StepChip>{ageChip ? `Ostatni krok · ${ageChip}` : 'Ostatni krok · 3 z 3'}</StepChip>
+            <StepChip>{copy.step3Chip(ageChip)}</StepChip>
             <h1 className="mt-2.5 text-[29px] leading-[1.06] font-extrabold tracking-[-0.025em] short:mt-2 short:text-[25px]">
-              Który klimat Cię przyciąga?
+              {copy.step3H1}
             </h1>
             <p className="mt-1 text-[14.5px] leading-snug text-white/75">
-              Przesuń w bok i wybierz klimat na dziś.
+              {copy.step3Subtitle}
             </p>
           </div>
 
@@ -552,11 +594,10 @@ export function QuizApp({ ctx }: QuizAppProps) {
                     aria-hidden="true"
                   />
 
-                  {/* Top live/age micro-badges */}
                   <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white/95 backdrop-blur-md">
                       <span className="live-dot h-1.5 w-1.5 rounded-full" aria-hidden="true" />
-                      {i < 3 ? 'Online teraz' : 'Aktywne dziś'} · {l.ageBadge}
+                      {i < 3 ? copy.step3BadgeOnline : copy.step3BadgeToday} · {l.ageBadge}
                     </span>
                     {isActive && (
                       <span className="rounded-full bg-black/50 px-2 py-1 text-[11px] font-semibold text-white/85 backdrop-blur-md">
@@ -578,7 +619,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
                       }`}
                     >
                       {isSel ? <Check className="h-4 w-4" /> : null}
-                      To mój klimat
+                      {copy.step3CardCta}
                       {!isSel && <ChevronRight className="h-4 w-4" />}
                     </span>
                   </div>
@@ -588,7 +629,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
             <div aria-hidden="true" className="shrink-0" style={{ width: `calc((100% - var(--cw)) / 2 - ${CARD_GAP_PX}px)` }} />
           </div>
 
-          <div className="relative z-10 mt-3.5 flex justify-center gap-1.5 short:mt-2" aria-label="Wybierz klimat">
+          <div className="relative z-10 mt-3.5 flex justify-center gap-1.5 short:mt-2" aria-label={copy.step3DotsAria}>
             {carousel.map((l, i) => (
               <button
                 key={l.id}
@@ -609,9 +650,9 @@ export function QuizApp({ ctx }: QuizAppProps) {
 
           <div className="relative z-10 mt-auto px-4 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
             <p className="text-center text-[11.5px] font-medium text-white/60">
-              Tylko 18+ · Darmowe dopasowanie · Pełna dyskrecja
+              {copy.step3FooterReassurance}
             </p>
-            <LegalLinks onOpen={setLegalTab} />
+            <LegalLinks copy={copy} onOpen={setLegalTab} />
           </div>
         </section>
       )}
@@ -630,21 +671,21 @@ export function QuizApp({ ctx }: QuizAppProps) {
             </div>
 
             <h2 className={`mt-5 text-[26px] font-extrabold tracking-[-0.02em] transition-colors ${matchTick >= 3 ? 'text-[#FF8FB0]' : 'text-white'}`}>
-              {matchTick >= 3 ? 'Mamy dopasowania' : 'Dopasowujemy profile...'}
+              {matchTick >= 3 ? copy.matchingTitleDone : copy.matchingTitleBusy}
             </h2>
 
             <p className="mt-1.5 text-center text-[13.5px] font-medium text-white/75">
-              {matchTick === 0 && (city.isFallback ? 'Sprawdzamy aktywne profile w okolicy...' : `Sprawdzamy aktywne profile ${city.locative}...`)}
-              {matchTick === 1 && 'Filtrujemy kobiety w wybranym wieku...'}
-              {matchTick === 2 && `Dobieramy klimat: ${chosen.vibeTitle}...`}
-              {matchTick >= 3 && `Gotowe. Znaleziono ${stats.matchCount} aktywnych profili.`}
+              {matchTick === 0 && copy.matchingTick0(city)}
+              {matchTick === 1 && copy.matchingTick1}
+              {matchTick === 2 && copy.matchingTick2(chosen.vibeTitle)}
+              {matchTick >= 3 && copy.matchingTick3(stats.matchCount)}
             </p>
 
             <ul className="mt-5 w-full space-y-2.5">
               {[
-                { label: 'Okolica', value: city.isFallback ? 'Blisko Ciebie' : city.display, highlight: false },
-                { label: 'Wiek', value: ageChip ?? 'Każdy wiek', highlight: false },
-                { label: 'Aktywne teraz', value: `${stats.matchCount} profili`, highlight: true },
+                { label: copy.matchingRowArea, value: city.isFallback ? copy.matchingAreaFallback : city.display, highlight: false },
+                { label: copy.matchingRowAge, value: ageChip ?? copy.matchingAgeFallback, highlight: false },
+                { label: copy.matchingRowActive, value: copy.matchingProfilesCount(stats.matchCount), highlight: true },
               ].map((row, i) => {
                 const done = matchTick > i;
                 return (
@@ -679,7 +720,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
 
       {step === 'result' && (
         <section key="sr" className="result-ambient relative flex min-h-[100dvh] flex-col">
-          <TopBar city={city} onlineTotal={stats.onlineTotal} mode="result" />
+          <TopBar city={city} onlineTotal={stats.onlineTotal} copy={copy} mode="result" />
 
           <div className="relative z-10 flex flex-1 flex-col px-4 pt-2.5 animate-stage-enter short:pt-1.5">
             <article className="glass overflow-hidden rounded-[26px]">
@@ -697,11 +738,10 @@ export function QuizApp({ ctx }: QuizAppProps) {
                   style={{ objectPosition: chosen.focus }}
                 />
 
-                {/* Top live & mood pills (zero mood-killing disclaimer on the face!) */}
                 <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11.5px] font-semibold text-white backdrop-blur-md">
                     <span className="live-dot h-2 w-2 rounded-full" aria-hidden="true" />
-                    {stats.onlineNow} online teraz
+                    {copy.resultOnlineNow(stats.onlineNow)}
                   </span>
                   <span className="rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white/90 backdrop-blur-md">
                     {chosen.badge}
@@ -713,19 +753,17 @@ export function QuizApp({ ctx }: QuizAppProps) {
                   aria-hidden="true"
                 />
                 <span className="absolute bottom-2.5 left-3.5 inline-flex items-center gap-1 text-[12px] font-semibold text-white/95">
-                  Dotknij, aby otworzyć profile
+                  {copy.resultPhotoCue}
                   <ChevronRight className="h-3.5 w-3.5 text-[#FF8FB0]" />
                 </span>
               </a>
 
               <div className="px-4 pt-3.5 pb-3.5 short:px-3.5 short:pt-2.5 short:pb-2.5">
                 <p className="truncate text-[11px] font-extrabold tracking-[0.1em] text-[#FF8FB0] uppercase">
-                  GOTOWE · {chosen.vibeTitle}
+                  {copy.resultEyebrowPrefix} · {chosen.vibeTitle}
                 </p>
                 <h1 className="mt-1 text-[24px] leading-[1.08] font-extrabold tracking-[-0.02em] short:text-[20px]">
-                  {city.isFallback
-                    ? `${stats.matchCount} dopasowań w okolicy`
-                    : `${stats.matchCount} dopasowań ${city.locative}`}
+                  {copy.resultHeadline(stats.matchCount, city)}
                 </h1>
                 <p className="mt-1.5 line-clamp-2 text-[14px] leading-snug text-white/85 short:mt-1 short:text-[13px]">
                   {chosen.resultText(city.locative)}
@@ -768,11 +806,11 @@ export function QuizApp({ ctx }: QuizAppProps) {
                       ))}
                     </div>
                     <span className="ml-2 inline-flex h-6 items-center rounded-full bg-[#E11D5C]/90 px-2 text-[11px] font-extrabold text-white">
-                      +{stats.matchCount - peerLooks.length}
+                      +{Math.max(2, stats.matchCount - peerLooks.length)}
                     </span>
                   </div>
                   <span className="inline-flex items-center gap-0.5 text-[12.5px] font-bold text-[#FF8FB0]">
-                    Zobacz wszystkie
+                    {copy.resultPeersCta}
                     <ChevronRight className="h-4 w-4" />
                   </span>
                 </a>
@@ -792,45 +830,42 @@ export function QuizApp({ ctx }: QuizAppProps) {
               </a>
 
               <p className="mt-2 text-center text-[12px] font-semibold text-white/90 short:mt-1.5 short:text-[11.5px]">
-                Darmowe konto w 30 sek. (tylko e-mail)
-                <span className="short:hidden"> · odblokowuje zdjęcia i czat</span>
+                {copy.resultSoiPrimary}
+                <span className="short:hidden">{copy.resultSoiContinuation}</span>
               </p>
 
               <div className="mt-1 flex items-center justify-center gap-3.5 text-[11px] font-medium text-white/65">
                 <span className="inline-flex items-center gap-1 text-[#7BC79A]">
                   <Check className="h-3.5 w-3.5" />
-                  Bez karty i SMS
+                  {copy.trustNoCard}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Lock className="h-3 w-3" />
-                  Pełna dyskrecja
+                  {copy.trustDiscreet}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Shield className="h-3 w-3" />
-                  18+
+                  {copy.trustAdult}
                 </span>
               </div>
 
               {import.meta.env.DEV && !liveConfigured && (
                 <p className="mt-1.5 text-center text-[11px] text-amber-300/80">
-                  Tryb testowy: link oferty nie jest jeszcze ustawiony (campaign.json).
+                  {copy.devOfferNotSet}
                 </p>
               )}
             </div>
 
             <footer className="pt-3 pb-[max(14px,env(safe-area-inset-bottom))] text-center text-[11px] leading-relaxed text-white/50">
-              <p>
-                Zdjęcia mają charakter poglądowy. Blisko prezentuje oferty partnerskich portali
-                randkowych dla osób pełnoletnich (18+).
-              </p>
-              <LegalLinks onOpen={setLegalTab} className="mt-1" />
-              <p className="mt-1 text-white/40">© 2026 Blisko · RODO (UE)</p>
+              <p>{copy.footerDisclaimer}</p>
+              <LegalLinks copy={copy} onOpen={setLegalTab} className="mt-1" />
+              <p className="mt-1 text-white/40">{copy.footerCopyright}</p>
             </footer>
           </div>
         </section>
       )}
 
-      <LegalModal tab={legalTab} onClose={() => setLegalTab(null)} />
+      <LegalModal tab={legalTab} locale={locale} onClose={() => setLegalTab(null)} />
     </div>
   );
 }

@@ -1,7 +1,9 @@
 // Illustrative editorial portraits for the full-screen story flow.
 // The hero shown on step 1 is picked per creative: ?look=<id> wins, then
 // ?name=<persona name> (or the banner map in campaign.json), else DEFAULT_LOOK.
-// Keep the id/name map in sync with the preload script in index.html.
+// Keep the id/name map in sync with the preload script in index.html & cz.html.
+
+import type { Locale } from './i18n';
 
 export type LookId = 'klaudia' | 'kasia' | 'karolina' | 'city' | 'mature' | 'cafe';
 export type AgeBucket = '24-29' | '30-36' | '37-44';
@@ -20,7 +22,7 @@ export interface Look {
   badge: string;
   vibeTitle: string;
   vibeSubtitle: string;
-  /** Short 2-line result copy. `loc` is a locative phrase such as "w Warszawie". */
+  /** Short 2-line result copy. `loc` is a locative phrase such as "w Warszawie" or "v Praze". */
   resultText: (loc: string) => string;
 }
 
@@ -104,22 +106,94 @@ export const LOOKS: Record<LookId, Look> = {
   },
 };
 
+const LOOKS_CS_COPY: Record<
+  LookId,
+  Pick<Look, 'ageBadge' | 'badge' | 'vibeTitle' | 'vibeSubtitle' | 'resultText'>
+> = {
+  klaudia: {
+    ageBadge: '24–29 let',
+    badge: 'Přítmí a jiskra',
+    vibeTitle: 'Koktejl a čistá chemie',
+    vibeSubtitle: 'Dva drinky a žádný plán na zbytek noci',
+    resultText: (loc) => `Dva drinky, přítmí a čistá chemie. Aktivní ženy ${loc}.`,
+  },
+  karolina: {
+    ageBadge: '30–36 let',
+    badge: 'Spontánně po práci',
+    vibeTitle: 'Drink po práci a jiskra',
+    vibeSubtitle: 'Jeden drink a zbytek se uvidí',
+    resultText: (loc) => `Po práci chuť vyrazit ven. Sebevědomé ženy ${loc} na drink.`,
+  },
+  city: {
+    ageBadge: '30–36 let',
+    badge: 'Světla večerního města',
+    vibeTitle: 'Procházka a sklenička',
+    vibeSubtitle: 'Dlouhé povídání, úsměv a nic na sílu',
+    resultText: (loc) => `Když si sednete od první minuty. Sympatické ženy ${loc}.`,
+  },
+  mature: {
+    ageBadge: '37–45+ let',
+    badge: 'Zralé 35+ · na úrovni',
+    vibeTitle: 'Víno a žádné hry',
+    vibeSubtitle: 'Klidný večer, úroveň a plná diskrétnost',
+    resultText: (loc) => `Sklenka vína, úroveň a žádné hry. Zralé ženy ${loc}.`,
+  },
+  cafe: {
+    ageBadge: '24–29 let',
+    badge: 'Smích u kafe',
+    vibeTitle: 'Kafe, smích a něco víc',
+    vibeSubtitle: 'Jedno latté, spousta smíchu a žádná nuda',
+    resultText: (loc) => `Začne to jen kafem a skončí plánem na večer. Ženy ${loc}.`,
+  },
+  kasia: {
+    ageBadge: '24–29 let',
+    badge: 'Pohodový večer doma',
+    vibeTitle: 'Flirt v klidu z gauče',
+    vibeSubtitle: 'Přirozeně, lidsky a bez křeče',
+    resultText: (loc) => `Žádná přetvářka, jen fajn povídání a flirt. Ženy ${loc}.`,
+  },
+};
+
 export const DEFAULT_LOOK: LookId = 'klaudia';
 
 const LOOK_ORDER: LookId[] = ['klaudia', 'karolina', 'city', 'mature', 'cafe', 'kasia'];
 
-/** Persona names & direct look keys used in push creatives -> look that matches their face/mood. */
+/** Persona names (PL + CZ) & direct look keys used in push creatives -> matching portrait. */
 const NAME_TO_LOOK: Record<string, LookId> = {
+  // Direct look keys
   klaudia: 'klaudia',
   kasia: 'kasia',
   karolina: 'karolina',
   city: 'city',
   mature: 'mature',
   cafe: 'cafe',
+  // Polish persona aliases
   wiktoria: 'karolina',
   agnieszka: 'mature',
   maja: 'cafe',
   natalia: 'cafe',
+  // Czech persona aliases (NFD-normalized ASCII)
+  tereza: 'klaudia',
+  terka: 'klaudia',
+  nikola: 'klaudia',
+  katka: 'kasia',
+  katerina: 'kasia',
+  lucie: 'kasia',
+  lucka: 'kasia',
+  klara: 'karolina',
+  simona: 'karolina',
+  veronika: 'city',
+  verca: 'city',
+  eliska: 'city',
+  petra: 'mature',
+  jana: 'mature',
+  lenka: 'mature',
+  martina: 'mature',
+  marketa: 'cafe',
+  bara: 'cafe',
+  barbora: 'cafe',
+  michaela: 'cafe',
+  misa: 'cafe',
 };
 
 function normalizeKey(raw: string): string {
@@ -131,29 +205,46 @@ function normalizeKey(raw: string): string {
     .trim();
 }
 
-export function resolveLeadLook(look: string | null, name: string | null): Look {
+export function getLook(id: LookId, locale: Locale = 'pl'): Look {
+  const base = LOOKS[id];
+  if (locale === 'cs') {
+    return { ...base, ...LOOKS_CS_COPY[id] };
+  }
+  return base;
+}
+
+export function resolveLeadLook(
+  look: string | null,
+  name: string | null,
+  locale: Locale = 'pl',
+): Look {
   if (look) {
     const key = normalizeKey(look) as LookId;
-    if (key in LOOKS) return LOOKS[key];
+    if (key in LOOKS) return getLook(key, locale);
   }
   if (name) {
     const key = normalizeKey(name);
-    if (key in LOOKS) return LOOKS[key as LookId];
+    if (key in LOOKS) return getLook(key as LookId, locale);
     const mapped = NAME_TO_LOOK[key];
-    if (mapped) return LOOKS[mapped];
+    if (mapped) return getLook(mapped, locale);
   }
-  return LOOKS[DEFAULT_LOOK];
+  return getLook(DEFAULT_LOOK, locale);
 }
 
-export function orderedLooks(leadId: LookId): Look[] {
-  return [leadId, ...LOOK_ORDER.filter((id) => id !== leadId)].map((id) => LOOKS[id]);
+export function orderedLooks(leadId: LookId, locale: Locale = 'pl'): Look[] {
+  return [leadId, ...LOOK_ORDER.filter((id) => id !== leadId)].map((id) => getLook(id, locale));
 }
 
 /**
  * Age-smart & intent-smart carousel ordering so Step 3 immediately reflects
  * the visitor's Step 1 & Step 2 answers (e.g. picking 37-45+ puts `mature` #1).
  */
-export function orderedLooksForQuiz(leadId: LookId, age: string, intent: string): Look[] {
+export function orderedLooksForQuiz(
+  leadId: LookId,
+  age: string,
+  intent: string,
+  locale: Locale = 'pl',
+): Look[] {
   let baseOrder: LookId[];
 
   if (age === '37-44') {
@@ -174,12 +265,10 @@ export function orderedLooksForQuiz(leadId: LookId, age: string, intent: string)
     } else {
       baseOrder = ['klaudia', 'kasia', 'cafe', 'karolina', 'city', 'mature'];
     }
-    // Preserve push creative continuity if the lead photo belongs to 24-29
     if (LOOKS[leadId].ageBucket === '24-29') {
       baseOrder = [leadId, ...baseOrder.filter((id) => id !== leadId)];
     }
   } else {
-    // 'any' or empty: preserve lead creative #1, order remaining by intent
     const intentRest: LookId[] =
       intent === 'flirt'
         ? ['kasia', 'klaudia', 'karolina', 'cafe', 'mature', 'city']
@@ -191,7 +280,6 @@ export function orderedLooksForQuiz(leadId: LookId, age: string, intent: string)
     baseOrder = [leadId, ...intentRest.filter((id) => id !== leadId)];
   }
 
-  // Deduplicate cleanly while preserving priority order
   const unique = Array.from(new Set(baseOrder));
-  return unique.map((id) => LOOKS[id]);
+  return unique.map((id) => getLook(id, locale));
 }

@@ -1,6 +1,20 @@
 import campaignConfig from '../config/campaign.json';
+import { Locale, resolveLocale } from '../data/i18n';
+
+interface LocaleCampaignOverride {
+  defaultCity?: string;
+  supportEmail?: string;
+  bemobClickUrl?: string;
+  backButtonClickUrl?: string;
+  fallbackSmartlinkUrl?: string;
+}
+
+const LOCALE_OVERRIDES = (
+  (campaignConfig as { locales?: Partial<Record<Locale, LocaleCampaignOverride>> }).locales ?? {}
+);
 
 export interface CampaignContext {
+  locale: Locale;
   rawCity: string | null;
   name: string | null;
   /** Hero look id from ?look= (see src/data/looks.ts). */
@@ -10,11 +24,18 @@ export interface CampaignContext {
   bannerId: string | null;
   zoneId: string | null;
   clickId: string | null;
+  /** Optional cookieless BeMob session token (?bemobdata=...) for ITP / cookie-blocked browsers. */
+  bemobData: string | null;
   devPreview: boolean;
 }
 
 export function parseCampaignContext(): CampaignContext {
   const params = new URLSearchParams(window.location.search);
+  const locale = resolveLocale(
+    window.location.search,
+    window.location.pathname,
+    window.location.hostname,
+  );
   const vRaw = (params.get('v') ?? campaignConfig.defaultVariant).toLowerCase();
   const variant: 'a' | 'b' = vRaw === 'b' ? 'b' : 'a';
   const bannerId = params.get('bid') ?? params.get('bannerid') ?? null;
@@ -25,6 +46,7 @@ export function parseCampaignContext(): CampaignContext {
   const look = params.get('look') ?? mappedValue ?? null;
 
   return {
+    locale,
     rawCity: params.get('city') ?? null,
     name,
     look,
@@ -33,21 +55,27 @@ export function parseCampaignContext(): CampaignContext {
     bannerId,
     zoneId: params.get('zone') ?? params.get('zoneid') ?? null,
     clickId: params.get('cid') ?? params.get('clickid') ?? null,
+    bemobData: params.get('bemobdata') ?? null,
     devPreview: import.meta.env.DEV && params.get('preview') === 'ads',
   };
 }
 
-function isPlaceholderUrl(url: string): boolean {
+function isPlaceholderUrl(url: string | undefined): boolean {
   return !url || url.includes('REPLACE_WITH_');
 }
 
-export function getSupportEmail(): string {
-  return campaignConfig.supportEmail || 'kontakt@blisko.pl';
+export function getSupportEmail(locale: Locale = 'pl'): string {
+  const override = LOCALE_OVERRIDES[locale]?.supportEmail;
+  if (override) return override;
+  return campaignConfig.supportEmail || (locale === 'cs' ? 'kontakt@blizkocz.online' : 'kontakt@blisko.pl');
 }
 
-export function isLiveOfferConfigured(): boolean {
+export function isLiveOfferConfigured(locale: Locale = 'pl'): boolean {
+  const override = LOCALE_OVERRIDES[locale];
   return (
+    !isPlaceholderUrl(override?.bemobClickUrl) ||
     !isPlaceholderUrl(campaignConfig.bemobClickUrl) ||
+    !isPlaceholderUrl(override?.fallbackSmartlinkUrl) ||
     !isPlaceholderUrl(campaignConfig.fallbackSmartlinkUrl)
   );
 }
@@ -61,18 +89,30 @@ export function buildOutboundClickUrl(
     answers?: Record<string, string>;
   },
 ): string {
-  const base = options?.isBackButton
-    ? campaignConfig.backButtonClickUrl
-    : campaignConfig.bemobClickUrl;
+  const override = LOCALE_OVERRIDES[ctx.locale];
+  const preferredBase = options?.isBackButton
+    ? (!isPlaceholderUrl(override?.backButtonClickUrl)
+        ? override?.backButtonClickUrl
+        : campaignConfig.backButtonClickUrl)
+    : (!isPlaceholderUrl(override?.bemobClickUrl)
+        ? override?.bemobClickUrl
+        : campaignConfig.bemobClickUrl);
 
-  const chosen = isPlaceholderUrl(base) ? campaignConfig.fallbackSmartlinkUrl : base;
+  const fallback = !isPlaceholderUrl(override?.fallbackSmartlinkUrl)
+    ? override?.fallbackSmartlinkUrl
+    : campaignConfig.fallbackSmartlinkUrl;
 
-  if (isPlaceholderUrl(chosen)) {
+  const chosen = isPlaceholderUrl(preferredBase) ? fallback : preferredBase;
+
+  if (!chosen || isPlaceholderUrl(chosen)) {
     return '#';
   }
 
   try {
     const url = new URL(chosen);
+    if (ctx.bemobData && !url.searchParams.has('bemobdata')) {
+      url.searchParams.set('bemobdata', ctx.bemobData);
+    }
     if (ctx.clickId && !url.searchParams.has('cid')) {
       url.searchParams.set('cid', ctx.clickId);
     }
@@ -87,6 +127,9 @@ export function buildOutboundClickUrl(
     }
     if (ctx.variant && !url.searchParams.has('v')) {
       url.searchParams.set('v', ctx.variant);
+    }
+    if (ctx.locale && !url.searchParams.has('geo')) {
+      url.searchParams.set('geo', ctx.locale === 'cs' ? 'cz' : 'pl');
     }
     if (options?.personaId) {
       url.searchParams.set('p', options.personaId);
