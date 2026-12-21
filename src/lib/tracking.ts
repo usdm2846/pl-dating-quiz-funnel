@@ -3,6 +3,8 @@ import campaignConfig from '../config/campaign.json';
 export interface CampaignContext {
   rawCity: string | null;
   name: string | null;
+  /** Hero look id from ?look= (see src/data/looks.ts). */
+  look: string | null;
   variant: 'a' | 'b';
   creativeId: string | null;
   bannerId: string | null;
@@ -24,6 +26,7 @@ export function parseCampaignContext(): CampaignContext {
   return {
     rawCity: params.get('city') ?? null,
     name,
+    look: params.get('look') ?? null,
     variant,
     creativeId: params.get('c') ?? null,
     bannerId,

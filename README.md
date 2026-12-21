@@ -56,6 +56,7 @@ flowchart LR
 - [x] Креативная дирекция и боевая матрица **4 ЦА × 8 Push-креативов** (`creatives/propellerads/icons/` `192x192` + `creatives/propellerads/banners/` `720x480` и `360x240`)
 - [x] Высококонверсионный польский квиз-преленд `Blisko` + A/B варианты (`?v=a` / `?v=b`) + 20 городов в польском падеже + Back-button монетизация + студия превью (`?preview=ads`)
 - [x] Продакшен-деплой на чистом домене (Vercel): **`https://bliskopl.online/`** (демо с Message Match: `https://bliskopl.online/?city=Warszawa&name=Maja&v=a`)
+- [x] Редизайн преленда в формате «сторис» (вариант B): фото на весь экран, 3 вопроса, карусель «Który wieczór wybierasz?», результат «Twój wieczór» + CTA. 6 образов в `public/assets/looks/` (`src/data/looks.ts`); главная по умолчанию — Klaudia. Фото героя меняется под креатив: `?look=klaudia|kasia|karolina|city|mature|cafe` или `?name=<имя из пуша>` (Wiktoria → karolina, Agnieszka → mature, Maja/Natalia → cafe)
 - [ ] Подстановка живых ссылок BeMob / Top-5 CPA (AdsEmpire, Cpamatica, LosPollos, iMonetizeIt, Trafee) в `src/config/campaign.json` *(после апрува)*
 
 ## Быстрый старт и деплой

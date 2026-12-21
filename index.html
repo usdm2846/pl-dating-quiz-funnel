@@ -3,30 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#120F0E" />
+    <meta name="theme-color" content="#0E0B0C" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Blisko · Poznaj kogoś ze swojej okolicy</title>
+    <title>Blisko · Wolny wieczór? Znajdź towarzystwo w okolicy</title>
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23120F0E'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23C7344B'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E0B0C'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23E11D5C'/%3E%3C/svg%3E"
     />
+    <script>
+      // Start downloading the step-1 hero before React boots.
+      // Keep in sync with NAME_TO_LOOK / DEFAULT_LOOK in src/data/looks.ts.
+      (function () {
+        try {
+          var looks = ['klaudia', 'kasia', 'karolina', 'city', 'mature', 'cafe'];
+          var names = { klaudia: 'klaudia', kasia: 'kasia', karolina: 'karolina', wiktoria: 'karolina', agnieszka: 'mature', maja: 'cafe', natalia: 'cafe' };
+          var q = new URLSearchParams(location.search);
+          var key = function (v) {
+            return (v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ł/g, 'l').trim();
+          };
+          var look = key(q.get('look'));
+          var id = looks.indexOf(look) >= 0 ? look : names[key(q.get('name'))] || 'klaudia';
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.href = '/assets/looks/' + id + '.webp';
+          link.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(link);
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Manrope:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Manrope:wght@500;600;700&display=swap"
-      />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" />
     </noscript>
   </head>
-  <body class="bg-[#120F0E] text-[#F5EFEA] antialiased selection:bg-[#C7344B]/30 selection:text-[#F5EFEA]">
+  <body class="bg-[#0E0B0C] text-white antialiased selection:bg-[#E11D5C]/40 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

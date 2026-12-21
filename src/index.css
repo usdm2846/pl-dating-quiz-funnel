@@ -1,52 +1,89 @@
 @import "tailwindcss";
 
-:root {
-  --bg-canvas: #120F0E;
-  --bg-surface: #1C1715;
-  --bg-surface-elevated: #231C1A;
-  --bg-surface-active: #2A211F;
-  --border-hairline: #2F2724;
-  --border-selected: #C7344B;
-  --ink-primary: #F5EFEA;
-  --ink-secondary: #CBBDB4;
-  --ink-muted: #9E8E85;
-  --cta-primary: #C7344B;
-  --cta-primary-hover: #B2293F;
-  --accent-rose: #F4A5AE;
-  --accent-champagne: #E2B57E;
-  --status-active: #7BC79A;
-}
+/* Short phones (≤700px tall): tighter spacing so step 1 keeps the face clear. */
+@custom-variant short (@media (max-height: 700px));
 
 @layer base {
   html,
   body {
-    background-color: var(--bg-canvas);
-    color: var(--ink-primary);
-    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #0e0b0c;
+    color: #ffffff;
+    font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
   }
 }
 
-.canvas-ambient {
-  background-color: #120F0E;
-  background-image: radial-gradient(
-    ellipse 85% 42% at 50% -6%,
-    rgba(199, 52, 75, 0.14) 0%,
-    rgba(226, 181, 126, 0.05) 38%,
-    rgba(18, 15, 14, 0) 75%
+/* Frosted glass used by options, chips and the result card. */
+.glass {
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Step 1: keeps the top bar legible and fades the photo into the answer area. */
+.hero-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 5, 6, 0.6) 0%,
+    rgba(8, 5, 6, 0) 16%,
+    rgba(8, 5, 6, 0) 36%,
+    rgba(14, 11, 12, 0.88) 60%,
+    #0e0b0c 78%,
+    #0e0b0c 100%
   );
 }
 
-.font-editorial {
-  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
-  font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+.vibe-bg {
+  background: radial-gradient(120% 60% at 80% 0%, #3a0f20 0%, #0e0b0c 60%);
 }
 
-.font-mono-tabular {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
+.no-scrollbar {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Slow drift on the hero photo so the first screen feels alive. */
+@keyframes heroDrift {
+  from {
+    transform: scale(1.06) translateY(0);
+  }
+  to {
+    transform: scale(1) translateY(0);
+  }
+}
+.hero-drift {
+  animation: heroDrift 9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+/* Matching: rotating pink ring around the chosen photo. */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.match-ring {
+  background: conic-gradient(from 0deg, #e11d5c, #ff8fb0 35%, rgba(255, 255, 255, 0.05) 70%, #e11d5c);
+  animation: spin 1.1s linear infinite;
+}
+
+/* Result CTA: soft breathing glow to pull the eye. */
+@keyframes ctaGlow {
+  0%,
+  100% {
+    box-shadow: 0 12px 30px -10px rgba(225, 29, 92, 0.65), 0 0 0 0 rgba(225, 29, 92, 0.45);
+  }
+  50% {
+    box-shadow: 0 12px 30px -10px rgba(225, 29, 92, 0.85), 0 0 0 8px rgba(225, 29, 92, 0);
+  }
+}
+.cta-glow {
+  animation: ctaGlow 2.4s ease-in-out infinite;
 }
 
 /* Tactile micro-interactions (<240ms, GPU-only transform + opacity) */
@@ -61,30 +98,14 @@
   transform: scale(0.982);
 }
 
-.cta-magnetic {
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 160ms ease,
-    box-shadow 200ms ease;
-  box-shadow: 0 10px 26px -10px rgba(199, 52, 75, 0.65);
-}
-
-.cta-magnetic:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 14px 30px -10px rgba(199, 52, 75, 0.8);
-}
-
-.cta-magnetic:active {
-  transform: scale(0.978);
-}
-
 @keyframes stageEnter {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.992);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -112,11 +133,11 @@
 }
 
 .animate-stage-enter {
-  animation: stageEnter 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: stageEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-card-stagger {
-  animation: cardStagger 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cardStagger 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-check-pop {
@@ -126,9 +147,9 @@
 @media (prefers-reduced-motion: reduce) {
   .tap-detent,
   .tap-detent:active,
-  .cta-magnetic,
-  .cta-magnetic:hover,
-  .cta-magnetic:active,
+  .hero-drift,
+  .match-ring,
+  .cta-glow,
   .animate-stage-enter,
   .animate-card-stagger,
   .animate-check-pop {

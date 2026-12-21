@@ -1,12 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { resolvePolishCity } from '../data/cities';
-import {
-  buildOrderedMatches,
-  PERSONAS,
-  PersonaId,
-  resolvePersonaByName,
-  VIBE_PERSONA_ORDER,
-} from '../data/personas';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
+import { CityForms, resolvePolishCity } from '../data/cities';
+import { LookId, LOOKS, orderedLooks, resolveLeadLook } from '../data/looks';
 import {
   attachOptionalBackRedirect,
   buildOutboundClickUrl,
@@ -24,668 +19,648 @@ type Step = 1 | 2 | 3 | 'matching' | 'result';
 interface QuizAnswers {
   intent: string;
   age: string;
-  vibe: PersonaId | null;
+  vibe: LookId | null;
 }
 
 const Q1_OPTIONS = [
-  { id: 'flirt', label: 'Luźna rozmowa i flirt' },
-  { id: 'evening', label: 'Wypad na wino albo drinka' },
-  { id: 'casual', label: 'Dyskretnie, bez zobowiązań' },
-  { id: 'serious', label: 'Ktoś konkretny na dłużej' },
+  { id: 'flirt', label: 'Luźna rozmowa i flirt', chip: 'Flirt' },
+  { id: 'evening', label: 'Wypad na wino albo drinka', chip: 'Wino / drink' },
+  { id: 'casual', label: 'Coś bez zobowiązań', chip: 'Bez zobowiązań' },
+  { id: 'serious', label: 'Ktoś na dłużej', chip: 'Na dłużej' },
 ];
 
 const Q2_OPTIONS = [
-  { id: '24-29', main: '24–29', sub: 'lat' },
-  { id: '30-36', main: '30–36', sub: 'lat' },
-  { id: '37-44', main: '37–45+', sub: 'lat' },
-  { id: 'any', main: 'Dowolny', sub: 'wiek nie gra roli' },
+  { id: '24-29', main: '24–29', sub: 'lat', chip: '24–29 lat' },
+  { id: '30-36', main: '30–36', sub: 'lat', chip: '30–36 lat' },
+  { id: '37-44', main: '37–45+', sub: 'lat', chip: '37–45+ lat' },
+  { id: 'any', main: 'Dowolny', sub: 'wiek nie gra roli', chip: 'Każdy wiek' },
 ];
 
-function CheckIcon({ className }: { className?: string }) {
+const SELECT_DELAY_MS = 170;
+const MATCH_TICK_MS = 340;
+const MATCH_TOTAL_MS = 1400;
+const CARD_GAP_PX = 12;
+
+/* ---------- icons ---------- */
+
+function Svg({ className, children, width = 2.2 }: { className?: string; children: ReactNode; width?: number }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M20 6 9 17l-5-5" />
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={width}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
     </svg>
   );
 }
 
-function ChevronRightIcon({ className }: { className?: string }) {
+const ChevronRight = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <path d="m9 18 6-6-6-6" />
+  </Svg>
+);
+const ChevronLeft = ({ className }: { className?: string }) => (
+  <Svg className={className}>
+    <path d="m15 18-6-6 6-6" />
+  </Svg>
+);
+const ArrowRight = ({ className }: { className?: string }) => (
+  <Svg className={className} width={2.6}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Svg>
+);
+const Check = ({ className }: { className?: string }) => (
+  <Svg className={className} width={2.8}>
+    <path d="M20 6 9 17l-5-5" />
+  </Svg>
+);
+const Pin = ({ className }: { className?: string }) => (
+  <Svg className={className} width={2}>
+    <path d="M20 10c0 4.99-5.54 10.19-7.4 11.79a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0" />
+    <circle cx="12" cy="10" r="3" />
+  </Svg>
+);
+const Lock = ({ className }: { className?: string }) => (
+  <Svg className={className} width={2}>
+    <rect width="18" height="11" x="3" y="11" rx="2" />
+    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </Svg>
+);
+const Shield = ({ className }: { className?: string }) => (
+  <Svg className={className} width={2}>
+    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+    <path d="m9 12 2 2 4-4" />
+  </Svg>
+);
+
+/* ---------- small building blocks ---------- */
+
+function StoryProgress({ filled }: { filled: number }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m9 18 6-6-6-6" />
-    </svg>
+    <div className="flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={3} aria-valuenow={filled}>
+      {[1, 2, 3].map((n) => (
+        <span key={n} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/25">
+          <span
+            className="block h-full rounded-full bg-white transition-[width] duration-500 ease-out"
+            style={{ width: n <= filled ? '100%' : '0%' }}
+          />
+        </span>
+      ))}
+    </div>
   );
 }
 
-function LockIcon({ className }: { className?: string }) {
+function TopBar({
+  progress,
+  city,
+  onBack,
+}: {
+  progress?: number;
+  city: CityForms;
+  onBack?: () => void;
+}) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-    </svg>
+    <header className="relative z-20 px-4 pt-[max(10px,env(safe-area-inset-top))]">
+      {progress !== undefined && <StoryProgress filled={progress} />}
+      <div className="mt-3 flex h-9 items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Wróć"
+              className="tap-detent -ml-1 grid h-9 w-9 place-items-center rounded-full text-white/90 hover:bg-white/10"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+          )}
+          <span className="text-[20px] font-extrabold tracking-[-0.03em] text-white">
+            blisko<span className="text-[#E11D5C]">.</span>
+          </span>
+        </div>
+        {!city.isFallback && (
+          <span className="glass inline-flex h-8 max-w-[58%] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-white">
+            <Pin className="h-3.5 w-3.5 shrink-0 text-[#FF8FB0]" />
+            <span className="truncate">{city.display}</span>
+          </span>
+        )}
+      </div>
+    </header>
   );
 }
 
-function ShieldIcon({ className }: { className?: string }) {
+function StepChip({ children }: { children: ReactNode }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
+    <span className="glass inline-flex h-7 items-center rounded-full px-3 text-[12px] font-semibold tracking-[0.01em] text-white/90">
+      {children}
+    </span>
   );
 }
+
+function LegalLinks({ onOpen, className = '' }: { onOpen: (tab: LegalTab) => void; className?: string }) {
+  const links: [Exclude<LegalTab, null>, string][] = [
+    ['privacy', 'Prywatność'],
+    ['terms', 'Regulamin'],
+    ['cookies', 'Cookies'],
+    ['contact', 'Kontakt'],
+  ];
+  return (
+    <nav className={`flex flex-wrap items-center justify-center gap-x-1 text-[11px] text-white/55 ${className}`}>
+      {links.map(([tab, label], i) => (
+        <span key={tab} className="inline-flex items-center gap-x-1">
+          {i > 0 && <span aria-hidden="true">·</span>}
+          <button type="button" onClick={() => onOpen(tab)} className="px-0.5 py-1 hover:text-white/85">
+            {label}
+          </button>
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+/* ---------- main ---------- */
 
 export function QuizApp({ ctx }: QuizAppProps) {
   const [step, setStep] = useState<Step>(1);
+  const [answers, setAnswers] = useState<QuizAnswers>({ intent: '', age: '', vibe: null });
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [answers, setAnswers] = useState<QuizAnswers>({
-    intent: '',
-    age: '',
-    vibe: null,
-  });
-  const [matchProgress, setMatchProgress] = useState(0);
   const [legalTab, setLegalTab] = useState<LegalTab>(null);
-  const timerRef = useRef<number | null>(null);
+  const [activeCard, setActiveCard] = useState(0);
+  const [matchTick, setMatchTick] = useState(0);
+  const timersRef = useRef<number[]>([]);
+  const railRef = useRef<HTMLDivElement>(null);
 
   const city = useMemo(() => resolvePolishCity(ctx.rawCity), [ctx.rawCity]);
-  const leadPersona = useMemo(() => resolvePersonaByName(ctx.name), [ctx.name]);
-
-  const orderedMatches = useMemo(
-    () => buildOrderedMatches(leadPersona.id, answers.vibe, answers.age || null),
-    [leadPersona.id, answers.vibe, answers.age],
-  );
-
+  const lead = useMemo(() => resolveLeadLook(ctx.look, ctx.name), [ctx.look, ctx.name]);
+  const carousel = useMemo(() => orderedLooks(lead.id), [lead.id]);
   const liveConfigured = useMemo(() => isLiveOfferConfigured(), []);
+  const chosen = answers.vibe ? LOOKS[answers.vibe] : lead;
 
-  useEffect(() => {
-    return attachOptionalBackRedirect(ctx);
-  }, [ctx]);
-
-  // Background preload upcoming portraits right after Step 1 interaction
-  useEffect(() => {
-    if (step !== 2) return;
-    const toPreload = ['kasia', 'klaudia', 'agnieszka', 'karolina', 'wiktoria', 'natalia'] as PersonaId[];
-    toPreload.forEach((id) => {
-      const img = new Image();
-      img.src = PERSONAS[id].avatarWebp;
-    });
-  }, [step]);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
+  const isMorning = useMemo(() => {
+    const h = new Date().getHours();
+    return h >= 5 && h < 12;
   }, []);
 
+  useEffect(() => attachOptionalBackRedirect(ctx), [ctx]);
+
   useEffect(() => {
-    if (step !== 'matching') return;
+    const timers = timersRef.current;
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, []);
 
-    const start = performance.now();
-    const duration = 1550;
-    let rafId = 0;
-
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const pct = Math.min(100, Math.round((elapsed / duration) * 100));
-      setMatchProgress(pct);
-      if (elapsed < duration) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        setStep('result');
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [step]);
-
-  const advanceStep = (optionId: string, updater: () => void, nextStep: Step) => {
-    if (selectedOption !== null) return;
-    setSelectedOption(optionId);
-    updater();
-    timerRef.current = window.setTimeout(() => {
-      setSelectedOption(null);
-      setStep(nextStep);
-    }, 170);
+  const later = (fn: () => void, ms: number) => {
+    timersRef.current.push(window.setTimeout(fn, ms));
   };
 
-  const stepIndex = step === 1 ? 1 : step === 2 ? 2 : step === 3 ? 3 : null;
+  // Warm the carousel photos while the visitor answers question 2.
+  useEffect(() => {
+    if (step !== 2) return;
+    carousel.forEach((l) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = l.card;
+    });
+  }, [step, carousel]);
 
-  const progressWidth =
-    step === 1
-      ? '33%'
-      : step === 2
-        ? '66%'
-        : step === 3
-          ? '100%'
-          : step === 'matching'
-            ? `${matchProgress}%`
-            : '100%';
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    if (step === 3) {
+      setActiveCard(0);
+      railRef.current?.scrollTo({ left: 0 });
+    }
+    if (step === 'matching') {
+      setMatchTick(0);
+      [1, 2, 3].forEach((n) => later(() => setMatchTick(n), n * MATCH_TICK_MS));
+      later(() => setStep('result'), MATCH_TOTAL_MS);
+    }
+  }, [step]);
 
-  const topMatch = orderedMatches[0] ?? leadPersona;
+  const advance = (optionId: string, update: (a: QuizAnswers) => QuizAnswers, next: Step) => {
+    if (selectedOption) return;
+    setSelectedOption(optionId);
+    setAnswers(update);
+    later(() => {
+      setSelectedOption(null);
+      setStep(next);
+    }, SELECT_DELAY_MS);
+  };
 
-  const primaryCtaUrl = buildOutboundClickUrl(ctx, {
-    personaId: topMatch.id,
-    source: 'cta',
-    answers: {
-      intent: answers.intent,
-      age: answers.age,
-    },
-  });
+  const onRailScroll = () => {
+    const rail = railRef.current;
+    const first = rail?.querySelector<HTMLElement>('[data-card]');
+    if (!rail || !first) return;
+    const idx = Math.round(rail.scrollLeft / (first.offsetWidth + CARD_GAP_PX));
+    setActiveCard(Math.max(0, Math.min(carousel.length - 1, idx)));
+  };
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const scrollToCard = (i: number) => {
+    const rail = railRef.current;
+    const first = rail?.querySelector<HTMLElement>('[data-card]');
+    if (!rail || !first) return;
+    rail.scrollTo({ left: i * (first.offsetWidth + CARD_GAP_PX), behavior: 'smooth' });
+  };
+
+  const outboundAnswers = { intent: answers.intent, age: answers.age };
+  const ctaHref = buildOutboundClickUrl(ctx, { personaId: chosen.id, source: 'cta', answers: outboundAnswers });
+  const cardHref = buildOutboundClickUrl(ctx, { personaId: chosen.id, source: 'card', answers: outboundAnswers });
+
+  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (!liveConfigured) {
       e.preventDefault();
     }
   };
 
-  const radarAvatars = useMemo(() => {
-    const stack: PersonaId[] = [leadPersona.id];
-    const defaults: PersonaId[] = ['kasia', 'klaudia', 'agnieszka', 'maja'];
-    for (const id of defaults) {
-      if (stack.length >= 3) break;
-      if (!stack.includes(id)) stack.push(id);
-    }
-    return stack.map((id) => PERSONAS[id]);
-  }, [leadPersona.id]);
-
-  const activeHeaderLabel = useMemo(() => {
-    const h = new Date().getHours();
-    return h >= 18 || h < 4 ? `Dziś wieczorem ${city.locative}` : `Aktywne teraz ${city.locative}`;
-  }, [city.locative]);
-
-  // SVG ring circumference for matching progress ring (r=44)
-  const ringCircumference = 2 * Math.PI * 44;
-  const ringOffset = ringCircumference * (1 - matchProgress / 100);
+  const intentChip = Q1_OPTIONS.find((o) => o.id === answers.intent)?.chip;
+  const ageChip = Q2_OPTIONS.find((o) => o.id === answers.age)?.chip;
+  const ctaLabel = city.isFallback ? 'Pokaż profile w okolicy' : `Pokaż profile ${city.locative}`;
 
   return (
-    <div className="canvas-ambient min-h-dvh text-[#F5EFEA] flex flex-col">
-      <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-4 pt-2.5 pb-6 sm:px-5">
-        {/* Top Editorial Bar */}
-        <header className="flex items-center justify-between gap-2 py-1.5">
-          <div className="flex min-w-0 items-baseline gap-2.5">
-            <span className="font-editorial shrink-0 text-[22px] font-medium text-[#F5EFEA]">
-              Blisko
-            </span>
-            <span className="max-w-[165px] truncate text-xs font-medium text-[#9E8E85]">
-              {city.display}
-            </span>
+    <div className="relative mx-auto min-h-[100dvh] w-full max-w-[480px] overflow-x-clip bg-[#0E0B0C] text-white">
+      {step === 1 && (
+        <section key="s1" className="relative flex min-h-[100dvh] flex-col">
+          <div className="absolute inset-x-0 top-0 h-[78%] overflow-hidden" aria-hidden="true">
+            <img
+              src={lead.image}
+              alt=""
+              fetchPriority="high"
+              className="hero-drift h-full w-full object-cover"
+              style={{ objectPosition: lead.focus }}
+            />
+          </div>
+          <div className="hero-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
+
+          <TopBar progress={1} city={city} />
+
+          <div className="relative z-10 mt-auto px-4 pb-[max(10px,env(safe-area-inset-bottom))] animate-stage-enter">
+            <StepChip>Pytanie 1 z 3 · 30 sek.</StepChip>
+            <h1 className="mt-3 text-[34px] leading-[1.04] font-extrabold tracking-[-0.025em] text-balance short:mt-2 short:text-[28px]">
+              {city.isFallback ? (
+                isMorning ? 'Masz plany na wieczór?' : 'Masz wolny wieczór?'
+              ) : (
+                <>
+                  {isMorning ? 'Plany na wieczór' : 'Wolny wieczór'}{' '}
+                  <span className="text-[#FF8FB0]">{city.locative}</span>?
+                </>
+              )}
+            </h1>
+            <p className="mt-2 text-[15px] leading-snug text-white/80 short:hidden">
+              Powiedz, czego szukasz — pokażemy, gdzie najłatwiej to znaleźć.
+            </p>
+
+            <div className="mt-4 flex flex-col gap-2.5 short:mt-3 short:gap-2">
+              {Q1_OPTIONS.map((o, i) => {
+                const isSel = selectedOption === o.id;
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => advance(o.id, (a) => ({ ...a, intent: o.id }), 2)}
+                    className={`tap-detent animate-card-stagger flex h-[54px] w-full items-center justify-between rounded-2xl px-4 text-left text-[16px] font-semibold short:h-12 short:text-[15px] ${
+                      isSel ? 'bg-[#E11D5C] text-white' : 'glass text-white hover:bg-white/20'
+                    }`}
+                    style={{ animationDelay: `${60 + i * 45}ms` }}
+                  >
+                    <span>{o.label}</span>
+                    {isSel ? (
+                      <Check className="animate-check-pop h-5 w-5" />
+                    ) : (
+                      <ChevronRight className="h-5 w-5 text-white/70" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="mt-3 text-center text-[11.5px] font-medium text-white/60 short:mt-2">
+              18+ · Za darmo · Zdjęcie poglądowe
+            </p>
+            <LegalLinks onOpen={setLegalTab} />
+          </div>
+        </section>
+      )}
+
+      {step === 2 && (
+        <section key="s2" className="relative flex min-h-[100dvh] flex-col">
+          <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+            <img
+              src={lead.image}
+              alt=""
+              className="h-full w-full scale-105 object-cover blur-[7px] brightness-[0.5]"
+              style={{ objectPosition: lead.focus }}
+            />
+          </div>
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E0B0C]/50 via-[#0E0B0C]/20 to-[#0E0B0C]"
+            aria-hidden="true"
+          />
+
+          <TopBar progress={2} city={city} onBack={() => setStep(1)} />
+
+          <div className="relative z-10 mt-auto px-4 pb-[max(10px,env(safe-area-inset-bottom))] animate-stage-enter">
+            <StepChip>Pytanie 2 z 3</StepChip>
+            <h1 className="mt-3 text-[30px] leading-[1.06] font-extrabold tracking-[-0.025em] text-balance short:text-[26px]">
+              Jaki wiek najbardziej Ci odpowiada?
+            </h1>
+            <p className="mt-2 text-[15px] leading-snug text-white/80">
+              Weźmiemy to pod uwagę przy wyborze serwisu.
+            </p>
+
+            <div className="mt-5 grid grid-cols-2 gap-3 short:mt-4">
+              {Q2_OPTIONS.map((o, i) => {
+                const isSel = selectedOption === o.id;
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => advance(o.id, (a) => ({ ...a, age: o.id }), 3)}
+                    className={`tap-detent animate-card-stagger relative flex h-[92px] flex-col items-start justify-center rounded-2xl px-4 text-left short:h-[80px] ${
+                      isSel ? 'bg-[#E11D5C]' : 'glass hover:bg-white/20'
+                    }`}
+                    style={{ animationDelay: `${60 + i * 45}ms` }}
+                  >
+                    <span className="text-[26px] leading-none font-extrabold tracking-[-0.02em]">{o.main}</span>
+                    <span className="mt-1.5 text-[13px] font-medium text-white/75">{o.sub}</span>
+                    {isSel && <Check className="animate-check-pop absolute top-3 right-3 h-5 w-5" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            <LegalLinks onOpen={setLegalTab} className="mt-4" />
+          </div>
+        </section>
+      )}
+
+      {step === 3 && (
+        <section key="s3" className="vibe-bg relative flex min-h-[100dvh] flex-col">
+          <TopBar progress={3} city={city} onBack={() => setStep(2)} />
+
+          <div className="relative z-10 px-4 pt-3 animate-stage-enter short:pt-1">
+            <StepChip>Pytanie 3 z 3</StepChip>
+            <h1 className="mt-3 text-[30px] leading-[1.06] font-extrabold tracking-[-0.025em] short:mt-2 short:text-[26px]">
+              Który wieczór wybierasz?
+            </h1>
+            <p className="mt-1.5 text-[15px] leading-snug text-white/75">
+              Przesuń i stuknij zdjęcie, które Ci pasuje.
+            </p>
           </div>
 
-          {stepIndex !== null ? (
-            <div className="flex items-center gap-1.5">
-              {[1, 2, 3].map((dot) => (
+          <div
+            ref={railRef}
+            onScroll={onRailScroll}
+            className="no-scrollbar relative z-10 mt-5 flex snap-x snap-mandatory overflow-x-auto short:mt-3"
+            style={
+              {
+                '--cw': 'min(76%, calc((100dvh - 292px) * 0.62))',
+                gap: `${CARD_GAP_PX}px`,
+              } as CSSProperties
+            }
+          >
+            <div aria-hidden="true" className="shrink-0" style={{ width: `calc((100% - var(--cw)) / 2 - ${CARD_GAP_PX}px)` }} />
+            {carousel.map((l, i) => {
+              const isSel = selectedOption === l.id;
+              return (
+                <button
+                  key={l.id}
+                  data-card
+                  type="button"
+                  onClick={() => advance(l.id, (a) => ({ ...a, vibe: l.id }), 'matching')}
+                  aria-label={`${l.vibeTitle} — ${l.vibeSubtitle}`}
+                  className={`tap-detent relative shrink-0 snap-center overflow-hidden rounded-[26px] text-left shadow-[0_24px_48px_-20px_rgba(0,0,0,0.8)] ring-1 transition-[box-shadow] ${
+                    isSel ? 'ring-[3px] ring-[#E11D5C]' : 'ring-white/10'
+                  }`}
+                  style={{ width: 'var(--cw)', aspectRatio: '0.62' }}
+                >
+                  <img
+                    src={l.card}
+                    alt=""
+                    loading={i < 2 ? 'eager' : 'lazy'}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    style={{ objectPosition: l.focus }}
+                  />
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent"
+                    aria-hidden="true"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 p-4">
+                    <p className="text-[21px] leading-[1.1] font-extrabold tracking-[-0.02em] short:text-[18px]">
+                      {l.vibeTitle}
+                    </p>
+                    <p className="mt-1 text-[13.5px] leading-snug text-white/80 short:text-[12.5px]">{l.vibeSubtitle}</p>
+                    <span
+                      className={`mt-3 inline-flex h-10 items-center gap-1 rounded-full px-4 text-[14px] font-bold short:mt-2 short:h-9 ${
+                        isSel ? 'bg-[#E11D5C] text-white' : 'bg-white text-[#0E0B0C]'
+                      }`}
+                    >
+                      {isSel ? <Check className="h-4 w-4" /> : null}
+                      Wybieram ten
+                      {!isSel && <ChevronRight className="h-4 w-4" />}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+            <div aria-hidden="true" className="shrink-0" style={{ width: `calc((100% - var(--cw)) / 2 - ${CARD_GAP_PX}px)` }} />
+          </div>
+
+          <div className="relative z-10 mt-4 flex justify-center gap-1.5 short:mt-3" aria-label="Wybierz kartę">
+            {carousel.map((l, i) => (
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => scrollToCard(i)}
+                aria-label={l.vibeTitle}
+                aria-current={i === activeCard}
+                className="grid h-6 place-items-center px-0.5"
+              >
                 <span
-                  key={dot}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    dot === stepIndex
-                      ? 'w-5 bg-[#C7344B]'
-                      : dot < stepIndex
-                        ? 'w-2 bg-[#E2B57E]'
-                        : 'w-2 bg-[#2F2724]'
+                  className={`block h-1.5 rounded-full transition-all duration-300 ${
+                    i === activeCard ? 'w-5 bg-white' : 'w-1.5 bg-white/35'
                   }`}
                 />
-              ))}
-              <span className="font-mono-tabular ml-1 text-[11px] font-medium text-[#9E8E85]">
-                0{stepIndex}/03
-              </span>
-            </div>
-          ) : (
-            <span className="shrink-0 text-[11px] font-semibold text-[#7BC79A]">
-              Tryb dyskretny · 18+
-            </span>
-          )}
-        </header>
+              </button>
+            ))}
+          </div>
 
-        {/* Subtle Progress Hairline */}
-        <div className="mt-1 h-[2px] w-full overflow-hidden rounded-full bg-[#2A2220]">
+          <div className="relative z-10 mt-auto px-4 pt-3 pb-[max(10px,env(safe-area-inset-bottom))]">
+            <p className="text-center text-[11.5px] font-medium text-white/55">Zdjęcia poglądowe · 18+</p>
+            <LegalLinks onOpen={setLegalTab} />
+          </div>
+        </section>
+      )}
+
+      {step === 'matching' && (
+        <section key="sm" className="relative flex min-h-[100dvh] flex-col items-center justify-center px-6" aria-live="polite">
+          <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+            <img
+              src={chosen.card}
+              alt=""
+              className="h-full w-full scale-110 object-cover blur-[24px] brightness-[0.4]"
+              style={{ objectPosition: chosen.focus }}
+            />
+          </div>
+          <div className="pointer-events-none absolute inset-0 bg-[#0E0B0C]/40" aria-hidden="true" />
+
+          <div className="relative z-10 flex w-full max-w-[320px] flex-col items-center animate-stage-enter">
+            <div className="relative h-[120px] w-[120px]">
+              <span className="match-ring absolute inset-0 rounded-full" aria-hidden="true" />
+              <img
+                src={chosen.card}
+                alt=""
+                className="absolute inset-[6px] h-[108px] w-[108px] rounded-full object-cover"
+                style={{ objectPosition: chosen.focus }}
+              />
+            </div>
+            <h2 className="mt-6 text-[26px] font-extrabold tracking-[-0.02em]">Dobieramy serwis…</h2>
+            <ul className="mt-5 w-full space-y-2.5">
+              {[
+                { label: 'Miasto', value: city.display },
+                { label: 'Wiek', value: ageChip ?? '—' },
+                { label: 'Klimat', value: chosen.vibeTitle },
+              ].map((row, i) => {
+                const done = matchTick > i;
+                return (
+                  <li
+                    key={row.label}
+                    className={`glass flex h-12 items-center gap-3 rounded-2xl px-4 transition-opacity duration-300 ${
+                      done ? 'opacity-100' : 'opacity-45'
+                    }`}
+                  >
+                    <span
+                      className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${
+                        done ? 'bg-[#E11D5C]' : 'border border-white/40'
+                      }`}
+                    >
+                      {done && <Check className="animate-check-pop h-3.5 w-3.5" />}
+                    </span>
+                    <span className="text-[14px] text-white/70">{row.label}</span>
+                    <span className="ml-auto truncate text-[14px] font-semibold">{row.value}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {step === 'result' && (
+        <section key="sr" className="relative flex min-h-[100dvh] flex-col">
+          <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+            <img
+              src={chosen.card}
+              alt=""
+              className="h-full w-full scale-110 object-cover blur-[26px] brightness-[0.38]"
+              style={{ objectPosition: chosen.focus }}
+            />
+          </div>
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#C7344B] to-[#E2B57E] transition-[width] duration-300 ease-out"
-            style={{ width: progressWidth }}
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E0B0C]/30 via-[#0E0B0C]/40 to-[#0E0B0C]"
+            aria-hidden="true"
           />
-        </div>
 
-        {/* Active Stage */}
-        <main className="mt-3 flex-1">
-          {step === 1 && (
-            <div>
-              {/* Editorial Full-Bleed Portrait Hero Card — renders immediately at 0ms opacity 1 */}
-              {ctx.variant === 'a' || ctx.name ? (
-                <div className="relative mb-3.5 h-[132px] overflow-hidden rounded-[22px] bg-[#1C1715]">
-                  <img
-                    src={leadPersona.heroBannerWebp}
-                    alt={`${leadPersona.name}, ${leadPersona.age}`}
-                    width={420}
-                    height={280}
-                    className="h-full w-full object-cover object-[50%_22%]"
-                  />
-                  {/* Warm espresso bottom scrim for effortless contrast */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#120F0E] via-[#120F0E]/45 to-transparent" />
+          <TopBar city={city} />
 
-                  <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5 rounded-full bg-[#120F0E]/75 px-2.5 py-1 text-[11px] backdrop-blur-md">
-                    <span className="font-semibold text-[#7BC79A]">Online dziś</span>
-                    <span className="text-[#9E8E85]">·</span>
-                    <span className="font-mono-tabular text-[#F5EFEA]">{leadPersona.distanceKm}</span>
-                  </div>
-
-                  <div className="absolute right-3.5 bottom-2.5 left-3.5">
-                    <p className="text-[16px] font-bold leading-tight text-[#F5EFEA]">
-                      {leadPersona.name}, {leadPersona.age}
-                    </p>
-                    <p className="mt-0.5 line-clamp-1 text-[12px] text-[#E6DCD5]">
-                      {leadPersona.bio}
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="mb-3.5 flex items-center justify-between gap-3 rounded-[22px] bg-[#1C1715] px-4 py-3.5">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#E2B57E]">{activeHeaderLabel}</p>
-                    <p className="mt-0.5 text-xs text-[#CBBDB4]">
-                      17 aktywnych profili w Twojej okolicy
-                    </p>
-                  </div>
-                  <div className="flex -space-x-2.5 shrink-0">
-                    {radarAvatars.map((p) => (
-                      <img
-                        key={p.id}
-                        src={p.avatarWebp}
-                        alt={p.name}
-                        width={42}
-                        height={42}
-                        className="h-[42px] w-[42px] rounded-full object-cover ring-2 ring-[#1C1715]"
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <h1 className="font-editorial text-[24px] leading-[1.14] font-medium text-[#F5EFEA] sm:text-[26px]">
-                {ctx.variant === 'a' || ctx.name
-                  ? `${leadPersona.name} i 16 kobiet ${city.locative} są dziś online`
-                  : `Kogo chcesz poznać ${city.locative}?`}
-              </h1>
-
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <p className="text-[13px] font-semibold text-[#F4A5AE]">
-                  Czego dokładnie szukasz?
+          <div className="relative z-10 flex flex-1 flex-col px-4 pt-3 animate-stage-enter">
+            <article className="glass overflow-hidden rounded-[28px]">
+              <a
+                href={cardHref}
+                onClick={handleLinkClick}
+                rel="noopener"
+                className="relative block h-[40dvh] min-h-[220px] overflow-hidden short:h-[34dvh] short:min-h-[180px]"
+                aria-label={ctaLabel}
+              >
+                <img
+                  src={chosen.card}
+                  alt=""
+                  className="h-full w-full object-cover"
+                  style={{ objectPosition: chosen.focus }}
+                />
+                <span className="absolute top-3 right-3 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white/85 backdrop-blur-md">
+                  Zdjęcie poglądowe
+                </span>
+                <span
+                  className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent"
+                  aria-hidden="true"
+                />
+              </a>
+              <div className="px-4 pt-4 pb-4 short:pt-3 short:pb-3">
+                <p className="text-[12px] font-bold tracking-[0.14em] text-[#FF8FB0]">TWÓJ WIECZÓR</p>
+                <h1 className="mt-1 text-[26px] leading-[1.08] font-extrabold tracking-[-0.02em] short:text-[22px]">
+                  {chosen.vibeTitle}
+                </h1>
+                <p className="mt-2 text-[15px] leading-snug text-white/85 short:text-[14px]">
+                  {chosen.resultText(city.locative)}
                 </p>
-                <span className="text-[11px] text-[#9E8E85]">Bez numeru tel.</span>
-              </div>
-
-              <div className="mt-2 space-y-2">
-                {Q1_OPTIONS.map((opt) => {
-                  const isSelected = selectedOption === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={selectedOption !== null}
-                      onClick={() =>
-                        advanceStep(
-                          opt.id,
-                          () => setAnswers((prev) => ({ ...prev, intent: opt.id })),
-                          2,
-                        )
-                      }
-                      className={`tap-detent group flex min-h-[48px] w-full items-center justify-between rounded-[16px] px-4 py-2.5 text-left text-[15px] font-semibold ${
-                        isSelected
-                          ? 'bg-[#2A211F] text-[#F5EFEA] ring-[1.5px] ring-[#C7344B]'
-                          : 'bg-[#1C1715] text-[#F5EFEA] hover:bg-[#231C1A]'
-                      }`}
-                    >
-                      <span>{opt.label}</span>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {[intentChip, ageChip, city.isFallback ? null : city.display]
+                    .filter((c): c is string => Boolean(c))
+                    .map((c) => (
                       <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${
-                          isSelected
-                            ? 'animate-check-pop bg-[#C7344B] text-white'
-                            : 'bg-[#2A2220] text-transparent group-hover:bg-[#352B28]'
-                        }`}
+                        key={c}
+                        className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[12px] font-semibold text-white/90"
                       >
-                        <CheckIcon className="h-3.5 w-3.5" />
+                        {c}
                       </span>
-                    </button>
-                  );
-                })}
+                    ))}
+                </div>
               </div>
-            </div>
-          )}
+            </article>
 
-          {step === 2 && (
-            <div key="step-2" className="animate-stage-enter pt-2">
-              <p className="text-xs font-semibold text-[#E2B57E]">Krok 2 z 3 · Preferencje</p>
-              <h1 className="font-editorial mt-1.5 text-[26px] leading-[1.14] font-medium text-[#F5EFEA]">
-                Jaki wiek najbardziej Ci odpowiada?
-              </h1>
-              <p className="mt-2 text-[14px] leading-snug text-[#CBBDB4]">
-                Pokażemy aktywne profile {city.locative} w wybranym przedziale.
+            <button
+              type="button"
+              onClick={() => setStep(3)}
+              className="mx-auto mt-2 px-3 py-2 text-[13px] font-semibold text-white/60 underline decoration-white/25 underline-offset-4 hover:text-white/85"
+            >
+              Wybierz inny wieczór
+            </button>
+
+            <div className="sticky bottom-0 z-20 mt-auto -mx-4 bg-gradient-to-t from-[#0E0B0C] via-[#0E0B0C]/95 to-transparent px-4 pt-4 pb-[max(10px,env(safe-area-inset-bottom))]">
+              <a
+                href={ctaHref}
+                onClick={handleLinkClick}
+                rel="noopener"
+                className="cta-glow tap-detent flex h-[60px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E11D5C] px-5 text-[19px] font-extrabold tracking-[-0.01em] text-white hover:bg-[#C9124F]"
+              >
+                <span className="truncate">{ctaLabel}</span>
+                <ArrowRight className="h-5 w-5 shrink-0" />
+              </a>
+              <p className="mt-2 text-center text-[12px] font-medium text-white/70">
+                Partnerski serwis randkowy · rejestracja za darmo
               </p>
-
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                {Q2_OPTIONS.map((opt, idx) => {
-                  const isSelected = selectedOption === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={selectedOption !== null}
-                      style={{ animationDelay: `${idx * 45}ms` }}
-                      onClick={() =>
-                        advanceStep(
-                          opt.id,
-                          () => setAnswers((prev) => ({ ...prev, age: opt.id })),
-                          3,
-                        )
-                      }
-                      className={`animate-card-stagger tap-detent flex min-h-[82px] flex-col items-center justify-center rounded-[20px] px-3 py-4 text-center ${
-                        isSelected
-                          ? 'bg-[#2A211F] text-[#F5EFEA] ring-[1.5px] ring-[#C7344B]'
-                          : 'bg-[#1C1715] text-[#F5EFEA] hover:bg-[#231C1A]'
-                      }`}
-                    >
-                      <span className="font-editorial text-[22px] font-medium leading-none text-[#F5EFEA]">
-                        {opt.main}
-                      </span>
-                      <span className="mt-1.5 text-[12px] font-medium text-[#9E8E85]">
-                        {opt.sub}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div key="step-3" className="animate-stage-enter pt-1">
-              <p className="text-xs font-semibold text-[#E2B57E]">Ostatni krok · Wybierz klimat</p>
-              <h1 className="font-editorial mt-1 text-[25px] leading-[1.14] font-medium text-[#F5EFEA]">
-                Który klimat najbardziej Ci leży?
-              </h1>
-              <p className="mt-1.5 text-[13px] leading-snug text-[#CBBDB4]">
-                Kliknij kartę najbliższą temu, na co masz dziś ochotę.
-              </p>
-
-              {/* Editorial Split Full-Bleed Portrait Cards */}
-              <div className="mt-4 space-y-3">
-                {VIBE_PERSONA_ORDER.map((id, idx) => {
-                  const p = PERSONAS[id];
-                  const isSelected = selectedOption === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      disabled={selectedOption !== null}
-                      style={{ animationDelay: `${idx * 55}ms` }}
-                      onClick={() =>
-                        advanceStep(
-                          id,
-                          () => setAnswers((prev) => ({ ...prev, vibe: id })),
-                          'matching',
-                        )
-                      }
-                      className={`animate-card-stagger tap-detent group flex h-[96px] w-full items-stretch overflow-hidden rounded-[20px] text-left ${
-                        isSelected
-                          ? 'bg-[#2A211F] ring-[1.5px] ring-[#C7344B]'
-                          : 'bg-[#1C1715] hover:bg-[#231C1A]'
-                      }`}
-                    >
-                      <div className="relative w-[104px] shrink-0 overflow-hidden">
-                        <img
-                          src={p.avatarWebp}
-                          alt={p.vibeTitle}
-                          width={104}
-                          height={96}
-                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#1C1715] to-transparent" />
-                      </div>
-
-                      <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3.5 py-3">
-                        <div className="min-w-0">
-                          <p className="text-[15px] font-bold text-[#F5EFEA]">{p.vibeTitle}</p>
-                          <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-[#CBBDB4]">
-                            {p.vibeSubtitle}
-                          </p>
-                        </div>
-                        <ChevronRightIcon className="h-4 w-4 shrink-0 text-[#9E8E85] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#F5EFEA]" />
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {step === 'matching' && (
-            <div key="matching" className="animate-stage-enter flex min-h-[360px] flex-col items-center justify-center text-center">
-              {/* Cascading Match Avatar Preview */}
-              <div className="mb-5 flex -space-x-3">
-                {orderedMatches.map((p, idx) => (
-                  <img
-                    key={p.id}
-                    src={p.avatarWebp}
-                    alt={p.name}
-                    width={52}
-                    height={52}
-                    style={{ animationDelay: `${idx * 90}ms` }}
-                    className="animate-card-stagger h-[52px] w-[52px] rounded-full object-cover ring-2 ring-[#120F0E]"
-                  />
-                ))}
-              </div>
-
-              {/* Crisp Animated Progress Ring */}
-              <div className="relative flex h-[104px] w-[104px] items-center justify-center">
-                <svg className="-rotate-90 h-full w-full" viewBox="0 0 100 100" aria-hidden="true">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="44"
-                    fill="none"
-                    stroke="#2A2220"
-                    strokeWidth="4"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="44"
-                    fill="none"
-                    stroke="#C7344B"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    strokeDasharray={ringCircumference}
-                    strokeDashoffset={ringOffset}
-                  />
-                </svg>
-                <span className="font-mono-tabular absolute text-[22px] font-semibold text-[#E2B57E]">
-                  {matchProgress}%
+              <div className="mt-1 flex items-center justify-center gap-4 text-[11.5px] text-white/55">
+                <span className="inline-flex items-center gap-1">
+                  <Lock className="h-3.5 w-3.5" />
+                  Dyskretnie
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Shield className="h-3.5 w-3.5" />
+                  Tylko 18+
                 </span>
               </div>
-
-              <h2 className="font-editorial mt-4 text-[24px] font-medium text-[#F5EFEA]">
-                Szukamy dopasowań
-              </h2>
-
-              <div className="mt-4 w-full max-w-[285px] space-y-2 text-left text-[13px]">
-                <div className={`flex items-center gap-2.5 transition-colors duration-200 ${matchProgress >= 18 ? 'text-[#F5EFEA]' : 'text-[#9E8E85]/60'}`}>
-                  <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${matchProgress >= 18 ? 'animate-check-pop bg-[#7BC79A]/20 text-[#7BC79A]' : 'bg-[#2A2220] text-transparent'}`}>
-                    <CheckIcon className="h-3 w-3" />
-                  </span>
-                  <span>Lokalizacja: {city.display}</span>
-                </div>
-                <div className={`flex items-center gap-2.5 transition-colors duration-200 ${matchProgress >= 56 ? 'text-[#F5EFEA]' : 'text-[#9E8E85]/60'}`}>
-                  <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${matchProgress >= 56 ? 'animate-check-pop bg-[#7BC79A]/20 text-[#7BC79A]' : 'bg-[#2A2220] text-transparent'}`}>
-                    <CheckIcon className="h-3 w-3" />
-                  </span>
-                  <span>Wiek i dostępność na dziś</span>
-                </div>
-                <div className={`flex items-center gap-2.5 transition-colors duration-200 ${matchProgress >= 90 ? 'text-[#F5EFEA]' : 'text-[#9E8E85]/60'}`}>
-                  <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${matchProgress >= 90 ? 'animate-check-pop bg-[#7BC79A]/20 text-[#7BC79A]' : 'bg-[#2A2220] text-transparent'}`}>
-                    <CheckIcon className="h-3 w-3" />
-                  </span>
-                  <span>Wybrano Top 3 z 17 profili</span>
-                </div>
-              </div>
+              {import.meta.env.DEV && !liveConfigured && (
+                <p className="mt-2 text-center text-[11px] text-amber-300/80">
+                  Tryb testowy: link oferty nie jest jeszcze ustawiony (campaign.json).
+                </p>
+              )}
             </div>
-          )}
 
-          {step === 'result' && (
-            <div key="result" className="animate-stage-enter">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#E2B57E]">
-                Gotowe · {city.display} · Top 3 z 17 profili
+            <footer className="pb-[max(14px,env(safe-area-inset-bottom))] text-center text-[11px] leading-relaxed text-white/50">
+              <p>
+                Zdjęcia mają charakter poglądowy. Blisko nie jest serwisem randkowym — kierujemy do
+                partnerskich serwisów dla osób pełnoletnich.
               </p>
-
-              <h1 className="font-editorial mt-1 text-[23px] leading-[1.14] font-medium text-[#F5EFEA] sm:text-[25px]">
-                3 kobiety {city.locative} pasują do Ciebie
-              </h1>
-
-              <p className="mt-1 text-[13px] leading-snug text-[#CBBDB4]">
-                Kliknij profil, aby założyć darmowe konto i zobaczyć pełne zdjęcia.
-              </p>
-
-              {/* Clickable Match Cards with Featured #1 Match + Staggered Entrance */}
-              <div className="mt-3 space-y-2.5">
-                {orderedMatches.map((p, idx) => {
-                  const isTop = idx === 0;
-                  const cardHref = buildOutboundClickUrl(ctx, {
-                    personaId: p.id,
-                    source: 'card',
-                    answers: {
-                      intent: answers.intent,
-                      age: answers.age,
-                    },
-                  });
-
-                  return (
-                    <a
-                      key={p.id}
-                      href={cardHref}
-                      onClick={handleLinkClick}
-                      rel="noopener"
-                      style={{ animationDelay: `${idx * 65}ms` }}
-                      className={`animate-card-stagger tap-detent group flex items-center gap-3 rounded-[20px] p-2.5 ${
-                        isTop
-                          ? 'bg-[#221B19] ring-1 ring-[#E2B57E]/30 hover:bg-[#29211E]'
-                          : 'bg-[#1C1715] hover:bg-[#231C1A]'
-                      }`}
-                    >
-                      <img
-                        src={p.avatarWebp}
-                        alt={`${p.name}, ${p.age}`}
-                        width={isTop ? 64 : 56}
-                        height={isTop ? 64 : 56}
-                        className={`${
-                          isTop ? 'h-[58px] w-[58px] sm:h-[66px] sm:w-[66px]' : 'h-[54px] w-[54px] sm:h-[58px] sm:w-[58px]'
-                        } shrink-0 rounded-[14px] object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]`}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-1.5">
-                          <p className="truncate text-[15px] font-bold text-[#F5EFEA]">
-                            {p.name}, {p.age}
-                          </p>
-                          <span className="font-mono-tabular shrink-0 text-[11px] font-semibold text-[#E2B57E]">
-                            {p.displayMatchPercent}%
-                          </span>
-                        </div>
-
-                        <div className="mt-0.5 flex flex-nowrap items-center gap-1 overflow-hidden text-[11px] whitespace-nowrap">
-                          <span className="font-semibold text-[#7BC79A]">Online</span>
-                          <span className="text-[#9E8E85]">·</span>
-                          <span className="font-mono-tabular text-[#9E8E85]">{p.distanceKm}</span>
-                          <span className="text-[#9E8E85]">·</span>
-                          <span className="text-[#CBBDB4]">
-                            +{p.photoCount} {p.photoCount >= 5 ? 'zdjęć' : 'zdjęcia'}
-                          </span>
-                        </div>
-
-                        <p className="mt-1 truncate text-[12px] text-[#CBBDB4]">{p.bio}</p>
-                      </div>
-
-                      <span
-                        className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors ${
-                          isTop
-                            ? 'bg-[#C7344B]/20 text-[#F4A5AE] group-hover:bg-[#C7344B] group-hover:text-white'
-                            : 'bg-[#2A2220] text-[#F5EFEA] group-hover:bg-[#362C29]'
-                        }`}
-                      >
-                        Napisz
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
-
-              {/* Sticky Above-the-Fold Single Primary Pill CTA */}
-              <div className="sticky bottom-3 mt-4 rounded-[20px] bg-[#120F0E]/92 pt-1 pb-1 backdrop-blur-md">
-                <a
-                  href={primaryCtaUrl}
-                  onClick={handleLinkClick}
-                  rel="noopener"
-                  className="cta-magnetic flex h-[54px] w-full items-center justify-center rounded-full bg-[#C7344B] px-5 text-[15px] font-bold text-white hover:bg-[#B2293F]"
-                >
-                  Zobacz pełne profile za darmo
-                </a>
-
-                <div className="mt-2.5 flex items-center justify-center gap-4 text-[11px] text-[#9E8E85]">
-                  <span className="inline-flex items-center gap-1">
-                    <LockIcon className="h-3.5 w-3.5 text-[#CBBDB4]" />
-                    Pełna dyskrecja
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <ShieldIcon className="h-3.5 w-3.5 text-[#CBBDB4]" />
-                    Bez karty i SMS · 30 sek.
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-        </main>
-
-        {/* Quiet 18+ & RODO Institutional Footer */}
-        <footer className="mt-7 border-t border-[#2A2220] pt-4 text-center text-[11px] leading-relaxed text-[#9E8E85]">
-          <p>
-            Serwis wyłącznie dla osób pełnoletnich (18+). Blisko prezentuje poglądowe profile i
-            kieruje do zweryfikowanych partnerskich platform randkowych dopasowanych do Twoich
-            preferencji.
-          </p>
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
-            <button
-              type="button"
-              onClick={() => setLegalTab('privacy')}
-              className="hover:text-[#CBBDB4]"
-            >
-              Polityka prywatności
-            </button>
-            <span>·</span>
-            <button
-              type="button"
-              onClick={() => setLegalTab('terms')}
-              className="hover:text-[#CBBDB4]"
-            >
-              Regulamin
-            </button>
-            <span>·</span>
-            <button
-              type="button"
-              onClick={() => setLegalTab('cookies')}
-              className="hover:text-[#CBBDB4]"
-            >
-              Polityka cookies
-            </button>
-            <span>·</span>
-            <button
-              type="button"
-              onClick={() => setLegalTab('contact')}
-              className="hover:text-[#CBBDB4]"
-            >
-              Kontakt
-            </button>
+              <LegalLinks onOpen={setLegalTab} className="mt-1" />
+              <p className="mt-1 text-white/40">© 2026 Blisko · RODO (UE)</p>
+            </footer>
           </div>
-          <p className="mt-1.5 text-[#9E8E85]/80">© 2026 Blisko · Zgodność z RODO (UE)</p>
-        </footer>
-      </div>
+        </section>
+      )}
 
       <LegalModal tab={legalTab} onClose={() => setLegalTab(null)} />
     </div>
