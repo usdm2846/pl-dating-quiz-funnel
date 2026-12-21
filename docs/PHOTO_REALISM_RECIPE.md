@@ -47,3 +47,13 @@ python3 tools/photo_finish.py source.png out.png 640 0.68   # card
 ```
 
 Then save as WebP: quality 72 for the hero, 74 for the card.
+
+## Push pack (PropellerAds)
+
+`creatives/propellerads/looks/` holds one push creative per look, made from the same photo as the landing hero:
+
+- `icons/{look}_icon_192x192.jpg`: a head-and-shoulders crop that still reads in Android's round mask (finish 0.3).
+- `banners/{look}_720x480.jpg` and `{look}_360x240.jpg`: 3:2 banners (finish 0.6 / 0.4).
+  - Klaudia and Kasia are close-ups, so a plain crop left only the face. Their banners were widened sideways with Nano Banana 3, with the original kept unchanged in the centre.
+
+The copy and URL params are Round 3 (`N1`–`N6`) in `src/data/creatives.ts`. Each one links with `?look=…`, so the person lands on the same photo they clicked.

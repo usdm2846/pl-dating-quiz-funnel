@@ -149,11 +149,12 @@ function CreativeCard({ item, sampleCity }: { item: PushCreativeSpec; sampleCity
 
 export function AdStudioPreview() {
   const [sampleCity, setSampleCity] = useState('Warszawa');
-  const [filterRound, setFilterRound] = useState<'all' | 'r1' | 'r2'>('all');
+  const [filterRound, setFilterRound] = useState<'all' | 'r1' | 'r2' | 'r3'>('all');
 
   const items = PUSH_CREATIVES.filter((c) => {
     if (filterRound === 'r1') return c.round.startsWith('Round 1');
     if (filterRound === 'r2') return c.round.startsWith('Round 2');
+    if (filterRound === 'r3') return c.round.startsWith('Round 3');
     return true;
   });
 
@@ -214,9 +215,10 @@ export function AdStudioPreview() {
           <div className="flex items-center gap-2">
             {(
               [
-                ['all', 'Все 8 креативов'],
+                ['all', 'Все креативы'],
                 ['r1', 'Раунд 1 (4 ЦА)'],
                 ['r2', 'Раунд 2 (День 4)'],
+                ['r3', 'Раунд 3 (новые фото)'],
               ] as const
             ).map(([key, label]) => (
               <button

@@ -1,4 +1,5 @@
 import type { PersonaId } from './personas';
+import type { LookId } from './looks';
 
 export type AudienceSegment =
   | 'ЦА-1: Raw Phone Selfie (25-42)'
@@ -8,10 +9,12 @@ export type AudienceSegment =
 
 export interface PushCreativeSpec {
   id: string;
-  round: 'Round 1 (Launch 4 ЦА)' | 'Round 2 (Day-4 Refresh)';
+  round: 'Round 1 (Launch 4 ЦА)' | 'Round 2 (Day-4 Refresh)' | 'Round 3 (New looks)';
   segment: AudienceSegment;
   angle: string;
-  personaId: PersonaId;
+  personaId?: PersonaId;
+  /** Hero photo on the pre-lander; the ad uses the same photo for message match. */
+  lookId?: LookId;
   title: string;
   description: string;
   keywordsUsed: string[];
@@ -168,5 +171,117 @@ export const PUSH_CREATIVES: PushCreativeSpec[] = [
     variant: 'a',
     whyItConverts:
       'Мягкая вечерняя срочность (Napiszesz, zanim wyjdę z domu?), сохраняет высокий CTR после выгорания T3.',
+  },
+
+  // Round 3: one creative per pre-lander look. Icon and banner are the same
+  // photo as the landing hero (?look=…), copy talks to the user about the
+  // evening, with no fake distance, age or first-person "she wrote" lines.
+  {
+    id: 'N1',
+    round: 'Round 3 (New looks)',
+    segment: 'ЦА-3: Bold Evening Flirt (25-48)',
+    angle: 'Red satin evening, main hero',
+    lookId: 'klaudia',
+    title: '{city}: wolny wieczór?',
+    description: 'Noc w mieście? Zobacz profile w okolicy',
+    keywordsUsed: ['{city}', 'wolny wieczór', 'profile w okolicy'],
+    iconFile: 'creatives/propellerads/looks/icons/klaudia_icon_192x192.jpg',
+    bannerFile: 'creatives/propellerads/looks/banners/klaudia_720x480.jpg',
+    iconPreview: '/assets/push/klaudia_icon.webp',
+    bannerPreview: '/assets/push/klaudia_banner.webp',
+    queryParams: '?city={city}&look=klaudia&v=a&c=n1',
+    variant: 'a',
+    whyItConverts:
+      'Тот же кадр, что на главной лендинга: человек кликает на красное платье и видит его же. Заголовок повторяет вопрос лендинга «Wolny wieczór…?».',
+  },
+  {
+    id: 'N2',
+    round: 'Round 3 (New looks)',
+    segment: 'ЦА-1: Raw Phone Selfie (25-42)',
+    angle: 'Cosy selfie at home, online flirt',
+    lookId: 'kasia',
+    title: '{city}: flirt online?',
+    description: 'Na luzie, bez wychodzenia z domu',
+    keywordsUsed: ['{city}', 'flirt online', 'na luzie'],
+    iconFile: 'creatives/propellerads/looks/icons/kasia_icon_192x192.jpg',
+    bannerFile: 'creatives/propellerads/looks/banners/kasia_720x480.jpg',
+    iconPreview: '/assets/push/kasia_icon.webp',
+    bannerPreview: '/assets/push/kasia_banner.webp',
+    queryParams: '?city={city}&look=kasia&v=a&c=n2',
+    variant: 'a',
+    whyItConverts:
+      'Домашнее селфи без макияжа читается как «настоящий человек»; угол «не выходя из дома» работает вечером и в непогоду.',
+  },
+  {
+    id: 'N3',
+    round: 'Round 3 (New looks)',
+    segment: 'ЦА-4: Warm Local Date (28-50)',
+    angle: 'Balcony at dusk, spontaneous drink',
+    lookId: 'karolina',
+    title: '{city}: drink po pracy?',
+    description: 'Spontan po pracy? Zobacz profile',
+    keywordsUsed: ['{city}', 'drink po pracy', 'spontan'],
+    iconFile: 'creatives/propellerads/looks/icons/karolina_icon_192x192.jpg',
+    bannerFile: 'creatives/propellerads/looks/banners/karolina_720x480.jpg',
+    iconPreview: '/assets/push/karolina_icon.webp',
+    bannerPreview: '/assets/push/karolina_banner.webp',
+    queryParams: '?city={city}&look=karolina&v=a&c=n3',
+    variant: 'a',
+    whyItConverts:
+      'Вечерний город на фоне + «после работы» попадает в пик пушей 17:00–20:00. Ставить в расписание на будни.',
+  },
+  {
+    id: 'N4',
+    round: 'Round 3 (New looks)',
+    segment: 'ЦА-4: Warm Local Date (28-50)',
+    angle: 'Old Town street, evening walk',
+    lookId: 'city',
+    title: 'Spacer we dwoje wieczorem?',
+    description: 'Stare Miasto, rozmowa i nic na siłę',
+    keywordsUsed: ['spacer we dwoje', 'Stare Miasto', 'nic na siłę'],
+    iconFile: 'creatives/propellerads/looks/icons/city_icon_192x192.jpg',
+    bannerFile: 'creatives/propellerads/looks/banners/city_720x480.jpg',
+    iconPreview: '/assets/push/city_icon.webp',
+    bannerPreview: '/assets/push/city_banner.webp',
+    queryParams: '?city={city}&look=city&v=a&c=n4',
+    variant: 'a',
+    whyItConverts:
+      'Самый «безопасный» вайб для тех, кто ищет отношения: улыбка, старый город, без флирта в лоб. Хорош для выходных.',
+  },
+  {
+    id: 'N5',
+    round: 'Round 3 (New looks)',
+    segment: 'ЦА-2: Dojrzałe 35+ (35-55+)',
+    angle: 'Wine by the window, 35+',
+    lookId: 'mature',
+    title: '{city}: randki 35+',
+    description: 'Kameralnie, z klasą. Bez gierek',
+    keywordsUsed: ['{city}', 'randki 35+', 'bez gierek'],
+    iconFile: 'creatives/propellerads/looks/icons/mature_icon_192x192.jpg',
+    bannerFile: 'creatives/propellerads/looks/banners/mature_720x480.jpg',
+    iconPreview: '/assets/push/mature_icon.webp',
+    bannerPreview: '/assets/push/mature_banner.webp',
+    queryParams: '?city={city}&look=mature&v=a&c=n5',
+    variant: 'a',
+    whyItConverts:
+      'Прямо называет сегмент 35+ и даёт ему спокойный, «взрослый» тон; кадр у окна с вином совпадает с карточкой «Wino przy świecach».',
+  },
+  {
+    id: 'N6',
+    round: 'Round 3 (New looks)',
+    segment: 'ЦА-1: Raw Phone Selfie (25-42)',
+    angle: 'Laughing redhead in a café, daytime',
+    lookId: 'cafe',
+    title: '{city}: kawa we dwoje?',
+    description: 'Na luzie, w ciągu dnia. 3 pytania',
+    keywordsUsed: ['{city}', 'kawa we dwoje', 'w ciągu dnia'],
+    iconFile: 'creatives/propellerads/looks/icons/cafe_icon_192x192.jpg',
+    bannerFile: 'creatives/propellerads/looks/banners/cafe_720x480.jpg',
+    iconPreview: '/assets/push/cafe_icon.webp',
+    bannerPreview: '/assets/push/cafe_banner.webp',
+    queryParams: '?city={city}&look=cafe&v=a&c=n6',
+    variant: 'a',
+    whyItConverts:
+      'Единственный дневной креатив: смех и рыжие волосы цепляют в ленте; закрывает утренние и обеденные слоты, где вечерние фото слабее.',
   },
 ];
