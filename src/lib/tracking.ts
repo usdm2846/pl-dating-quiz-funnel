@@ -67,7 +67,7 @@ function isPlaceholderUrl(url: string | undefined): boolean {
 export function getSupportEmail(locale: Locale = 'pl'): string {
   const override = LOCALE_OVERRIDES[locale]?.supportEmail;
   if (override) return override;
-  return campaignConfig.supportEmail || (locale === 'cs' ? 'kontakt@blizkocz.online' : 'kontakt@blisko.pl');
+  return campaignConfig.supportEmail || (locale === 'cs' ? 'kontakt@pobliz.online' : 'kontakt@blisko.pl');
 }
 
 export function isLiveOfferConfigured(locale: Locale = 'pl'): boolean {

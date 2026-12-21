@@ -26,15 +26,11 @@
 | :--- | :--- | :--- |
 | **`https://bliskopl.online/`** | `PL` (`Blisko.`) | **Не трогаем!** Все поданные ранее заявки в партнёрки видят живой польский квиз без несоответствий. |
 | **`https://bliskopl.online/cz`** | `CZ` (`Blízko.`) | Мгновенный рабочий URL чешской версии (готов сразу после деплоя; пригоден для смоук-теста и QA). |
-| **`https://blizkocz.online/`** *(рекомендовано, `$1.49/год`)* | `CZ` (`Blízko.`) | Боевой домен для масштабирования CZ Push: чехи не видят `pl` в адресной строке Chrome, изолирует репутацию домена от PL и даёт чистый CNAME для BeMob (`go.blizkocz.online`). |
+| **`https://pobliz.online/`** *(куплен и привязан в Vercel)* | `CZ` (`Blízko.`) | **Боевой домен для CZ Push:** чехи не видят `pl` в адресной строке Chrome, изолирует репутацию домена от PL и даёт чистый CNAME для BeMob (`go.pobliz.online`). |
 
-**Доступные варианты доменов в Vercel Registrar (проверено вживую):**
-- **`blizkocz.online`** — **`$1.49`** / 1 год (продление `$27`, `autoRenew: false` — точный двойник `bliskopl.online`, **выбор №1**)
-- **`pobliz.online`** — **`$1.49`** / 1 год (продление `$27`, нативное чешское слово «поблизости»)
-- **`dnesvecer.online`** — **`$1.49`** / 1 год (продление `$27`)
-- `blizkocz.cz` — `$16.99` / 1 год (не брать на тест `$45`, чтобы не сжечь 38% тестового бюджета — докупить при скейле от `$50/день`)
-
-*(Любой из доменов `blizkocz.online` / `pobliz.online` / `dnesvecer.online` достаточно привязать к существующему проекту `blisko-pl` в Vercel — корень `/` автоматически отдаст чешскую версию `cz.html` без правок кода.)*
+**Статус чешского домена в Vercel (`blisko-pl`):**
+- **`pobliz.online`** + **`www.pobliz.online`** (`308 -> pobliz.online`) — **куплен (`$1.49`, 1 год, `autoRenew: false`) и привязан к проекту `blisko-pl`**. Корень `https://pobliz.online/` автоматически отдаёт статический `cz.html` (`<html lang="cs">`).
+- `https://bliskopl.online/cz` — дополнительный резервный маршрут на том же деплое.
 
 ---
 
@@ -54,12 +50,12 @@
 | **iMonetizeIt (IMI)** | Multi-GEO Dating Smartlink | **НЕТ** — та же ссылка (`&click_id={clickId}`) работает на `CZ`. | **`$500`** | **Держать на `0%` в тесте `$45`!** Апрувнуть и настроить Postback сейчас, но не морозить `$15` тестовой выручки под порогом `$500`. |
 
 **Готовый скрипт менеджеру AdsEmpire / Cpamatica (EN — отправить после апрува в чат AM):**
-> Hi [Name]! Quick update on our launch sequence: based on live PropellerAds Mobile Push CPC vs EU Dating eCPM this week, we are launching our first Android Mobile Push wave on **Czech Republic (CZ)** ahead of PL, using our localized Czech 3-step story quiz pre-lander (`https://blizkocz.online/?city=Praha&look=klaudia&v=a` — or `https://bliskopl.online/cz?city=Praha&look=klaudia&v=a`), tracked via BeMob S2S.
+> Hi [Name]! Quick update on our launch sequence: based on live PropellerAds Mobile Push CPC vs EU Dating eCPM this week, we are launching our first Android Mobile Push wave on **Czech Republic (CZ)** ahead of PL, using our localized Czech 3-step story quiz pre-lander (`https://pobliz.online/?city=Praha&look=klaudia&v=a`), tracked via BeMob S2S.
 >
 > Could you please unlock your **top 2 converting direct CZ SOI Dating offers (Android Mobile, Mainstream / Soft Casual)** and confirm whether your **Dating Smartlink / Flow** is optimized for CZ Push? Ready to send clean test clicks right away.
 
 **Опциональный пинг менеджеру LosPollos / Trafee (только если спросят про ГЕО):**
-> Hi [Name]! Quick heads-up: our first PropellerAds Android Mobile Push wave is launching on **Czech Republic (CZ)** through our localized Czech quiz (`https://blizkocz.online/`), BeMob S2S tracked. Confirming our Dating Smartlink is ready for clean CZ Android Push (zero incent/proxy/bot). Thanks!
+> Hi [Name]! Quick heads-up: our first PropellerAds Android Mobile Push wave is launching on **Czech Republic (CZ)** through our localized Czech quiz (`https://pobliz.online/`), BeMob S2S tracked. Confirming our Dating Smartlink is ready for clean CZ Android Push (zero incent/proxy/bot). Thanks!
 
 ---
 
@@ -70,11 +66,11 @@
 | **Traffic Source (`PropellerAds`)** | **Оставить как есть** | Проверить, что заведены параметры: `External ID = ${SUBID}`, `custom1 = {zoneid}`, `custom2 = {campaignid}`, **`custom3 = {bannerid}`**, `cost = {cost}`, и стоит HTTPS S2S Postback PropellerAds. |
 | **Affiliate Networks (все 5)** | **Не трогать** | Постбэки глобальные и одинаковые для PL и CZ. |
 | **Offers** | **Переиспользовать Smartlink / добавить CZ Direct** | Смартлинки `LosPollos` и `Trafee` переиспользуем как есть (мультигео). Для прямых чешских SOI из `Cpamatica` / `AdsEmpire` создать отдельные офферы (`Cpamatica - CZ SOI #1`). |
-| **Landings** | **Создать НОВЫЙ Landing** | Name: **`Blizko CZ Quiz Prelander`** · Offers count: `1` (или `2` при подключении Back-Button позже).<br>URL (с доменом): `https://blizkocz.online/?city={city}&zone={custom1}&bid={custom3}&cid={clickId}`<br>URL (если старт на `/cz`): `https://bliskopl.online/cz?city={city}&zone={custom1}&bid={custom3}&cid={clickId}`<br>*(Опционально включить в BeMob передачу `bemobdata` — наш `tracking.ts` уже умеет перехватывать и пробрасывать `bemobdata` в `/click/1` для браузеров без cookies!)* |
+| **Landings** | **Создать НОВЫЙ Landing** | Name: **`Blizko CZ Quiz Prelander`** · Offers count: `1` (или `2` при подключении Back-Button позже).<br>URL (боевой домен): `https://pobliz.online/?city={city}&zone={custom1}&bid={custom3}&cid={clickId}`<br>URL (резервный путь): `https://bliskopl.online/cz?city={city}&zone={custom1}&bid={custom3}&cid={clickId}`<br>*(Опционально включить в BeMob передачу `bemobdata` — наш `tracking.ts` уже умеет перехватывать и пробрасывать `bemobdata` в `/click/1` для браузеров без cookies!)* |
 | **Campaigns** | **Создать НОВУЮ Campaign** | Name: **`PropellerAds - CZ Android Push -> Blizko CZ`** · Country: `Czech Republic` · Cost: `Auto`.<br>**Built-in Flow -> Default Path:** Landing `Blizko CZ Quiz Prelander (100%)` -> **2–3 оффера максимум** (`60% LosPollos / 40% Trafee` или `40% LosPollos / 30% Cpamatica CZ SOI / 30% Trafee`). |
 
 > **Важно по `src/config/campaign.json`:**
-> 1. **`bemobClickUrl` (`https://<BEMOB_DOMAIN>/click/1`) работает СРАЗУ для обеих кампаний (PL и CZ)**, если они висят на одном трекинг-домене BeMob — BeMob определяет активную кампанию по сессии посетителя (cookie + `bemobdata`). Поле `locales.cs.bemobClickUrl` заполнять нужно **только** если вы вынесете чешский трекер на отдельный CNAME-домен (`go.blizkocz.online/click/1`).
+> 1. **`bemobClickUrl` (`https://<BEMOB_DOMAIN>/click/1`) работает СРАЗУ для обеих кампаний (PL и CZ)**, если они висят на одном трекинг-домене BeMob — BeMob определяет активную кампанию по сессии посетителя (cookie + `bemobdata`). Поле `locales.cs.bemobClickUrl` заполнять нужно **только** если вы вынесете чешский трекер на отдельный CNAME-домен (`go.pobliz.online/click/1`).
 > 2. **`bannerPersonaMap`:** в PropellerAds Classic Push у всех креативов одной кампании **один общий Target URL**. Чтобы фото на шаге 1 квиза на 100% совпадало с иконкой пуша: создайте 4 креатива (`CZ1, CZ2, CZ3, CZ5`) в черновике/паузе -> скопируйте их 4 числовых ID (`bannerid`) -> впишите их в `bannerPersonaMap` в `src/config/campaign.json` (`"ID1": "klaudia"`, `"ID2": "kasia"`, `"ID3": "karolina"`, `"ID4": "mature"`) -> задеплойте -> включайте трафик.
 
 ---
