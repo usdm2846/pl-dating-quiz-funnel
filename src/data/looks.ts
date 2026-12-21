@@ -55,7 +55,7 @@ export const LOOKS: Record<LookId, Look> = {
   mature: {
     id: 'mature',
     ...asset('mature'),
-    focus: '50% 14%',
+    focus: '50% 28%',
     vibeTitle: 'Wino przy świecach',
     vibeSubtitle: 'Kameralnie, z klasą',
     resultText: (loc) =>
@@ -64,7 +64,7 @@ export const LOOKS: Record<LookId, Look> = {
   cafe: {
     id: 'cafe',
     ...asset('cafe'),
-    focus: '50% 22%',
+    focus: '50% 30%',
     vibeTitle: 'Kawa, która się przeciąga',
     vibeSubtitle: 'Na luzie, w ciągu dnia',
     resultText: (loc) =>
