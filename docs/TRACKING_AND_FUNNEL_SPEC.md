@@ -24,8 +24,8 @@
     - Отображает город пользователя из ?city= (словарь 111 городов ЧР в 6-м падеже / 104 городов Польши в Miejscownik, с очисткой ", Czechia" и районов)
     - Кейс-инсенситивно читает bid/bannerid, zone/zoneid, cid/clickid, bemobdata (пропуская нераскрытые {macro})
     - По ?bid= (bannerPersonaMap в src/config/campaign.json + inline-bootstrap) синхронизирует фото героя с 0ms (Message Match)
-    - Hero-карточка результата (src=card), кликабельная полоска совпадений (src=peers) и главная кнопка (src=cta) ведут на BeMob Click URL:
-      https://4xth8.bemobtrcks.com/click/1?...&bemobdata=<AUTO_TOKEN>&cid={clickId}&src=cta|card|peers
+    - Hero-карточка результата, кликабельная полоска совпадений и главная кнопка ведут на чистый BeMob Click URL (строго ТОЛЬКО `bemobdata` — без дублирования `cid` и лишних параметров, которые BeMob иначе перекидывает в Offer URL):
+      https://4xth8.bemobtrcks.com/click/1?bemobdata=<AUTO_TOKEN>
     - Back-Button redirect по умолчанию ОТКЛЮЧЁН (enableBackButtonRedirect: false) ради 100% Mainstream compliance
           |
           v
@@ -75,8 +75,8 @@
 | `city` | — | `?city=Praha` / `?city=Brno, Czechia` / `?city=Warszawa` | Нормализует город и подставляет правильный падеж (111 городов ЧР: `v Praze`, `v Brně`, `ve Zlíně`; 104 города Польши: `w Warszawie`, `we Wrocławiu`). Чистит хвосты `, Czechia`, `, Poland` и районы (`Brno - Královo-Pole`, `Warszawa - Praga-Północ`), сохраняя составные города (`Frýdek-Místek`, `Bielsko-Biała`). |
 | `bid` | `bannerid`, `bannerId` | `?bid=27974461` | Мапится через `bannerPersonaMap` на образ героя (`klaudia`, `kasia`, `karolina`, `city`, `mature`, `cafe`) и прелоадит его WebP до рендера React (`0ms`). |
 | `look` / `name` | — | `?look=mature` / `?name=Petra` | Прямой выбор образа или маппинг по имени из пуша (приоритет: `look` -> `bid` -> `name` -> `klaudia`). |
-| `bemobdata` | `bemobData` | `?bemobdata=...` | Автоматически пробрасывается в BeMob `/click/1` (cookieless-защита на Samsung Internet / MIUI / WebView). |
-| `zone` / `cid` | `zoneid`, `clickid`, `clickId` | `?zone=12345&cid=abc` | Передаются в исходящую ссылку `/click/1` вместе с `src=cta|card|peers`, `v`, `ans`. |
+| `bemobdata` | `bemobData` | `?bemobdata=...` | Единственный параметр, который пробрасывается в BeMob `/click/1` (cookieless-защита на Samsung Internet / MIUI / WebView без дублирования `cid` в Offer URL). |
+| `zone` / `cid` | `zoneid`, `clickid`, `clickId` | `?zone=12345&cid=abc` | Читаются лендингом, но **НЕ** дописываются в BeMob `/click/1` (BeMob хранит `zone`/`cid` на своей стороне по `bemobdata` и cookie; добавление `cid` вызывало дубль `&cid=A&cid=B` в LosPollos). |
 | `v` | — | `?v=a` / `?v=b` | Пробрасывается как аналитический тег варианта в BeMob (визуально оба значения открывают единый 3-шаговый Story-Flow UI). |
 | `preview` | — | `?preview=ads` *(только `npm run dev`)* | Открывает локальный **Ad Creative Studio Preview** (полностью вырезается из prod-бандла `dist/`). |
 

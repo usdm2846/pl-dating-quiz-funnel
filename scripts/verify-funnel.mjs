@@ -417,18 +417,20 @@ async function main() {
             answers: { intent: 'casual', age: '37-44' },
           }),
         );
-        assert.equal(`${outUrl.origin}${outUrl.pathname}`, 'https://4xth8.bemobtrcks.com/click/1');
-        assert.equal(outUrl.searchParams.get('bemobdata'), 'BD1');
-        assert.equal(outUrl.searchParams.get('cid'), 'CID1');
-        assert.equal(outUrl.searchParams.get('zone'), 'Z1');
-        assert.equal(outUrl.searchParams.get('bid'), '27974459');
-        assert.equal(outUrl.searchParams.get('c'), 'CZ1');
-        assert.equal(outUrl.searchParams.get('v'), 'b');
-        assert.equal(outUrl.searchParams.get('geo'), 'cz');
-        assert.equal(outUrl.searchParams.get('p'), 'kasia');
-        assert.equal(outUrl.searchParams.get('src'), 'cta');
-        assert.equal(outUrl.searchParams.get('intent'), 'casual');
-        assert.equal(outUrl.searchParams.get('age'), '37-44');
+        // BeMob /click/1 must ONLY receive bemobdata (never cid or extra params that BeMob forwards onto Offer URL)
+        assert.equal(outUrl.toString(), 'https://4xth8.bemobtrcks.com/click/1?bemobdata=BD1');
+        assert.equal(outUrl.searchParams.has('cid'), false, 'BeMob /click/1 must never duplicate cid');
+        assert.equal(outUrl.searchParams.has('zone'), false);
+        assert.equal(outUrl.searchParams.has('bid'), false);
+        assert.equal(outUrl.searchParams.has('c'), false);
+        assert.equal(outUrl.searchParams.has('p'), false);
+        assert.equal(outUrl.searchParams.has('src'), false);
+
+        const outNoBemobData = tracking.buildOutboundClickUrl(
+          { ...ctx1, bemobData: null },
+          { personaId: 'kasia', source: 'cta' },
+        );
+        assert.equal(outNoBemobData, 'https://4xth8.bemobtrcks.com/click/1');
 
         assert.equal(tracking.getOutboundOrigin('pl'), 'https://4xth8.bemobtrcks.com');
         assert.equal(tracking.getOutboundOrigin('cs'), 'https://4xth8.bemobtrcks.com');

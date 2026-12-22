@@ -86,7 +86,7 @@
 > **Золотое правило:** **НИКОГДА** не включай VPN/прокси при переходе на LosPollos и **НИКОГДА** не отправляй фейковую регистрацию!
 
 1. **HTML-проверка (0 кликов):** `curl -s https://pobliz.online/ | head -n 10` → обязано вернуть `<html lang="cs">` и `Poblíž`. `https://bliskopl.online/` → `<html lang="pl">`.
-2. **Проверка маппинга и CTA (0 кликов в трекер):** открыть `https://pobliz.online/?city=Praha&zone=9999&bid=<ID_CZ5>&cid=TEST1&bemobdata=TESTDATA` → шаг 1 показывает `mature.webp` (Petra), CTA `href` ведёт на `https://<BEMOB>/click/1?...&bemobdata=TESTDATA&cid=TEST1...` (НЕ `#`!).
+2. **Проверка маппинга и CTA (0 кликов в трекер):** открыть `https://pobliz.online/?city=Praha&zone=9999&bid=<ID_CZ5>&cid=TEST1&bemobdata=TESTDATA` → шаг 1 показывает `mature.webp` (Petra), CTA `href` ведёт строго на **`https://4xth8.bemobtrcks.com/click/1?bemobdata=TESTDATA`** (БЕЗ дубля `cid` и лишних параметров!).
 3. **1 чистый тестовый проход через PropellerAds Tracking -> Test Conversion:**
    - Открыть тестовую ссылку 1 раз в свежем Инкогнито со своего обычного домашнего IP (без VPN/AdBlock), Network `Preserve log`.
    - Пройти квиз, кликнуть CTA 1 раз, убедиться что до LosPollos дошёл `&cid=<BEMOB_CLICKID>`, и **закрыть оффер без ввода e-mail**.

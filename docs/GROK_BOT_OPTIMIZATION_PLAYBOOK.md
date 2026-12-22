@@ -164,20 +164,21 @@ https://github.com/usdm2846/pl-dating-quiz-funnel
 Главный документ твоих правил: docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md
 
 ЧТО УЖЕ ОБНОВЛЕНО И ЗАДЕПЛОЕНО НА ПРОДЕ:
-- В src/config/campaign.json вшиты все живые ссылки (4xth8.bemobtrcks.com/click/1, LosPollos fallback, bannerPersonaMap 27974458-27974461), исправлены кейс-инсенситивные параметры URL, нормализация GeoIP-городов и заголовки безопасности на https://pobliz.online/ и https://bliskopl.online/.
+- ИСПРАВЛЕН баг с дублем `cid` на `pobliz.online`! Теперь все CTA-ссылки на BeMob `/click/1` передают СТРОГО ТОЛЬКО `?bemobdata=<TOKEN>` (без `cid`, `zone`, `bid`, `p`, `src` и т.д.), чтобы в LosPollos всегда уходил ровно один чистый `cid={clickId}` от BeMob.
+- В `src/config/campaign.json` вшиты все живые ссылки (`4xth8.bemobtrcks.com/click/1`, LosPollos fallback, `bannerPersonaMap` `27974458-27974461`), исправлены кейс-инсенситивные параметры URL, нормализация GeoIP-городов и заголовки безопасности на `https://pobliz.online/` и `https://bliskopl.online/`.
 
 ЖИВЫЕ КОНСТАНТЫ СВЯЗКИ (не менять без команды):
 - PropellerAds Campaign ID: 12293420 (Classic Push ONLY, CZ, Android 9-17, Manual CPC $0.008, UI caps $12/день и $40 всего -> фактический бюджет Фазы 1 ~$45; резерв Фазы 2 = $51).
 - Pre-lander (CZ): https://pobliz.online/ (бренд Poblíž., 3 шага; PL-корень https://bliskopl.online/ НЕ трогать).
-- BeMob: https://4xth8.bemobtrcks.com/click/1 (bemobdata включён, Custom 1 = zoneid, Custom 3 = bannerid, Cost = Auto).
+- BeMob: https://4xth8.bemobtrcks.com/click/1 (на CTA передаётся строго только bemobdata; Custom 1 = zoneid, Custom 3 = bannerid, Cost = Auto).
 - Offer (Фаза 1, 100% веса): LosPollos Multi-GEO Dating Smartlink (порог вывода $100 USDT по вторникам).
 - Banner IDs (bannerPersonaMap): 27974458=klaudia (CZ1), 27974459=kasia (CZ2), 27974460=karolina (CZ3), 27974461=mature (CZ5).
 
 ШАГ 0 (СЕЙЧАС — ДО ОТПРАВКИ ЧЕРНОВИКА 12293420 НА МОДЕРАЦИЮ):
-1. В BeMob -> Traffic Sources -> PropellerAds добавь в Custom 4 параметр user_activity = {user_activity} (чтобы видеть High vs Medium внутри одного $45 теста; если в Target URL черновика 12293420 есть лишний &city={city}, замени его на &user_activity={user_activity}).
+1. В BeMob -> Traffic Sources -> PropellerAds добавь в Custom 4 параметр user_activity = {user_activity} (чтобы видеть High vs Medium внутри одного $45 теста; в Target URL черновика 12293420 замени лишний &city={city} на &user_activity={user_activity}).
 2. Выстави единый часовой пояс UTC+1 (Прага / CET) в отчётах PropellerAds (по умолчанию там EST!), BeMob и LosPollos.
-3. Проведи 1 чистый Pre-Flight: проверь https://pobliz.online/?city=Praha&zone=9999&bid=27974461&cid=TEST1&bemobdata=TESTDATA (фото mature/Petra + CTA href ведёт на 4xth8.bemobtrcks.com/click/1 с bemobdata=TESTDATA), затем сделай 1 проверку PropellerAds Tracking -> Test Conversion (БЕЗ VPN и БЕЗ ввода e-mail на оффере!).
-4. Пришли мне подтверждение зелёного Pre-Flight — после моего "ОК" отправляй 12293420 на модерацию (цель старта открута: 15:30–16:00 CET).
+3. Проверь фикс дубля cid: открой https://pobliz.online/?city=Praha&zone=9999&bid=27974461&cid=TEST1&bemobdata=TESTDATA (фото mature/Petra + CTA href СТРОГО https://4xth8.bemobtrcks.com/click/1?bemobdata=TESTDATA без второго cid), затем сделай 1 быстрый контрольный проход (БЕЗ VPN и БЕЗ регистрации!), убедись что до charmingswain.org/eczpehh дошёл ровно ОДИН параметр cid.
+4. Как только подтвердишь чистый одиночный cid — отправляй кампанию 12293420 на модерацию с ВЫКЛЮЧЕННЫМ автостартом (запуск планируем в 15:30–16:00 CET после твоего отчёта и моего "ОК").
 
 БОЕВЫЕ ОПЕРАЦИОННЫЕ ПРАВИЛА ПОСЛЕ ЗАПУСКА (строго по docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md):
 1. ЕДИНЫЕ ЧАСЫ И ГИГИЕНА: Перед любым отчётом сверяй UTC+1 (Прага / CET) во всех 3 кабинетах, наличие Cost > $0 в BeMob и расхождение кликов BeMob vs LosPollos (<20%; если >25% -> стоп и диагностика).

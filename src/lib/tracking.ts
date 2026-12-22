@@ -143,7 +143,8 @@ export function buildOutboundClickUrl(
     ? override?.fallbackSmartlinkUrl
     : campaignConfig.fallbackSmartlinkUrl;
 
-  const chosen = isPlaceholderUrl(preferredBase) ? fallback : preferredBase;
+  const usingBemob = !isPlaceholderUrl(preferredBase);
+  const chosen = usingBemob ? preferredBase : fallback;
 
   if (!chosen || isPlaceholderUrl(chosen)) {
     return '#';
@@ -151,38 +152,27 @@ export function buildOutboundClickUrl(
 
   try {
     const url = new URL(chosen.trim());
-    if (ctx.bemobData && !url.searchParams.has('bemobdata')) {
-      url.searchParams.set('bemobdata', ctx.bemobData);
+    if (usingBemob) {
+      // BeMob /click/1 forwards extra query params onto the Offer URL.
+      // Pass ONLY bemobdata so Offer URL params like cid={clickId} are never duplicated or polluted.
+      if (ctx.bemobData && !url.searchParams.has('bemobdata')) {
+        url.searchParams.set('bemobdata', ctx.bemobData);
+      }
+      return url.toString();
     }
-    if (ctx.clickId && !url.searchParams.has('cid')) {
-      url.searchParams.set('cid', ctx.clickId);
-    }
+
+    // Fallback direct Smartlink (only used if BeMob Click URL is not configured)
     if (ctx.zoneId && !url.searchParams.has('zone')) {
       url.searchParams.set('zone', ctx.zoneId);
     }
     if (ctx.bannerId && !url.searchParams.has('bid')) {
       url.searchParams.set('bid', ctx.bannerId);
     }
-    if (ctx.creativeId && !url.searchParams.has('c')) {
-      url.searchParams.set('c', ctx.creativeId);
-    }
-    if (ctx.variant && !url.searchParams.has('v')) {
-      url.searchParams.set('v', ctx.variant);
-    }
     if (ctx.locale && !url.searchParams.has('geo')) {
       url.searchParams.set('geo', ctx.locale === 'cs' ? 'cz' : 'pl');
     }
-    if (options?.personaId) {
-      url.searchParams.set('p', options.personaId);
-    }
-    if (options?.source) {
+    if (options?.source && !url.searchParams.has('src')) {
       url.searchParams.set('src', options.source);
-    }
-    if (options?.answers?.intent) {
-      url.searchParams.set('intent', options.answers.intent);
-    }
-    if (options?.answers?.age) {
-      url.searchParams.set('age', options.answers.age);
     }
     return url.toString();
   } catch {
