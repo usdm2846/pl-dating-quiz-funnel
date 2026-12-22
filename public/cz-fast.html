@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F4F6" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Poblíž · Online profily v okolí</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111318'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23E11D48'/%3E%3C/svg%3E" />
+  <link rel="dns-prefetch" href="https://4xth8.bemobtrcks.com" />
+  <link rel="preconnect" href="https://4xth8.bemobtrcks.com" crossorigin />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: #F4F4F6;
+      color: #111318;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.35;
+    }
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 10px 12px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 10px;
+    }
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #111318;
+    }
+    .brand span { color: #E11D48; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1F2937;
+      max-width: 68%;
+    }
+    .pill-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16A34A;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+      flex-shrink: 0;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px -12px rgba(17, 19, 24, 0.16);
+    }
+    .photo-link {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 44vh;
+      min-height: 245px;
+      max-height: 360px;
+      background: #E5E7EB;
+      overflow: hidden;
+      text-decoration: none;
+    }
+    .photo-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      display: block;
+    }
+    .photo-grad {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 92px;
+      background: linear-gradient(to top, rgba(17,19,24,0.78), rgba(17,19,24,0.22) 55%, rgba(17,19,24,0));
+      pointer-events: none;
+    }
+    .photo-badges {
+      position: absolute;
+      top: 10px; left: 10px; right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(17, 19, 24, 0.68);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .photo-cap {
+      position: absolute;
+      left: 14px; right: 14px; bottom: 11px;
+      color: #FFFFFF;
+      pointer-events: none;
+    }
+    .name-row {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+    }
+    .city-row {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.92);
+      margin-top: 1px;
+    }
+    .body {
+      padding: 14px 14px 16px;
+    }
+    .msg {
+      background: #F8FAFC;
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #111318;
+      line-height: 1.38;
+    }
+    .peers {
+      margin-top: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      background: #FFF1F2;
+      border: 1px solid #FECDD3;
+      border-radius: 14px;
+      text-decoration: none;
+      color: #9F1239;
+    }
+    .peers-left { display: flex; align-items: center; }
+    .avatars { display: flex; }
+    .avatars img {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 50% 18%;
+      border: 2px solid #FFFFFF;
+      margin-left: -7px;
+      background: #E5E7EB;
+    }
+    .avatars img:first-child { margin-left: 0; }
+    .peers-cnt {
+      margin-left: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111318;
+    }
+    .peers-go {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #E11D48;
+      white-space: nowrap;
+    }
+    .cta {
+      margin-top: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 56px;
+      border-radius: 16px;
+      background: #E11D48;
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      box-shadow: 0 10px 22px -8px rgba(225, 29, 72, 0.65);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .cta:active { transform: scale(0.98); background: #BE123C; }
+    .trust {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4B5563;
+    }
+    .trust .ok { color: #15803D; }
+    .foot {
+      margin-top: auto;
+      padding-top: 14px;
+      text-align: center;
+      font-size: 11px;
+      color: #6B7280;
+      line-height: 1.45;
+    }
+    .foot-links { margin-top: 4px; }
+    .foot-links button {
+      background: none;
+      border: 0;
+      color: #6B7280;
+      font-size: 11px;
+      padding: 2px 5px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17,19,24,0.65);
+      z-index: 50;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #FFFFFF;
+      color: #1F2937;
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 18px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .modal h3 { font-size: 16px; margin-bottom: 8px; color: #111318; }
+    .modal button {
+      margin-top: 12px;
+      width: 100%;
+      height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: #111318;
+      color: #FFFFFF;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    @media (max-height: 670px) {
+      .photo-link { height: 39vh; min-height: 210px; }
+      .body { padding: 11px 12px 13px; }
+      .cta { height: 52px; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand">poblíž<span>.</span></div>
+      <div class="pill">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="pill-txt" id="topOnline">34 online · V okolí</span>
+      </div>
+    </header>
+
+    <article class="card">
+      <a id="photoHref" class="photo-link" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+        <img id="heroImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" fetchpriority="high" decoding="async" />
+        <div class="photo-grad"></div>
+        <div class="photo-badges">
+          <span class="badge"><span class="dot" aria-hidden="true"></span><span id="statusBadge">Online teď</span></span>
+          <span class="badge">18+ · Diskrétně</span>
+        </div>
+        <div class="photo-cap">
+          <div class="name-row" id="personaTitle">Lucie, 25</div>
+          <div class="city-row" id="personaCity">Aktivní v tvém okolí</div>
+        </div>
+      </a>
+
+      <div class="body">
+        <div class="msg" id="personaMsg">„Nudím se dnes večer. Chceš si chvíli psát? Mrkni na profil.“</div>
+
+        <a id="peersHref" class="peers" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <div class="peers-left">
+            <div class="avatars" id="peerAvatars">
+              <img src="/assets/ugc/nikola_thumb.webp" alt="" width="30" height="30" />
+              <img src="/assets/ugc/veronika_thumb.webp" alt="" width="30" height="30" />
+              <img src="/assets/ugc/jana_thumb.webp" alt="" width="30" height="30" />
+            </div>
+            <span class="peers-cnt" id="peersCnt">+18 dalších online</span>
+          </div>
+          <span class="peers-go">Zobrazit &rsaquo;</span>
+        </a>
+
+        <a id="ctaHref" class="cta" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <span id="ctaText">Pokračovat zdarma (18+)</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+
+        <div class="trust">
+          <span class="ok">&#10003; Zdarma</span>
+          <span>&#10003; Bez karty</span>
+          <span>&#10003; Plná diskrétnost</span>
+        </div>
+      </div>
+    </article>
+
+    <footer class="foot">
+      <div>Fotky jsou ilustrační. Poblíž zobrazuje partnerské seznamky pro dospělé (18+).</div>
+      <div class="foot-links">
+        <button type="button" data-legal="privacy">Soukromí</button>
+        <button type="button" data-legal="terms">Podmínky</button>
+        <button type="button" data-legal="contact">Kontakt</button>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="modalTitle">Informace</h3>
+      <p id="modalBody"></p>
+      <button type="button" id="modalClose">Zavřít</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var BEMOB_BASE = 'https://4xth8.bemobtrcks.com/click/1';
+      var PERSONAS = {
+        lucie: {
+          id: 'lucie', name: 'Lucie, 25', img: '/assets/ugc/lucie.webp', focus: '50% 34%',
+          status: 'Online teď', msg: '„Nudím se dnes večer. Chceš si chvíli psát? Mrkni na profil.“',
+          cta: 'Otevřít profil Lucie (18+)'
+        },
+        nikola: {
+          id: 'nikola', name: 'Nikola, 28', img: '/assets/ugc/nikola.webp', focus: '50% 30%',
+          status: 'Online teď', msg: '„Jsem teď volná. Chceš si večer psát bez zbytečných her?“',
+          cta: 'Otevřít profil Nikoly (18+)'
+        },
+        veronika: {
+          id: 'veronika', name: 'Veronika, 31', img: '/assets/ugc/veronika.webp', focus: '50% 34%',
+          status: 'Online teď', msg: '„Jsem doma sama a nechci ještě spát. Podívej se na můj profil.“',
+          cta: 'Otevřít profil Veroniky (18+)'
+        },
+        jana: {
+          id: 'jana', name: 'Jana, 38', img: '/assets/ugc/jana.webp', focus: '50% 30%',
+          status: 'Aktivní teď · 35+', msg: '„Diskrétně, bez her a zbytečného čekání. Mrkni, kdo je online.“',
+          cta: 'Zobrazit profily 35+ zdarma'
+        }
+      };
+      var ORDER = ['lucie', 'nikola', 'veronika', 'jana'];
+      var BMAP = {
+        '27974458': 'lucie', '27974459': 'nikola', '27974460': 'veronika', '27974461': 'jana'
+      };
+      var ALIAS = {
+        ugc1: 'lucie', lucie: 'lucie', lucka: 'lucie', klaudia: 'lucie', tereza: 'lucie',
+        ugc2: 'nikola', nikola: 'nikola', niki: 'nikola', kasia: 'nikola', katka: 'nikola',
+        ugc3: 'veronika', veronika: 'veronika', verca: 'veronika', karolina: 'veronika', klara: 'veronika',
+        ugc4: 'jana', jana: 'jana', petra: 'jana', mature: 'jana', zrale: 'jana'
+      };
+      var CITIES = {
+        praha:['Praha','v Praze'], prague:['Praha','v Praze'], prag:['Praha','v Praze'],
+        brno:['Brno','v Brně'], ostrava:['Ostrava','v Ostravě'], plzen:['Plzeň','v Plzni'],
+        pilsen:['Plzeň','v Plzni'], liberec:['Liberec','v Liberci'], olomouc:['Olomouc','v Olomouci'],
+        ceskebudejovice:['České Budějovice','v Českých Budějovicích'], budejovice:['České Budějovice','v Českých Budějovicích'],
+        hradeckralove:['Hradec Králové','v Hradci Králové'], hradec:['Hradec Králové','v Hradci Králové'],
+        pardubice:['Pardubice','v Pardubicích'], ustinadlabem:['Ústí nad Labem','v Ústí nad Labem'],
+        usti:['Ústí nad Labem','v Ústí nad Labem'], zlin:['Zlín','ve Zlíně'], havirov:['Havířov','v Havířově'],
+        kladno:['Kladno','v Kladně'], most:['Most','v Mostě'], opava:['Opava','v Opavě'],
+        jihlava:['Jihlava','v Jihlavě'], frydekmistek:['Frýdek-Místek','ve Frýdku-Místku'],
+        teplice:['Teplice','v Teplicích'], karvina:['Karviná','v Karviné'], karlovyvary:['Karlovy Vary','v Karlových Varech'],
+        chomutov:['Chomutov','v Chomutově'], decin:['Děčín','v Děčíně'], mladaboleslav:['Mladá Boleslav','v Mladé Boleslavi'],
+        jablonecnadnisou:['Jablonec nad Nisou','v Jablonci nad Nisou'], prostejov:['Prostějov','v Prostějově'],
+        prerov:['Přerov','v Přerově'], ceskalipa:['Česká Lípa','v České Lípě'], trebic:['Třebíč','v Třebíči'],
+        tabor:['Tábor','v Táboře'], znojmo:['Znojmo','ve Znojmě'], kolin:['Kolín','v Kolíně'],
+        pribram:['Příbram','v Příbrami'], cheb:['Cheb','v Chebu'], pisek:['Písek','v Písku'],
+        trutnov:['Trutnov','v Trutnově'], kromeriz:['Kroměříž','v Kroměříži'], vsetin:['Vsetín','ve Vsetíně'],
+        sumperk:['Šumperk','v Šumperku'], uherskehradiste:['Uherské Hradiště','v Uherském Hradišti'],
+        breclav:['Břeclav','v Břeclavi'], hodonin:['Hodonín','v Hodoníně'], jicin:['Jičín','v Jičíně'],
+        novyjicin:['Nový Jičín','v Novém Jičíně'], litomerice:['Litoměřice','v Litoměřicích'],
+        chrudim:['Chrudim','v Chrudimi'], klatovy:['Klatovy','v Klatovech'], sokolov:['Sokolov','v Sokolově'],
+        ceskykrumlov:['Český Krumlov','v Českém Krumlově'], beroun:['Beroun','v Berouně'],
+        melnik:['Mělník','v Mělníku'], kutnahora:['Kutná Hora','v Kutné Hoře'], nachod:['Náchod','v Náchodě'],
+        trinec:['Třinec','v Třinci'], orlova:['Orlová','v Orlové'], blansko:['Blansko','v Blansku']
+      };
+      var BAD_CITY = { unknown:1, none:1, 'null':1, undefined:1, na:1, city:1, other:1, czechia:1, czechrepublic:1, cz:1, cesko:1, europe:1 };
+
+      function norm(s) {
+        var str = String(s || '');
+        return (str.normalize ? str.normalize('NFD') : str).replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+      function parseParams() {
+        var out = {};
+        try {
+          var sp = new URLSearchParams(location.search);
+          sp.forEach(function (v, k) {
+            var lk = (k || '').toLowerCase();
+            var tv = (v || '').trim();
+            if (tv && tv.indexOf('{') === -1 && tv.indexOf('}') === -1 && !out[lk]) out[lk] = tv;
+          });
+        } catch (e) {}
+        return out;
+      }
+      function beacon(ev) {
+        try {
+          var u = '/t/' + ev + '?r=' + Math.random().toString(36).slice(2, 9);
+          if (window.fetch) {
+            fetch(u, { method: 'GET', keepalive: true, cache: 'no-store', credentials: 'omit' }).catch(function () {});
+          } else {
+            var i = new Image(); i.src = u;
+          }
+        } catch (e) {}
+      }
+
+      var q = parseParams();
+      var bid = q.bid || q.bannerid || '';
+      var lookKey = ALIAS[norm(q.look)] || ALIAS[norm(q.name)] || (bid && BMAP[bid]) || '';
+      if (!lookKey && bid && /^\d+$/.test(bid)) {
+        lookKey = ORDER[parseInt(bid, 10) % ORDER.length];
+      }
+      var persona = PERSONAS[lookKey] || PERSONAS.lucie;
+
+      // Resolve city
+      var rawCity = (q.city || '').split(',')[0].trim();
+      var cKey = norm(rawCity.replace(/\s+\d+[a-z]?$/i, ''));
+      var cHit = cKey && !BAD_CITY[cKey] ? CITIES[cKey] : null;
+      var cityDisplay = cHit ? cHit[0] : (rawCity && cKey.length >= 2 && !BAD_CITY[cKey] ? rawCity : 'V okolí');
+      var cityLoc = cHit ? cHit[1] : (rawCity && cKey.length >= 2 && !BAD_CITY[cKey] ? ('v okolí města ' + rawCity) : 'v tvém okolí');
+      var onlineCnt = cityDisplay === 'Praha' ? 42 : (cityDisplay === 'Brno' || cityDisplay === 'Ostrava' ? 27 : 19);
+      var peersCnt = cityDisplay === 'Praha' ? 21 : (cityDisplay === 'Brno' ? 16 : 12);
+
+      // Apply persona + city
+      var heroImg = document.getElementById('heroImg');
+      heroImg.src = persona.img;
+      heroImg.style.objectPosition = persona.focus;
+      document.getElementById('statusBadge').textContent = persona.status;
+      document.getElementById('personaTitle').textContent = persona.name;
+      document.getElementById('personaCity').textContent = 'Aktivní ' + cityLoc;
+      document.getElementById('personaMsg').textContent = persona.msg;
+      document.getElementById('ctaText').textContent = persona.cta;
+      document.getElementById('topOnline').textContent = onlineCnt + ' online · ' + cityDisplay;
+      document.getElementById('peersCnt').textContent = '+' + peersCnt + ' dalších ' + cityLoc;
+
+      // Update peer avatars excluding active persona
+      var avWrap = document.getElementById('peerAvatars');
+      var others = ORDER.filter(function (k) { return k !== persona.id; });
+      avWrap.innerHTML = others.map(function (k) {
+        return '<img src="/assets/ugc/' + k + '_thumb.webp" alt="" width="30" height="30" />';
+      }).join('');
+
+      // Build clean BeMob click URL (strictly ONLY bemobdata, zero duplicate cid)
+      var clickUrl = BEMOB_BASE;
+      if (q.bemobdata) {
+        clickUrl = BEMOB_BASE + '?bemobdata=' + encodeURIComponent(q.bemobdata);
+      }
+      ['photoHref', 'peersHref', 'ctaHref'].forEach(function (id) {
+        var el = document.getElementById(id);
+        el.href = clickUrl;
+        el.addEventListener('click', function () {
+          beacon('fast-cta');
+        });
+      });
+
+      // Fire page view beacon immediately
+      beacon('fast-view');
+
+      // Lightweight legal modal
+      var LEGAL = {
+        privacy: ['Ochrana soukromí (GDPR)', 'Poblíž neshromažďuje osobní údaje ani e-mailové adresy na této stránce. Při přechodu na partnerskou seznamku se uplatní zásady soukromí příslušného provozovatele.'],
+        terms: ['Podmínky používání', 'Stránka je určena výhradně osobám starším 18 let. Fotografie mají ilustrační charakter a stránka zobrazuje nabídky partnerských seznamek.'],
+        contact: ['Kontakt', 'Pro dotazy a podporu napište na kontakt@pobliz.online.']
+      };
+      var bg = document.getElementById('modalBg');
+      document.querySelectorAll('[data-legal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = LEGAL[btn.getAttribute('data-legal')];
+          if (!item) return;
+          document.getElementById('modalTitle').textContent = item[0];
+          document.getElementById('modalBody').textContent = item[1];
+          bg.classList.add('open');
+        });
+      });
+      document.getElementById('modalClose').addEventListener('click', function () { bg.classList.remove('open'); });
+      bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.remove('open'); });
+    })();
+  </script>
+</body>
+</html>

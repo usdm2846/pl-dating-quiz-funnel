@@ -22,9 +22,38 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/t/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/t/:event",
+      "destination": "/t.gif"
+    },
+    {
+      "source": "/cz-fast",
+      "destination": "/cz-fast.html"
+    },
+    {
+      "source": "/cz-fast/",
+      "destination": "/cz-fast.html"
+    },
+    {
+      "source": "/cz-q2",
+      "destination": "/cz-q2.html"
+    },
+    {
+      "source": "/cz-q2/",
+      "destination": "/cz-q2.html"
+    },
     {
       "source": "/",
       "has": [
