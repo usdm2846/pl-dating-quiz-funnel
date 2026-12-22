@@ -148,23 +148,50 @@ export function resolvePolishCity(rawCity: string | null | undefined): CityForms
   const fallback: CityForms = { display: 'Twoja okolica', locative: 'w Twojej okolicy', isFallback: true };
   if (!rawCity) return fallback;
 
-  const trimmed = rawCity.normalize('NFC').trim();
-  if (!trimmed || trimmed.length < 2 || trimmed.includes('{') || trimmed.includes('}') || trimmed.length > 36) {
+  const rawTrimmed = rawCity.normalize('NFC').trim();
+  if (!rawTrimmed || rawTrimmed.includes('{') || rawTrimmed.includes('}')) {
     return fallback;
   }
 
-  const key = normalizeKey(trimmed);
-  if (!key || key.length < 2 || INVALID_PL_CITIES.has(key)) {
+  // Strip comma-delimited region/country suffixes before length check (e.g. "Gorzów Wielkopolski, Lubusz Voivodeship, Poland")
+  const base = rawTrimmed.replace(/,.*$/, '').trim();
+  if (!base || base.length < 2 || base.length > 36) {
     return fallback;
   }
 
-  const hit = CITY_MAP[key];
-  if (hit) {
-    return { ...hit, isFallback: false };
+  const baseKey = normalizeKey(base);
+  if (!baseKey || baseKey.length < 2 || INVALID_PL_CITIES.has(baseKey)) {
+    return fallback;
   }
 
-  if (/^[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż\s-]+$/.test(trimmed) && /[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2}/.test(trimmed)) {
-    return { display: trimmed, locative: `w okolicy ${trimmed}`, isFallback: false };
+  // Strip trailing district numbers & hyphenated districts strictly for dictionary lookup;
+  // exact base is checked first to preserve hyphenated cities ("Bielsko-Biała", "Jastrzębie-Zdrój", "Kędzierzyn-Koźle")
+  // and unmapped hyphenated cities ("Skarżysko-Kamienna", "Czechowice-Dziedzice") fall back with intact base.
+  const noNum = base.replace(/\s+\d+[a-z]?$/i, '').trim();
+  const noLastHyphen = noNum
+    .replace(/\s*[-–]\s*[^-–]+$/, '')
+    .replace(/\s+\d+[a-z]?$/i, '')
+    .trim();
+  const noFirstHyphen = noNum
+    .replace(/\s*[-–]\s*.*$/, '')
+    .replace(/\s+\d+[a-z]?$/i, '')
+    .trim();
+
+  for (const candidate of [base, noNum, noLastHyphen, noFirstHyphen]) {
+    if (!candidate || candidate.length < 2) continue;
+    const key = normalizeKey(candidate);
+    if (!key || key.length < 2 || INVALID_PL_CITIES.has(key)) continue;
+    const hit = CITY_MAP[key];
+    if (hit) {
+      return { ...hit, isFallback: false };
+    }
+  }
+
+  if (
+    /^[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż\s-]+$/.test(base) &&
+    /[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]{2}/.test(base)
+  ) {
+    return { display: base, locative: `w okolicy ${base}`, isFallback: false };
   }
 
   return fallback;

@@ -16,8 +16,23 @@
       (function () {
         try {
           var q = new URLSearchParams(location.search);
-          var langQ = (q.get('lang') || '').toLowerCase();
-          var geoQ = (q.get('geo') || '').toLowerCase();
+          var qpMap = {};
+          q.forEach(function (val, k) {
+            var lk = (k || '').toLowerCase();
+            var v = (val || '').trim();
+            if (v && v.indexOf('{') === -1 && v.indexOf('}') === -1 && !Object.prototype.hasOwnProperty.call(qpMap, lk)) {
+              qpMap[lk] = v;
+            }
+          });
+          var gp = function () {
+            for (var i = 0; i < arguments.length; i++) {
+              var v = qpMap[arguments[i].toLowerCase()];
+              if (v) return v;
+            }
+            return '';
+          };
+          var langQ = gp('lang').toLowerCase();
+          var geoQ = gp('geo').toLowerCase();
           if (langQ === 'pl' || geoQ === 'pl') {
             document.documentElement.lang = 'pl';
             document.title = 'Blisko · Wolny wieczór? Zobacz, kto czeka w okolicy';
@@ -66,10 +81,10 @@
               .trim();
           };
           var bmap = /*__BANNER_PERSONA_MAP__*/{};
-          var bid = (q.get('bid') || q.get('bannerid') || '').trim();
+          var bid = gp('bid', 'bannerid');
           var mapped = bid && bmap[bid] ? key(bmap[bid]) : '';
-          var look = key(q.get('look')) || mapped;
-          var nameKey = key(q.get('name')) || mapped;
+          var look = key(gp('look')) || mapped;
+          var nameKey = key(gp('name')) || mapped;
           var id = looks.indexOf(look) >= 0 ? look : names[nameKey] || 'klaudia';
           var link = document.createElement('link');
           link.rel = 'preload';

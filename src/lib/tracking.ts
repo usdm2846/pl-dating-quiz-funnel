@@ -36,6 +36,23 @@ function cleanParam(val: string | null): string | null {
   return trimmed;
 }
 
+function getParamCI(params: URLSearchParams, ...names: string[]): string | null {
+  const byLower = new Map<string, string>();
+  for (const [key, value] of params.entries()) {
+    const cleaned = cleanParam(value);
+    if (cleaned === null) continue;
+    const lower = key.toLowerCase();
+    if (!byLower.has(lower)) {
+      byLower.set(lower, cleaned);
+    }
+  }
+  for (const name of names) {
+    const hit = byLower.get(name.toLowerCase());
+    if (hit !== undefined) return hit;
+  }
+  return null;
+}
+
 export function parseCampaignContext(): CampaignContext {
   const params = new URLSearchParams(window.location.search);
   const locale = resolveLocale(
@@ -43,27 +60,27 @@ export function parseCampaignContext(): CampaignContext {
     window.location.pathname,
     window.location.hostname,
   );
-  const vRaw = (cleanParam(params.get('v')) ?? campaignConfig.defaultVariant).toLowerCase();
+  const vRaw = (getParamCI(params, 'v') ?? campaignConfig.defaultVariant).toLowerCase();
   const variant: 'a' | 'b' = vRaw === 'b' ? 'b' : 'a';
-  const bannerId = cleanParam(params.get('bid')) ?? cleanParam(params.get('bannerid'));
+  const bannerId = getParamCI(params, 'bid', 'bannerid');
 
   const bannerMap = (campaignConfig.bannerPersonaMap ?? {}) as Record<string, string>;
   const mappedValue = bannerId && bannerMap[bannerId] ? bannerMap[bannerId] : null;
-  const name = cleanParam(params.get('name')) ?? mappedValue ?? null;
-  const look = cleanParam(params.get('look')) ?? mappedValue ?? null;
+  const name = getParamCI(params, 'name') ?? mappedValue ?? null;
+  const look = getParamCI(params, 'look') ?? mappedValue ?? null;
 
   return {
     locale,
-    rawCity: cleanParam(params.get('city')),
+    rawCity: getParamCI(params, 'city'),
     name,
     look,
     variant,
-    creativeId: cleanParam(params.get('c')),
+    creativeId: getParamCI(params, 'c'),
     bannerId,
-    zoneId: cleanParam(params.get('zone')) ?? cleanParam(params.get('zoneid')),
-    clickId: cleanParam(params.get('cid')) ?? cleanParam(params.get('clickid')),
-    bemobData: cleanParam(params.get('bemobdata')),
-    devPreview: import.meta.env.DEV && params.get('preview') === 'ads',
+    zoneId: getParamCI(params, 'zone', 'zoneid'),
+    clickId: getParamCI(params, 'cid', 'clickid'),
+    bemobData: getParamCI(params, 'bemobdata'),
+    devPreview: import.meta.env.DEV && (getParamCI(params, 'preview') ?? '').toLowerCase() === 'ads',
   };
 }
 
@@ -75,7 +92,7 @@ function isPlaceholderUrl(url: string | undefined): boolean {
 export function getSupportEmail(locale: Locale = 'pl'): string {
   const override = LOCALE_OVERRIDES[locale]?.supportEmail;
   if (override) return override;
-  return campaignConfig.supportEmail || (locale === 'cs' ? 'kontakt@pobliz.online' : 'kontakt@blisko.pl');
+  return campaignConfig.supportEmail || (locale === 'cs' ? 'kontakt@pobliz.online' : 'kontakt@bliskopl.online');
 }
 
 export function isLiveOfferConfigured(locale: Locale = 'pl'): boolean {

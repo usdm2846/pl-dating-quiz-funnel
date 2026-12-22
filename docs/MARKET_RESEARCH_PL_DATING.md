@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Историческое исследование v1 (PL, `2026-12-19`):** после снятия живых ставок PropellerAds и eCPM LosPollos приоритетный запуск переведён на Чехию (`CZ Mobile Push`, `https://pobliz.online/`). Актуальная юнит-экономика и правила оптимизации — [`docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md`](./GROK_BOT_OPTIMIZATION_PLAYBOOK.md).
+
 # Рыночный анализ: Дейтинг Push + Квиз-преленд в Польше (PL)
 
 **Дата фиксации данных:** `2026-12-19`  

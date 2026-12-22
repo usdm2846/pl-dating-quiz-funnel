@@ -53,7 +53,7 @@ function CreativeCard({
     <div className="flex flex-col rounded-[22px] bg-[#1C1715] p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="font-mono-tabular rounded-full bg-[#C7344B] px-2.5 py-0.5 text-xs font-semibold text-white">
+          <span className="tabular-nums rounded-full bg-[#C7344B] px-2.5 py-0.5 text-xs font-semibold text-white">
             {item.id}
           </span>
           <span className="text-xs font-semibold text-[#E2B57E]">{item.segment}</span>
@@ -72,7 +72,7 @@ function CreativeCard({
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between text-[11px] text-[#666666]">
               <span>{geo === 'cz' ? 'Chrome · teď' : 'Chrome · teraz'}</span>
-              <span className="font-mono-tabular">192x192</span>
+              <span className="tabular-nums">192x192</span>
             </div>
             <p className="mt-0.5 truncate text-[14px] font-bold leading-snug text-[#111111]">
               {expandedTitle}
@@ -96,10 +96,10 @@ function CreativeCard({
         <div className="flex items-center justify-between text-[#CBBDB4]">
           <span>
             Title ({sampleCity}):{' '}
-            <code className="font-mono-tabular text-[#F5EFEA]">{item.title}</code>
+            <code className="font-mono text-[#F5EFEA]">{item.title}</code>
           </span>
           <span
-            className={`font-mono-tabular font-semibold ${
+            className={`tabular-nums font-semibold ${
               titleLen <= 30 ? 'text-[#7BC79A]' : 'text-[#F4A5AE]'
             }`}
           >
@@ -109,10 +109,10 @@ function CreativeCard({
 
         <div className="flex items-center justify-between text-[#CBBDB4]">
           <span className="truncate pr-2">
-            Desc: <code className="font-mono-tabular text-[#F5EFEA]">{item.description}</code>
+            Desc: <code className="font-mono text-[#F5EFEA]">{item.description}</code>
           </span>
           <span
-            className={`font-mono-tabular shrink-0 font-semibold ${
+            className={`tabular-nums shrink-0 font-semibold ${
               descLen <= 40 ? 'text-[#7BC79A]' : 'text-[#F4A5AE]'
             }`}
           >
@@ -136,8 +136,8 @@ function CreativeCard({
 
       {/* File Paths for PropellerAds Upload */}
       <div className="mt-3 rounded-[14px] bg-[#14100F] p-2.5 text-[11px] text-[#9E8E85]">
-        <p className="truncate font-mono-tabular">Icon: {item.iconFile}</p>
-        <p className="mt-0.5 truncate font-mono-tabular">Banner: {item.bannerFile}</p>
+        <p className="truncate font-mono">Icon: {item.iconFile}</p>
+        <p className="mt-0.5 truncate font-mono">Banner: {item.bannerFile}</p>
       </div>
 
       {/* Actions */}
@@ -188,12 +188,12 @@ export function AdStudioPreview() {
       <div className="mx-auto max-w-6xl px-5 py-8">
         <header className="flex flex-col gap-4 border-b border-[#2F2724] pb-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="font-mono-tabular text-xs font-medium text-[#E2B57E]">
+            <p className="tabular-nums text-xs font-medium text-[#E2B57E]">
               {geo === 'cz'
                 ? 'PROPELLERADS PUSH STUDIO · CZECH REPUBLIC (CZ) · MOBILE ANDROID PRIORITY'
                 : 'PROPELLERADS PUSH STUDIO · POLAND (PL) · 4 TARGET SEGMENTS'}
             </p>
-            <h1 className="font-display mt-2 text-3xl font-medium tracking-[-0.02em]">
+            <h1 className="mt-2 text-3xl font-bold tracking-[-0.02em]">
               {geo === 'cz'
                 ? 'Матрица CZ Push-креативов Poblíž (Фаза 1: $45)'
                 : 'Матрица PL Push-креативов Blisko под разные ЦА'}

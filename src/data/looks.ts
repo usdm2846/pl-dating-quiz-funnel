@@ -6,6 +6,7 @@
 import type { Locale } from './i18n';
 
 export type LookId = 'klaudia' | 'kasia' | 'karolina' | 'city' | 'mature' | 'cafe';
+// Canonical BeMob ?age=37-44 tracking token; UI label intentionally displays '37–45+'
 export type AgeBucket = '24-29' | '30-36' | '37-44';
 
 export interface Look {

@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Исторический протокол Совета v1 (PL, `2026-12-19`):** отражает аудит первой версии польского квиза. Актуальный продакшен — Story-Flow `Poblíž.` (`https://pobliz.online/`) + `Blisko.` (`https://bliskopl.online/`); боевые правила ведения — [`docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md`](./GROK_BOT_OPTIMIZATION_PLAYBOOK.md).
+
 # Протокол Совета ревьюеров («Прожарка» связки PL Push + Blisko Quiz)
 
 **Дата аудита:** `2026-12-19`  

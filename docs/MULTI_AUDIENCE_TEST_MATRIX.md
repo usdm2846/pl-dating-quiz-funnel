@@ -1,16 +1,21 @@
-# Матрица тестирования 4 ЦА v2 (после прожарки Советом ревьюеров)
+# Матрица тестирования 4 ЦА v2 (Польша / PL Reference Matrix)
 
-Обновлённая боевая матрица под **`$100`** тест в **PropellerAds PL Classic Push -> `Blisko` (3-шаговый польский квиз) -> BeMob -> Trafee Smartlink**. Все фото пересняты под **100% проход Mainstream-модерации**, а все польские тексты переписаны нативным копирайтером (убраны канцеляриты, ложные обещания `darmowy czat`, абсолютные `100%` и спам-слова).
+> [!NOTE]
+> **Статус:** Референсная матрица для будущего запуска **Польши (`PL`, `https://bliskopl.online/`)**.  
+> Актуальный боевой запуск сейчас идёт на **Чехию (`CZ`, `https://pobliz.online/`)** — см. [`docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md`](./GROK_BOT_OPTIMIZATION_PLAYBOOK.md) и CZ Push Pack (`CZ1–CZ6`) в [`docs/CZ_MIGRATION_AND_GROK_BOT_PLAYBOOK.md`](./CZ_MIGRATION_AND_GROK_BOT_PLAYBOOK.md).
+
+Обновлённая боевая матрица под тест в **PropellerAds PL Classic Push -> `Blisko.` (3-шаговый польский квиз) -> BeMob -> Smartlink / PL SOI**. Все фото сняты под **100% проход Mainstream-модерации** (одетые портреты без белья на `192x192`), а все польские тексты переписаны нативным копирайтером (убраны канцеляриты, ложные обещания `darmowy czat`, фейковые расстояния в `km` и спам-слова).
 
 ---
 
-## Обязательные настройки PropellerAds (Раунд 1, `$50`)
+## Обязательные настройки PropellerAds (будущий тест PL)
 
-- **Формат:** Classic Push, `Mainstream`, `CPC`, **строго `User Activity: High`** *(не смешивать `High + Medium` в одной кампании!)*
-- **Таргетинг:** `GEO: Poland`, **`Language: Polish (pl)`**, `Android 10+`, `Chrome + Samsung Internet`
-- **Расписание (Dayparting, CET):** вырезать `02:00 – 07:00 CET` (пик CR: `18:00 – 00:30` и `12:00 – 14:30`)
-- **Кап:** `$15 – $18 / день`, общий лимит Раунда 1 = `$50` (`$50` резерв на Раунд 2)
-- **Стоп-лосс по зонам (`Zone ID`):** расход `>= $1.75` с `0` лидов **ИЛИ** `>= 25` кликов с `LP CTR < 18%` -> мгновенный **Blacklist**
+- **Формат:** Classic Push ONLY (без IPP и Brokers), `Mainstream`, `Manual CPC`, `User Activity: High + Medium` с обязательным пробросом **`custom4={user_activity}`** в BeMob *(для разделения когорт без дробления бюджета)*
+- **Таргетинг:** `GEO: Poland`, **`Language: Polish (pl)`**, `Android 9+`, `Chrome + Samsung Browser + Opera + Edge`
+- **Расписание (Dayparting, CET):** вырезать ночь `01:00 – 08:30 CET` (пик CR: `16:00 – 00:00 CET`)
+- **Кап:** `$12 – $15 / день`, `1 click / 24h` на креатив
+- **Примечание по `{city}`:** PropellerAds Classic Push не подставляет `{city}` в пуш-заголовки — в продакшене для PL использовать 0-macro заголовки (`N1–N6` из `src/data/creatives.ts`), а `{city}` подставляется на квизе через **BeMob GeoIP**.
+- **Стоп-лосс по зонам (`{zone_id}`):** строго по двухуровневому Правилу 3 из [`docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md`](./GROK_BOT_OPTIMIZATION_PLAYBOOK.md).
 
 ---
 
@@ -29,10 +34,10 @@
 
 | ID | Сегмент ЦА | Персонаж | Title (`<= 30`) | Description (`<= 40`) | Иконка (`192x192`) | Баннер (`720x480`) |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **R1** | ЦА-4: Local Choice | **Karolina, 31** (балкон на закате) | `{city}: kawa czy wino?` (`27–29`) | `Karolina (31) jest 2 km stąd. Piszesz?` (`38`) | `karolina_icon_192x192.jpg` | `banner_b1_karolina_balcony_720x480.jpg` |
+| **R1** | ЦА-4: Local Choice | **Karolina, 31** (балкон на закате) | `Kawa czy wino wieczorem?` (`24`) | `Karolina (31) blisko Ciebie. Piszesz?` (`37`) | `karolina_icon_192x192.jpg` | `banner_b1_karolina_balcony_720x480.jpg` |
 | **R2** | ЦА-1: Late-Night (20:00+) | **Natalia, 27** (вечер у окна) | `Natalia (27): nie śpisz?` (`24`) | `Spokojny wieczór w domu. Popiszemy?` (`35`) | `natalia_icon_192x192.jpg` | `banner_c1_natalia_window_720x480.jpg` |
 | **R3** | ЦА-2: Discreet 30–50 | **Wiktoria, 33** (вечернее бистро) | `Nowe profile w okolicy` (`22`) | `Wiktoria (33): dyskretnie, bez ściemy` (`37`) | `wiktoria_icon_192x192.jpg` | `banner_d1_wiktoria_bistro_720x480.jpg` |
-| **R4** | ЦА-3: Evening Urgency | **Karolina, 31** (выход из дома) | `Karolina (31) jest 2 km stąd` (`28`) | `Napiszesz, zanim wyjdę z domu?` (`30`) | `karolina_icon_192x192.jpg` | `banner_a2_karolina_lounge_720x480.jpg` |
+| **R4** | ЦА-3: Evening Urgency | **Karolina, 31** (выход из дома) | `Karolina (31) jest blisko` (`25`) | `Napiszesz, zanim wyjdę z domu?` (`30`) | `karolina_icon_192x192.jpg` | `banner_a2_karolina_lounge_720x480.jpg` |
 
 ---
 

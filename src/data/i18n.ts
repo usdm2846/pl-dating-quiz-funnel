@@ -15,8 +15,15 @@ export function resolveLocale(
   hostname: string = window.location.hostname,
 ): Locale {
   const params = new URLSearchParams(search);
-  const langQ = (params.get('lang') ?? '').toLowerCase();
-  const geoQ = (params.get('geo') ?? '').toLowerCase();
+  let langQ = '';
+  let geoQ = '';
+  for (const [k, v] of params.entries()) {
+    const lk = k.toLowerCase();
+    const tv = v.trim();
+    if (!tv || tv.includes('{') || tv.includes('}')) continue;
+    if (lk === 'lang' && !langQ) langQ = tv.toLowerCase();
+    if (lk === 'geo' && !geoQ) geoQ = tv.toLowerCase();
+  }
 
   if (langQ === 'pl' || geoQ === 'pl') return 'pl';
   if (langQ === 'cs' || langQ === 'cz' || geoQ === 'cz') return 'cs';
@@ -26,7 +33,8 @@ export function resolveLocale(
   const isDevHost = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.vercel.app');
   if (
     !isDevHost &&
-    (/\.cz$/i.test(host) || /(^|\.)(blizkocz|blizko|pobliz|dnesvecer)[a-z0-9-]*\./i.test(host))
+    !/\.pl$/i.test(host) &&
+    (/\.cz$/i.test(host) || /(^|\.)(pobliz|blizkocz|dnesvecer)[a-z0-9-]*\./i.test(host))
   ) {
     return 'cs';
   }
@@ -158,6 +166,7 @@ export const UI_COPY: Record<Locale, LocaleCopy> = {
     q2Options: [
       { id: '24-29', main: '24–29', chip: '24–29 lat' },
       { id: '30-36', main: '30–36', chip: '30–36 lat' },
+      // Canonical BeMob ?age=37-44 tracking token; UI label intentionally displays '37–45+'
       { id: '37-44', main: '37–45+', chip: '37–45+ lat' },
       { id: 'any', main: 'Dowolny', chip: 'Każdy wiek' },
     ],
@@ -246,6 +255,7 @@ export const UI_COPY: Record<Locale, LocaleCopy> = {
     q2Options: [
       { id: '24-29', main: '24–29', chip: '24–29 let' },
       { id: '30-36', main: '30–36', chip: '30–36 let' },
+      // Canonical BeMob ?age=37-44 tracking token; UI label intentionally displays '37–45+'
       { id: '37-44', main: '37–45+', chip: '37–45+ let' },
       { id: 'any', main: 'Nezáleží', chip: 'Jakýkoliv věk' },
     ],

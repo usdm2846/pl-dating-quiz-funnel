@@ -150,35 +150,49 @@ export function resolveCzechCity(rawCity: string | null | undefined): CityForms 
   const fallback: CityForms = { display: 'Tvoje okolí', locative: 'v tvém okolí', isFallback: true };
   if (!rawCity) return fallback;
 
-  const trimmed = rawCity.normalize('NFC').trim();
-  if (!trimmed || trimmed.length < 2 || trimmed.includes('{') || trimmed.includes('}') || trimmed.length > 36) {
+  const rawTrimmed = rawCity.normalize('NFC').trim();
+  if (!rawTrimmed || rawTrimmed.includes('{') || rawTrimmed.includes('}')) {
     return fallback;
   }
 
-  const key = normalizeCzKey(trimmed);
-  if (!key || key.length < 2 || INVALID_CZ_CITIES.has(key)) {
+  // Strip comma-delimited region/country suffixes before length check (e.g. "České Budějovice, Jihočeský kraj, Czechia")
+  const base = rawTrimmed.replace(/,.*$/, '').trim();
+  if (!base || base.length < 2 || base.length > 36) {
     return fallback;
   }
 
-  const exact = CITY_MAP_CZ[key];
-  if (exact) {
-    return { ...exact, isFallback: false };
+  const baseKey = normalizeCzKey(base);
+  if (!baseKey || baseKey.length < 2 || INVALID_CZ_CITIES.has(baseKey)) {
+    return fallback;
   }
 
-  // Strip CZ carrier GeoIP district suffixes like "Praha 4", "Prague 10", "Brno-Královo Pole", "Praha-Smíchov"
-  const stripped = trimmed
+  // Strip trailing district numbers & hyphenated districts strictly for dictionary lookup;
+  // exact base is checked first to preserve hyphenated cities like "Frýdek-Místek".
+  const noNum = base.replace(/\s+\d+[a-z]?$/i, '').trim();
+  const noLastHyphen = noNum
+    .replace(/\s*[-–]\s*[^-–]+$/, '')
     .replace(/\s+\d+[a-z]?$/i, '')
-    .replace(/[-–]\s*.*$/, '')
     .trim();
-  if (stripped && stripped !== trimmed) {
-    const baseHit = CITY_MAP_CZ[normalizeCzKey(stripped)];
-    if (baseHit) {
-      return { ...baseHit, isFallback: false };
+  const noFirstHyphen = noNum
+    .replace(/\s*[-–]\s*.*$/, '')
+    .replace(/\s+\d+[a-z]?$/i, '')
+    .trim();
+
+  for (const candidate of [base, noNum, noLastHyphen, noFirstHyphen]) {
+    if (!candidate || candidate.length < 2) continue;
+    const key = normalizeCzKey(candidate);
+    if (!key || key.length < 2 || INVALID_CZ_CITIES.has(key)) continue;
+    const hit = CITY_MAP_CZ[key];
+    if (hit) {
+      return { ...hit, isFallback: false };
     }
   }
 
-  if (/^[A-Za-zÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž\s-]+$/.test(trimmed) && /[A-Za-zÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž]{2}/.test(trimmed)) {
-    return { display: trimmed, locative: `v okolí města ${trimmed}`, isFallback: false };
+  if (
+    /^[A-Za-zÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž\s-]+$/.test(base) &&
+    /[A-Za-zÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž]{2}/.test(base)
+  ) {
+    return { display: base, locative: `v okolí města ${base}`, isFallback: false };
   }
 
   return fallback;

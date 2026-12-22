@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Исторический дизайн-документ v1 (PL, `2026-12-19`):** UI был переработан в 3-шаговый Story-Flow (`public/assets/looks/`), а приоритетный запуск перенесён на Чехию (`https://pobliz.online/`). Актуальная боевая документация — [`docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md`](./GROK_BOT_OPTIMIZATION_PLAYBOOK.md) и [`docs/CZ_MIGRATION_AND_GROK_BOT_PLAYBOOK.md`](./CZ_MIGRATION_AND_GROK_BOT_PLAYBOOK.md).
+
 # Creative Direction & High-CTR Push Ad Pack Blueprint (Poland / PL)
 
 **Funnel:** PropellerAds Mainstream Classic Push (`PL`, Android Mobile) -> Polish Mobile-First Quiz Pre-lander (`Blisko`) -> BeMob -> Trafee Dating Smartlink (SOI)  

@@ -233,9 +233,9 @@ function TopBar({
 
 function StepChip({ children, live = false }: { children: ReactNode; live?: boolean }) {
   return (
-    <span className="glass inline-flex h-7 items-center gap-2 rounded-full px-3 text-[12px] font-semibold tracking-[0.01em] text-white/95">
+    <span className="glass inline-flex h-7 max-w-full items-center gap-2 rounded-full px-3 text-[12px] font-semibold tracking-[0.01em] text-white/95">
       {live && <span className="live-dot h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden="true" />}
-      <span>{children}</span>
+      <span className="truncate">{children}</span>
     </span>
   );
 }
@@ -435,7 +435,7 @@ export function QuizApp({ ctx }: QuizAppProps) {
   const ageChip = copy.q2Options.find((o) => o.id === answers.age)?.chip;
   const ctaLabel = copy.resultPrimaryCta(stats.matchCount);
   const step1ChipLabel =
-    !city.isFallback && city.locative.length <= 16
+    !city.isFallback && city.locative.length <= 26
       ? copy.step1ChipWithLoc(city.locative)
       : copy.step1ChipFallback;
 

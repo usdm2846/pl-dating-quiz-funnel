@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "verify": "node scripts/verify-funnel.mjs",
+    "verify:live": "node scripts/verify-funnel.mjs --live"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

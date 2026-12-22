@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Протокол Совета по конверсии v2 (Story-Flow UI, `2026-12-21`):** все изменения из таблицы ниже внедрены в `src/`. Актуальные правила запуска и оптимизации CZ-кампании (`12293420`) — [`docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md`](./GROK_BOT_OPTIMIZATION_PLAYBOOK.md).
+
 # Протокол Совета по конверсии v2 (Story-Flow CRO + Polish Copy + Mainstream Balance)
 
 **Дата аудита:** `2026-12-21`  

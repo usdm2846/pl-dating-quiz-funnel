@@ -1,72 +1,70 @@
-# PL Dating Quiz Funnel — Trafee Smartlink + PropellerAds Push ($100 Starter Test)
+# Multi-GEO Dating Quiz Funnel (`Poblíž.` CZ + `Blisko.` PL) — PropellerAds Push + BeMob + LosPollos
 
-Полный боевой комплект для запуска тестовой арбитражной связки **3А**:  
-**PropellerAds Push (Польша, PL)** -> **Польский интерактивный квиз-преленд** -> **BeMob S2S Tracker** -> **Trafee Dating Smartlink (SOI, вывод USDT TRC-20 от $50 + бонус +10% по Starter Pack)**.
+Боевая мультигео-воронка для запуска Push-арбитража на дейтинг (SOI Smartlink) с приоритетным стартом на **Чехию (`CZ`, Android Mobile Classic Push, банк `$96` = `$45` Фаза 1 + `$51` Фаза 2)** и сохранённой **польской версией (`PL`)** на отдельном домене:
 
-> **Для Grok-бота (регистрация и онбординг):** начинай сразу с [`docs/GROK_BOT_REGISTRATION_PLAYBOOK.md`](./docs/GROK_BOT_REGISTRATION_PLAYBOOK.md) — там все URL, точные ответы менеджеру для быстрого апрува аккаунта Trafee, настройки BeMob и PropellerAds, а также список полей, которые нужно вернуть в конфиг.
+- **Приоритетный боевой запуск (Чехия, `CZ`):** **`https://pobliz.online/`** (бренд **`Poblíž.`**, `<html lang="cs">`, 3-шаговый сторис-квиз, словарь **111 городов ЧР** в 6-м падеже) -> **BeMob (`4xth8.bemobtrcks.com`)** -> **LosPollos Dating Smartlink** (уже одобрен, вывод USDT от `$100` по вторникам).
+- **Польская версия (интактна для заявок в партнёрки, `PL`):** **`https://bliskopl.online/`** (бренд **`Blisko.`**, `<html lang="pl">`, словарь **104 городов Польши** в падеже `Miejscownik`). Резервный чешский путь: `https://bliskopl.online/cz`.
+
+> **Для Grok-бота (актуальное боевое ведение CZ):** начинай сразу с **[`docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md`](./docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md)** — там все 7 жёстких правил оптимизации, комплаенс-файрвол PropellerAds Mainstream, проверенная математика `$45 + $51`, формат отчётности и готовый Мастер-Промпт.
 
 ---
 
 ## Навигация по документации
 
-| Документ | Назначение | Кому читать |
-| :--- | :--- | :--- |
-| **[`docs/CZ_MIGRATION_AND_GROK_BOT_PLAYBOOK.md`](./docs/CZ_MIGRATION_AND_GROK_BOT_PLAYBOOK.md)** | **Приоритет #1 (CZ Mobile Push):** запуск Чехии (`$45` тест, LosPollos eCPM `$47.32` vs Optimal `$0.007`), боевой чешский домен `https://pobliz.online/` + `/cz`, точная карта изменений для Grok-бота (партнёрки, BeMob, PropellerAds) и CZ Push Pack (`CZ1–CZ6`) | **Grok Bot** / Владелец (актуальный запуск) |
-| **[`docs/GROK_BOT_REGISTRATION_PLAYBOOK.md`](./docs/GROK_BOT_REGISTRATION_PLAYBOOK.md)** | Базовая инструкция онбординга и регистрации в Top-5 CPA (**AdsEmpire**, **Cpamatica**, **LosPollos**, **iMonetizeIt**, **Trafee**), **PropellerAds**, **BeMob** | **Grok Bot** / Оператор |
-| **[`docs/CONVERSION_COUNCIL_V2_PROTOCOL.md`](./docs/CONVERSION_COUNCIL_V2_PROTOCOL.md)** | Протокол Совета по конверсии v2 (CRO-архитектор, PL Direct-Response копирайтер, Аудитор модерации Mainstream): разбор антиконверсионных «тормозов», живые плашки, age-smart карусель, SOI пресейл и Round 3 пуши | Владелец / CRO / Аудит |
-| **[`docs/REVIEWER_COUNCIL_PROTOCOL.md`](./docs/REVIEWER_COUNCIL_PROTOCOL.md)** | Протокол жёсткой «прожарки» 3-сторонним Советом ревьюеров v1 (Арбитражник CRO, Польский копирайтер, Аудитор модерации/антифрода) + все внедрённые P0/P1 фиксы | Владелец / Аудит |
-| **[`docs/MULTI_AUDIENCE_TEST_MATRIX.md`](./docs/MULTI_AUDIENCE_TEST_MATRIX.md)** | Боевая матрица **4 ЦА × 8 Push-креативов v2** (сырое селфи, зрелая 39+, вечерний флирт, локальный дейт) с готовыми файлами `192x192` / `720x480` и польскими текстами | Медиабайер (загрузка в PropellerAds) |
-| **[`docs/CREATIVE_DIRECTION_AND_AD_PACK.md`](./docs/CREATIVE_DIRECTION_AND_AD_PACK.md)** | Полная арт-дирекция `Blisko`, токены дизайна, польская сетка копирайта и 20-городской словарь падежей (`Miejscownik`) | Дизайнер / Разработчик |
-| **[`docs/MARKET_RESEARCH_PL_DATING.md`](./docs/MARKET_RESEARCH_PL_DATING.md)** | Разбор рынка дейтинг-пушей в Польше (PL): бенчмарки CTR/CPC/SOI, юнит-экономика `$100` теста, правила модерации PropellerAds Mainstream vs Adult, формулы оптимизации зон | Владелец / Медиабайер |
-| **[`docs/TRACKING_AND_FUNNEL_SPEC.md`](./docs/TRACKING_AND_FUNNEL_SPEC.md)** | Техническая схема S2S-трекинга (`PropellerAds -> BeMob -> Quiz -> Trafee -> Postback`) с точными макросами (`${SUBID}`, `{zoneid}`, `{clickid}`, `{track}`, `{sum}`) | Разработчик / Grok Bot |
-| **[`config/campaign.example.json`](./config/campaign.example.json)** | Шаблон конфигурации ссылок трекера и смартлинка (после регистрации заполнить в `src/config/campaign.json`) | Оператор / Разработчик |
+| Приоритет | Документ | Назначение | Кому читать |
+| :---: | :--- | :--- | :--- |
+| **#1 (LIVE)** | **[`docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md`](./docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md)** | **Главная операционная система Grok Bot:** Совет 5 специалистов (41 первоисточник + 9 YouTube-интервью), 6 high-ROI приёмов, 7 правил оптимизации `$45 + $51`, комплаенс-файрвол и Мастер-Промпт | **Grok Bot** / Владелец *(главный документ)* |
+| **#2 (LIVE)** | **[`docs/CZ_MIGRATION_AND_GROK_BOT_PLAYBOOK.md`](./docs/CZ_MIGRATION_AND_GROK_BOT_PLAYBOOK.md)** | Запуск **CZ Mobile Push (`https://pobliz.online/`)**: чеклист UI PropellerAds (`12293420`), безопасный Pre-Flight без VPN, CZ Push Pack (`CZ1–CZ6`) и Dual-Track Фаза 2 | **Grok Bot** / Владелец |
+| **#3 (TECH)** | **[`docs/TRACKING_AND_FUNNEL_SPEC.md`](./docs/TRACKING_AND_FUNNEL_SPEC.md)** | Точная спецификация S2S-трекинга (`PropellerAds -> BeMob -> Quiz -> LosPollos/Trafee -> HTTPS Postback`), кейс-инсенситивные параметры URL, `bemobdata` и `bannerPersonaMap` | Разработчик / **Grok Bot** |
+| **#4 (OPS)** | **[`docs/GROK_BOT_REGISTRATION_PLAYBOOK.md`](./docs/GROK_BOT_REGISTRATION_PLAYBOOK.md)** | Онбординг и статусы Top-5 CPA (**LosPollos** одобрен, **Trafee** Demo, **Cpamatica / IMI / AdsEmpire**), настройка BeMob и PropellerAds | **Grok Bot** / Оператор |
+| **#5 (PL REF)** | **[`docs/MULTI_AUDIENCE_TEST_MATRIX.md`](./docs/MULTI_AUDIENCE_TEST_MATRIX.md)** | Референсная польская матрица **4 ЦА × 8 Push-креативов** (`PL`, `bliskopl.online`) для будущего масштабирования после Чехии | Медиабайер (будущий тест PL) |
+| **#6 (CONFIG)** | **[`config/campaign.example.json`](./config/campaign.example.json)** | Схема конфига (`src/config/campaign.json` уже заполнен живыми значениями BeMob/LosPollos/`bannerPersonaMap`) | Разработчик |
+| **Архив v1/v2** | [`CONVERSION_COUNCIL_V2_PROTOCOL.md`](./docs/CONVERSION_COUNCIL_V2_PROTOCOL.md), [`REVIEWER_COUNCIL_PROTOCOL.md`](./docs/REVIEWER_COUNCIL_PROTOCOL.md), [`CREATIVE_DIRECTION_AND_AD_PACK.md`](./docs/CREATIVE_DIRECTION_AND_AD_PACK.md), [`MARKET_RESEARCH_PL_DATING.md`](./docs/MARKET_RESEARCH_PL_DATING.md) | Исторические протоколы редизайна Story-Flow, арт-дирекции и первоначального PL-исследования | Справочник / Аудит |
 
 ---
 
-## Архитектура связки
+## Живая архитектура связки (`CZ` #1)
 
 ```mermaid
 flowchart LR
-    PA["PropellerAds Push (PL, $100)"] -->|"zoneid, SUBID, cost, city"| BM1["BeMob Campaign URL"]
-    BM1 -->|"clickid, city, variant"| QZ["Polish Quiz Pre-lander (4 шага, <300ms)"]
-    QZ -->|"CTA / Back-Button -> BeMob /click"| BM2["BeMob Click Redirect"]
-    BM2 -->|"track={clickid}"| TR["Trafee Dating Smartlink (PL SOI)"]
-    TR -->|"S2S Postback: cid={track}&payout={sum}"| BM1
-    BM1 -->|"S2S Postback: aid / tid / visitor_id=${SUBID}"| PA
+    PA["PropellerAds Classic Push<br/>(CZ Android 9+, ID 12293420)<br/>$45 Фаза 1 + $51 Фаза 2"] -->|"zoneid, ${SUBID}, cost,<br/>campaignid, bannerid, user_activity"| BM1["BeMob Campaign URL<br/>(4xth8.bemobtrcks.com)"]
+    BM1 -->|"GeoIP city, zone, bid,<br/>cid, bemobdata"| QZ["Poblíž. CZ Story-Quiz<br/>(pobliz.online, 3 шага, <300ms)<br/>enableBackButtonRedirect: false"]
+    QZ -->|"CTA / Card / Peers -> /click/1<br/>+ bemobdata"| BM2["BeMob Click Redirect<br/>(/click/1)"]
+    BM2 -->|"cid={clickId}"| LP["LosPollos Multi-GEO<br/>Dating Smartlink (CZ SOI)"]
+    LP -->|"S2S Postback:<br/>cid={cid}&payout={sum}"| BM1
+    BM1 -->|"HTTPS S2S Postback:<br/>visitor_id={externalId}&payout={payout}"| PA
 ```
 
 ---
 
-## Юнит-экономика стартового теста ($100)
+## Проверенная юнит-экономика запуска (`CZ Mobile Push`, банк `$96`)
 
-| Параметр | Ориентир (PL Push) | Комментарий |
+| Параметр | Значение (CZ Mobile) | Комментарий |
 | :--- | :--- | :--- |
-| Стартовый депозит в PropellerAds | `$100.00` | Минимальный депозит, разбиваем на 2 круга: `$50–$60` сбор данных и чистка зон + `$40–$50` пролив по лучшим зонам/креативам |
-| Средний CPC (Польша, Push) | `$0.018 – $0.029` | В среднем `3,450 – 5,500` кликов на `$100` |
-| Ожидаемый CTR Push-креативов | `1.5% – 2.8%` | Мессенджер- и локал-углы на натуральных портретах с `{city}` |
-| CTR пробоя квиза (LP CTR) | `45% – 62%` | 3–4 микро-вопроса на живом польском + мгновенный матч |
-| Средний eCPL (PL SOI Smartlink) | `$0.80 – $2.00` (бленд `~$1.30`) | Оплата за бесплатную регистрацию (Single Opt-In) |
-| Порог вывода Trafee Starter Pack | `$50.00` в **USDT (TRC-20)** | Первые 3 месяца, до 2 выводов с бонусом **+10%** на 1-ю выплату (холд 1-й выплаты 7 дней, далее еженедельно) |
-| Базовый сценарий первого теста | Вложено `$100` -> возврат `~$95` USDT | Учебный минус `~-$17` с учётом домена/мелочей; при выходе на `CR >= 2.3%` на 2-м круге — выход в плюс |
+| Общий банк в PropellerAds | **`$96.00`** | **Фаза 1 Discovery:** `$45` (`$12/д`, `$40` UI cap на перелив очереди) + **Фаза 2 Dual-Track:** `$51` (`$35` Whitelist `70%` + `$16` Explorer `Exclude WL+BL` `30%`) |
+| Ставка старта (`Manual CPC`) | **`$0.008`** *(коридор `$0.007–$0.010`)* | Потолок аукциона CZ всего `$0.016` (в **2.7×** дешевле PL `$0.043`) |
+| Точка безубыточности (`BE eCPM`) | **`$22.86 – $28.57`** | При `CPC $0.008` и целевом `LP CTR 28–35%` |
+| Ориентир CZ eCPM (LosPollos) | **`$25–$40`** Push-only *(бенчмарк `$36.7–$47.32`)* | Реалистичный коридор с учётом поправки на Push-трафик (живые TOP-20 LosPollos 2026: `$36.7–$78.1`) |
+| Порог вывода LosPollos | **`$100.00` USDT** *(по вторникам)* | Выход на первый вывод `$100+` требует всего **`+4.2%`** суммарного ROI на `$96` (и открывает скрин статистики для активации **Trafee**) |
 
 ---
 
-## Статус разработки репозитория
+## Статус проекта и автоматическая верификация
 
-- [x] Документация для Grok-бота (регистрация Trafee / PropellerAds / BeMob)
-- [x] Рыночный анализ PL Dating Push + спецификация S2S-трекинга
-- [x] Креативная дирекция и боевая матрица **4 ЦА × 8 Push-креативов** (`creatives/propellerads/icons/` `192x192` + `creatives/propellerads/banners/` `720x480` и `360x240`)
-- [x] Высококонверсионный польский квиз-преленд `Blisko` + A/B варианты (`?v=a` / `?v=b`) + 20 городов в польском падеже + Back-button монетизация + студия превью (`?preview=ads`)
-- [x] Продакшен-деплой на чистом домене (Vercel): **`https://bliskopl.online/`** (демо с Message Match: `https://bliskopl.online/?city=Warszawa&name=Maja&v=a`)
-- [x] Редизайн преленда в формате «сторис» (вариант B): фото на весь экран, 3 вопроса, age-smart карусель «Który wieczór wybierasz?», экран результата с живыми плашками, полоской аватаров совпадений и SOI-пресейлом (`Odblokuj N profili za darmo` + `Darmowe konto w 30 sek. (tylko e-mail)`). 6 образов в `public/assets/looks/` (`src/data/looks.ts`); главная по умолчанию — Klaudia. Фото героя меняется под креатив: `?look=klaudia|kasia|karolina|city|mature|cafe` или `?name=<имя из пуша>` (Wiktoria → karolina, Agnieszka → mature, Maja/Natalia → cafe)
-- [x] Conversion Council v2: удалены «убийцы» CTR (`Zdjęcie poglądowe` с фото, `Dobieramy serwis`, `Partnerski serwis randkowy` под CTA, escape-кнопка `Wybierz inny wieczór`), добавлена GPU-анимация sheen на CTA и обновлён Round 3 Push Pack (`N1–N6`) под Mainstream-модерацию (`<=30`/`<=40` симв. даже на `Bielsko-Biała`)
-- [x] **Чешская версия (`Blízko.`, Вариант А — приоритетный запуск CZ Mobile Push):** полноценная нативная чешская локализация на боевом домене **`https://pobliz.online/`** (+ резервный путь `https://bliskopl.online/cz`, `cz.html` + `vercel.json` без 404), словарь 75+ городов ЧР в 6-м падеже (`v Praze`, `v Brně`, `ve Zlíně`, `v Českých Budějovicích`) с очисткой районов, 3-уровневый онлайн, чешский `LegalModal` (`GDPR` + `zákon č. 110/2019 Sb.`), проброс `bemobdata`, CZ Push Pack (`CZ1–CZ6`) и [гайд миграции для Grok-бота](./docs/CZ_MIGRATION_AND_GROK_BOT_PLAYBOOK.md)
-- [ ] Подстановка живых ссылок BeMob / Top-5 CPA (LosPollos, Trafee, Cpamatica, AdsEmpire, iMonetizeIt) в `src/config/campaign.json` *(после апрува)*
+- [x] **Multi-GEO Vercel Production (`blisko-pl`):** `https://pobliz.online/` (`dist/cz.html`, `<html lang="cs">`, бренд `Poblíž.`) и `https://bliskopl.online/` (`dist/pl.html`, `<html lang="pl">`, бренд `Blisko.`) разведены через `vercel.json` на уровне Edge CDN без 404 на `/` и `/index.html`, с заголовками `X-Content-Type-Options: nosniff` и `Referrer-Policy: no-referrer-when-downgrade`.
+- [x] **3-шаговый Story-Flow квиз + 6 образов (`public/assets/looks/`):** полноэкранные портреты с `0ms` inline-прелоадом, age-smart карусель, кликабельные hero-карточка (`src=card`), полоска совпадений (`src=peers`) и sticky CTA (`src=cta`), честный GDPR-футер и `enableBackButtonRedirect: false`.
+- [x] **Харденинг GeoIP и трекинга:** словари **111 чешских** и **104 польских** городов с очисткой `, Czechia` / районов (`Brno - Královo-Pole`, `Warszawa - Praga-Północ`), кейс-инсенситивный парсер параметров (`cid`/`clickId`, `bid`/`bannerId`, `zone`/`zoneId`, `bemobdata`) и защита от нераскрытых `{macro}`.
+- [x] **Живой конфиг `src/config/campaign.json`:** вшиты `https://4xth8.bemobtrcks.com/click/1`, LosPollos fallback и 4 боевых `bannerPersonaMap` ID кампании PropellerAds **`12293420`** (`27974458–27974461`).
+- [x] **Автоматизированный QA (`scripts/verify-funnel.mjs`):** проверка конфига, ассетов, `vercel.json`, inline-bootstrap (`node:vm`), модулей трекинга/GeoIP, `dist/` SHA-256 и живого продакшена (`--live`).
+- [x] **Grok Bot Genius Playbook:** полная операционная система на базе 41 первоисточника и 9 расшифровок YouTube-интервью ([`docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md`](./docs/GROK_BOT_OPTIMIZATION_PLAYBOOK.md)).
 
-## Быстрый старт и деплой
+## Команды разработки и проверки
 
 ```bash
 npm install
-npm run dev        # Локально: / (квиз) и /?preview=ads (студия Push-креативов)
-npm run build      # Сборка production-бандла в dist/ (готово к деплою на Cloudflare Pages / Vercel)
+npm run dev          # Локально: / (квиз), /cz.html (CZ), /?preview=ads (студия креативов)
+npm run typecheck    # Строгая проверка TypeScript (tsc --noEmit)
+npm run build        # Продакшн-сборка в dist/ (pl.html + cz.html для Vercel Edge)
+npm run verify       # Локальный полный QA-прогон (6/6 проверок: конфиг, vm, unit, dist, preview)
+npm run verify:live  # Боевой прогон (7/7): проверка https://pobliz.online/, https://bliskopl.online/ и SHA-256 паритета
 ```

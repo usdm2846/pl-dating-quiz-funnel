@@ -2,6 +2,19 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer-when-downgrade"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {
@@ -23,7 +36,27 @@
       "destination": "/cz.html"
     },
     {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "pobliz.online"
+        }
+      ],
+      "destination": "/cz.html"
+    },
+    {
       "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.pobliz.online"
+        }
+      ],
+      "destination": "/cz.html"
+    },
+    {
+      "source": "/index.html",
       "has": [
         {
           "type": "host",
@@ -38,7 +71,19 @@
         {
           "type": "host",
           "value": {
-            "re": "^(.*\\.)?(pobliz|blizkocz|blizko|dnesvecer)\\..*$"
+            "re": "^((.*\\.)?(pobliz|blizkocz|dnesvecer)\\..*|.*\\.cz)$"
+          }
+        }
+      ],
+      "destination": "/cz.html"
+    },
+    {
+      "source": "/index.html",
+      "has": [
+        {
+          "type": "host",
+          "value": {
+            "re": "^((.*\\.)?(pobliz|blizkocz|dnesvecer)\\..*|.*\\.cz)$"
           }
         }
       ],
@@ -58,6 +103,10 @@
     },
     {
       "source": "/",
+      "destination": "/pl.html"
+    },
+    {
+      "source": "/index.html",
       "destination": "/pl.html"
     }
   ]
