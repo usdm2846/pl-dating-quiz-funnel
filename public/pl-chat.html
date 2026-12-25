@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D12" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Wiadomość (1) · Online w okolicy</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0D12'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23FF2D55'/%3E%3C/svg%3E" />
+  <link rel="dns-prefetch" href="https://4xth8.bemobtrcks.com" />
+  <link rel="preconnect" href="https://4xth8.bemobtrcks.com" crossorigin />
+  <link rel="preload" as="image" href="/assets/ugc/nikola.webp" fetchpriority="high" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: #0B0D12;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.35;
+    }
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 10px 12px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: #131722;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .user-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .ava-wrap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .ava-wrap img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      border: 2px solid #22C55E;
+      display: block;
+    }
+    .ava-dot {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #22C55E;
+      border: 2px solid #131722;
+    }
+    .user-meta { min-width: 0; }
+    .user-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4ADE80;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .age-pill {
+      flex-shrink: 0;
+      background: rgba(255, 45, 85, 0.16);
+      border: 1px solid rgba(255, 45, 85, 0.42);
+      color: #FF6B88;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .chat-card {
+      margin-top: 10px;
+      background: #131722;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+    }
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 2px;
+      background: #0B0D12;
+      height: 36vh;
+      min-height: 220px;
+      max-height: 300px;
+    }
+    .hero-slot, .lock-slot {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      text-decoration: none;
+      background: #1A2030;
+    }
+    .hero-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 24%;
+      display: block;
+    }
+    .lock-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 22%;
+      filter: blur(11px) brightness(0.62);
+      transform: scale(1.12);
+      display: block;
+    }
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      text-align: center;
+      background: rgba(11, 13, 18, 0.28);
+    }
+    .lock-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 45, 85, 0.92);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(255, 45, 85, 0.45);
+    }
+    .lock-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+    .lock-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: #E2E8F0;
+    }
+    .hero-tag {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(11, 13, 18, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .chat-body {
+      padding: 13px 13px 15px;
+    }
+    .time-sep {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      margin-bottom: 9px;
+    }
+    .bubble {
+      display: block;
+      text-decoration: none;
+      background: #1E2536;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px 16px 16px 4px;
+      padding: 11px 13px;
+      color: #F8FAFC;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .bubble-meta {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #94A3B8;
+    }
+    .cta {
+      margin-top: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 58px;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #FF3B63 0%, #E11D48 100%);
+      color: #FFFFFF;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      box-shadow: 0 12px 26px -8px rgba(255, 45, 85, 0.65);
+      transition: transform 0.1s ease, filter 0.1s ease;
+    }
+    .cta:active { transform: scale(0.98); filter: brightness(0.94); }
+    .reply-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: #0F131D;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 13px;
+      text-decoration: none;
+      color: #94A3B8;
+      font-size: 13.5px;
+    }
+    .reply-send {
+      flex-shrink: 0;
+      background: #22C55E;
+      color: #052E16;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .peers-strip {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: #131722;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      text-decoration: none;
+      color: #E2E8F0;
+    }
+    .peers-left { display: flex; align-items: center; }
+    .avas { display: flex; }
+    .avas img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      border: 2px solid #131722;
+      margin-left: -7px;
+      background: #1E2536;
+    }
+    .avas img:first-child { margin-left: 0; }
+    .peers-txt {
+      margin-left: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .peers-go {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #FF6B88;
+      white-space: nowrap;
+    }
+    .foot {
+      margin-top: auto;
+      padding-top: 18px;
+      text-align: center;
+      font-size: 10.5px;
+      color: #64748B;
+      line-height: 1.45;
+    }
+    .foot-links { margin-top: 4px; }
+    .foot-links button {
+      background: none;
+      border: 0;
+      color: #64748B;
+      font-size: 10.5px;
+      padding: 2px 5px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 50;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #131722;
+      color: #E2E8F0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      padding: 18px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .modal h3 { font-size: 16px; margin-bottom: 8px; color: #FFFFFF; }
+    .modal button {
+      margin-top: 12px;
+      width: 100%;
+      height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: #FF2D55;
+      color: #FFFFFF;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    @media (max-height: 670px) {
+      .media-grid { height: 32vh; min-height: 195px; }
+      .cta { height: 52px; font-size: 15.5px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a id="topHref" class="topbar" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+      <div class="user-left">
+        <div class="ava-wrap">
+          <img id="avaImg" src="/assets/ugc/nikola_thumb.webp" alt="" width="40" height="40" />
+          <span class="ava-dot" aria-hidden="true"></span>
+        </div>
+        <div class="user-meta">
+          <div class="user-name" id="userName">Natalia, 27</div>
+          <div class="user-sub" id="userSub">Online teraz · W Twojej okolicy</div>
+        </div>
+      </div>
+      <span class="age-pill">18+</span>
+    </a>
+
+    <article class="chat-card">
+      <div class="media-grid">
+        <a id="heroHref" class="hero-slot" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <img id="heroImg" src="/assets/ugc/nikola.webp" alt="" fetchpriority="high" decoding="async" />
+          <span class="hero-tag" id="heroTag">Aktywna teraz</span>
+        </a>
+        <a id="lockHref" class="lock-slot" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <img id="lockImg" src="/assets/ugc/veronika.webp" alt="" decoding="async" />
+          <div class="lock-overlay">
+            <span class="lock-icon">18+</span>
+            <span class="lock-title">+3 zdjęcia</span>
+            <span class="lock-sub">Kliknij, aby otworzyć</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="chat-body">
+        <div class="time-sep">Dzisiaj · przed chwilą</div>
+
+        <a id="bubbleHref" class="bubble" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <span id="msgText">„Hej! Mam dzisiaj wolny wieczór. Jesteś w okolicy i masz ochotę chwilę popisać bez zbędnych gier?”</span>
+          <div class="bubble-meta">
+            <span>Darmowy czat · Bez karty</span>
+            <span>Teraz ✓✓</span>
+          </div>
+        </a>
+
+        <a id="ctaHref" class="cta" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <span id="ctaText">TAK, MAM 18+ · ODPOWIEDZ TERAZ</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+
+        <a id="replyHref" class="reply-bar" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <span id="replyHint">Napisz do Natalii...</span>
+          <span class="reply-send">Wyślij</span>
+        </a>
+      </div>
+    </article>
+
+    <a id="peersHref" class="peers-strip" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+      <div class="peers-left">
+        <div class="avas">
+          <img src="/assets/ugc/lucie_thumb.webp" alt="" width="28" height="28" />
+          <img src="/assets/ugc/veronika_thumb.webp" alt="" width="28" height="28" />
+          <img src="/assets/ugc/jana_thumb.webp" alt="" width="28" height="28" />
+        </div>
+        <span class="peers-txt" id="peersTxt">+24 kobiet online w okolicy</span>
+      </div>
+      <span class="peers-go">Otwórz &rsaquo;</span>
+    </a>
+
+    <footer class="foot">
+      <div>Zdjęcia mają charakter poglądowy. Strona przeznaczona wyłącznie dla osób pełnoletnich (18+) i przekierowuje do partnerskiego serwisu randkowego.</div>
+      <div class="foot-links">
+        <button type="button" data-legal="privacy">Prywatność</button>
+        <button type="button" data-legal="terms">Regulamin</button>
+        <button type="button" data-legal="contact">Kontakt</button>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="modalTitle">Informacja</h3>
+      <p id="modalBody"></p>
+      <button type="button" id="modalClose">Zamknij</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var BEMOB_BASE = 'https://4xth8.bemobtrcks.com/click/1';
+      var PERSONAS = {
+        natalia: {
+          name: 'Natalia, 27', dative: 'Natalii', img: '/assets/ugc/nikola.webp', thumb: '/assets/ugc/nikola_thumb.webp', lock: '/assets/ugc/veronika.webp',
+          msg: '„Hej! Mam dzisiaj wolny wieczór. Jesteś {loc} i masz ochotę chwilę popisać bez zbędnych gier?”'
+        },
+        kasia: {
+          name: 'Kasia, 25', dative: 'Kasi', img: '/assets/ugc/lucie.webp', thumb: '/assets/ugc/lucie_thumb.webp', lock: '/assets/ugc/nikola.webp',
+          msg: '„Nudzę się dzisiaj wieczorem {loc}. Masz chwilę, żeby popisać na luzie?”'
+        },
+        weronika: {
+          name: 'Weronika, 31', dative: 'Weroniki', img: '/assets/ugc/veronika.webp', thumb: '/assets/ugc/veronika_thumb.webp', lock: '/assets/ugc/lucie.webp',
+          msg: '„Jeszcze nie śpię. Jeśli jesteś {loc} i szukasz dyskretnej znajomości 18+, odezwij się.”'
+        },
+        anna: {
+          name: 'Anna, 37', dative: 'Anny', img: '/assets/ugc/jana.webp', thumb: '/assets/ugc/jana_thumb.webp', lock: '/assets/ugc/nikola.webp',
+          msg: '„Cześć! Konkretnie i dyskretnie, bez zbędnego czekania. Jesteś teraz {loc}?”'
+        }
+      };
+      var ORDER = ['natalia', 'kasia', 'weronika', 'anna'];
+      var CITIES = {
+        warsaw:['Warszawa','w Warszawie'], warszawa:['Warszawa','w Warszawie'],
+        krakow:['Kraków','w Krakowie'], cracow:['Kraków','w Krakowie'],
+        wroclaw:['Wrocław','we Wrocławiu'], gdansk:['Gdańsk','w Gdańsku'],
+        poznan:['Poznań','w Poznaniu'], lodz:['Łódź','w Łodzi'],
+        katowice:['Katowice','w Katowicach'], szczecin:['Szczecin','w Szczecinie'],
+        lublin:['Lublin','w Lublinie'], bydgoszcz:['Bydgoszcz','w Bydgoszczy'],
+        bialystok:['Białystok','w Białymstoku'], gdynia:['Gdynia','w Gdyni'],
+        czestochowa:['Częstochowa','w Częstochowie'], rzeszow:['Rzeszów','w Rzeszowie'],
+        torun:['Toruń','w Toruniu'], kielce:['Kielce','w Kielcach'],
+        radom:['Radom','w Radomiu'], sosnowiec:['Sosnowiec','w Sosnowcu'],
+        gliwice:['Gliwice','w Gliwicach'], olsztyn:['Olsztyn','w Olsztynie'],
+        opole:['Opole','w Opolu'], zielonagora:['Zielona Góra','w Zielonej Górze'],
+        zabrze:['Zabrze','w Zabrzu'], bytom:['Bytom','w Bytomiu'],
+        bielskobiala:['Bielsko-Biała','w Bielsku-Białej'], rybnik:['Rybnik','w Rybniku'],
+        tychy:['Tychy','w Tychach'], plock:['Płock','w Płocku'],
+        elblag:['Elbląg','w Elblągu'], walbrzych:['Wałbrzych','w Wałbrzychu'],
+        tarnow:['Tarnów','w Tarnowie'], koszalin:['Koszalin','w Koszalinie'],
+        kalisz:['Kalisz','w Kaliszu'], legnica:['Legnica','w Legnicy'],
+        slupsk:['Słupsk','w Słupsku'], sopot:['Sopot','w Sopocie'],
+        zakopane:['Zakopane','w Zakopanem']
+      };
+      var BAD_CITY = { unknown:1, none:1, 'null':1, undefined:1, na:1, city:1, other:1, poland:1, polska:1, pl:1, europe:1 };
+
+      function norm(s) {
+        var str = String(s || '').replace(/ł/g, 'l').replace(/Ł/g, 'l');
+        return (str.normalize ? str.normalize('NFD') : str).replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+      function parseParams() {
+        var out = {};
+        try {
+          var sp = new URLSearchParams(location.search);
+          sp.forEach(function (v, k) {
+            var lk = (k || '').toLowerCase();
+            var tv = (v || '').trim();
+            if (tv && tv.indexOf('{') === -1 && tv.indexOf('}') === -1 && !out[lk]) out[lk] = tv;
+          });
+        } catch (e) {}
+        return out;
+      }
+      function beacon(ev) {
+        try {
+          var u = '/t/' + ev + '?r=' + Math.random().toString(36).slice(2, 9);
+          if (window.fetch) {
+            fetch(u, { method: 'GET', keepalive: true, cache: 'no-store', credentials: 'omit' }).catch(function () {});
+          } else {
+            var i = new Image(); i.src = u;
+          }
+        } catch (e) {}
+      }
+
+      var q = parseParams();
+      var lookKey = PERSONAS[norm(q.look)] ? norm(q.look) : '';
+      if (!lookKey && q.bid && /^\d+$/.test(q.bid)) {
+        lookKey = ORDER[parseInt(q.bid, 10) % ORDER.length];
+      }
+      var persona = PERSONAS[lookKey] || PERSONAS.natalia;
+
+      var rawCity = (q.city || '').split(',')[0].trim();
+      var cKey = norm(rawCity.replace(/\s+\d+[a-z]?$/i, ''));
+      var cHit = cKey && !BAD_CITY[cKey] ? CITIES[cKey] : null;
+      var cityDisplay = cHit ? cHit[0] : (rawCity && cKey.length >= 2 && !BAD_CITY[cKey] ? rawCity : 'Twoja okolica');
+      var cityLoc = cHit ? cHit[1] : (rawCity && cKey.length >= 2 && !BAD_CITY[cKey] ? ('w okolicy ' + rawCity) : 'w okolicy');
+      var peersCnt = cityDisplay === 'Warszawa' ? 38 : (cityDisplay === 'Kraków' || cityDisplay === 'Wrocław' ? 27 : 19);
+
+      if (persona !== PERSONAS.natalia) {
+        document.getElementById('heroImg').src = persona.img;
+        document.getElementById('avaImg').src = persona.thumb;
+        document.getElementById('lockImg').src = persona.lock;
+      }
+      document.getElementById('userName').textContent = persona.name;
+      document.getElementById('userSub').textContent = 'Online teraz · ' + cityDisplay;
+      document.getElementById('msgText').textContent = persona.msg.replace('{loc}', cityLoc);
+      document.getElementById('replyHint').textContent = 'Napisz do ' + persona.dative + '...';
+      document.getElementById('peersTxt').textContent = '+' + peersCnt + ' kobiet online ' + cityLoc;
+
+      // Build clean BeMob click URL (strictly ONLY bemobdata, zero duplicate cid)
+      var clickUrl = BEMOB_BASE;
+      if (q.bemobdata) {
+        clickUrl = BEMOB_BASE + '?bemobdata=' + encodeURIComponent(q.bemobdata);
+      }
+      ['topHref', 'heroHref', 'lockHref', 'bubbleHref', 'ctaHref', 'replyHref', 'peersHref'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.href = clickUrl;
+        el.addEventListener('click', function () {
+          beacon('plchat-cta');
+        });
+      });
+
+      beacon('plchat-view');
+
+      var LEGAL = {
+        privacy: ['Polityka prywatności (RODO)', 'Ta strona nie zbiera danych osobowych ani adresów e-mail. Po przejściu do partnerskiego serwisu randkowego obowiązują zasady prywatności jego operatora.'],
+        terms: ['Regulamin (18+)', 'Serwis przeznaczony wyłącznie dla osób pełnoletnich (18+). Zdjęcia mają charakter ilustracyjny, a strona przekierowuje do ofert partnerskich.'],
+        contact: ['Kontakt', 'W sprawach pytań i zgłoszeń napisz na kontakt@bliskopl.online.']
+      };
+      var bg = document.getElementById('modalBg');
+      document.querySelectorAll('[data-legal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = LEGAL[btn.getAttribute('data-legal')];
+          if (!item) return;
+          document.getElementById('modalTitle').textContent = item[0];
+          document.getElementById('modalBody').textContent = item[1];
+          bg.classList.add('open');
+        });
+      });
+      document.getElementById('modalClose').addEventListener('click', function () { bg.classList.remove('open'); });
+      bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.remove('open'); });
+    })();
+  </script>
+</body>
+</html>

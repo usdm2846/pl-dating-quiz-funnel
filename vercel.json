@@ -55,6 +55,14 @@
       "destination": "/cz-q2.html"
     },
     {
+      "source": "/pl-chat",
+      "destination": "/pl-chat.html"
+    },
+    {
+      "source": "/pl-chat/",
+      "destination": "/pl-chat.html"
+    },
+    {
       "source": "/",
       "has": [
         {
