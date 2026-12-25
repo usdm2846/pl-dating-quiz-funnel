@@ -365,7 +365,7 @@
         </div>
         <div class="user-meta">
           <div class="user-name" id="userName">Natalia, 27</div>
-          <div class="user-sub" id="userSub">Online teraz · W Twojej okolicy</div>
+          <div class="user-sub" id="userSub">Teraz online · w okolicy</div>
         </div>
       </div>
       <span class="age-pill">18+</span>
@@ -382,24 +382,24 @@
           <div class="lock-overlay">
             <span class="lock-icon">18+</span>
             <span class="lock-title">+3 zdjęcia</span>
-            <span class="lock-sub">Kliknij, aby otworzyć</span>
+            <span class="lock-sub">Dotknij, żeby zobaczyć</span>
           </div>
         </a>
       </div>
 
       <div class="chat-body">
-        <div class="time-sep">Dzisiaj · przed chwilą</div>
+        <div class="time-sep">Przed chwilą</div>
 
         <a id="bubbleHref" class="bubble" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
-          <span id="msgText">„Hej! Mam dzisiaj wolny wieczór. Jesteś w okolicy i masz ochotę chwilę popisać bez zbędnych gier?”</span>
+          <span id="msgText">„Hej! Mam wolny wieczór. Też jesteś w okolicy? Masz ochotę chwilę popisać na luzie, bez ściemy?”</span>
           <div class="bubble-meta">
-            <span>Darmowy czat · Bez karty</span>
+            <span>Prywatny czat · 18+</span>
             <span>Teraz ✓✓</span>
           </div>
         </a>
 
         <a id="ctaHref" class="cta" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
-          <span id="ctaText">TAK, MAM 18+ · ODPOWIEDZ TERAZ</span>
+          <span id="ctaText">TAK, MAM 18+ LAT · ODPISZ TERAZ</span>
           <span aria-hidden="true">&rarr;</span>
         </a>
 
@@ -417,9 +417,9 @@
           <img src="/assets/ugc/veronika_thumb.webp" alt="" width="28" height="28" />
           <img src="/assets/ugc/jana_thumb.webp" alt="" width="28" height="28" />
         </div>
-        <span class="peers-txt" id="peersTxt">+24 kobiet online w okolicy</span>
+        <span class="peers-txt" id="peersTxt">+19 kobiet online w okolicy</span>
       </div>
-      <span class="peers-go">Otwórz &rsaquo;</span>
+      <span class="peers-go">Zobacz &rsaquo;</span>
     </a>
 
     <footer class="foot">
@@ -446,19 +446,19 @@
       var PERSONAS = {
         natalia: {
           name: 'Natalia, 27', dative: 'Natalii', img: '/assets/ugc/nikola.webp', thumb: '/assets/ugc/nikola_thumb.webp', lock: '/assets/ugc/veronika.webp',
-          msg: '„Hej! Mam dzisiaj wolny wieczór. Jesteś {loc} i masz ochotę chwilę popisać bez zbędnych gier?”'
+          msg: '„Hej! Mam wolny wieczór. Też jesteś {loc}? Masz ochotę chwilę popisać na luzie, bez ściemy?”'
         },
         kasia: {
           name: 'Kasia, 25', dative: 'Kasi', img: '/assets/ugc/lucie.webp', thumb: '/assets/ugc/lucie_thumb.webp', lock: '/assets/ugc/nikola.webp',
-          msg: '„Nudzę się dzisiaj wieczorem {loc}. Masz chwilę, żeby popisać na luzie?”'
+          msg: '„Nudzę się dziś wieczorem {loc}. Wpadniesz chwilę popisać na luzie?”'
         },
         weronika: {
           name: 'Weronika, 31', dative: 'Weroniki', img: '/assets/ugc/veronika.webp', thumb: '/assets/ugc/veronika_thumb.webp', lock: '/assets/ugc/lucie.webp',
-          msg: '„Jeszcze nie śpię. Jeśli jesteś {loc} i szukasz dyskretnej znajomości 18+, odezwij się.”'
+          msg: '„Jeszcze nie śpię. Jeśli jesteś {loc} i wolisz konkrety bez gierek (18+), napisz.”'
         },
         anna: {
           name: 'Anna, 37', dative: 'Anny', img: '/assets/ugc/jana.webp', thumb: '/assets/ugc/jana_thumb.webp', lock: '/assets/ugc/nikola.webp',
-          msg: '„Cześć! Konkretnie i dyskretnie, bez zbędnego czekania. Jesteś teraz {loc}?”'
+          msg: '„Hej! Konkretnie i dyskretnie, bez zbędnego gadania. Jesteś teraz {loc}?”'
         }
       };
       var ORDER = ['natalia', 'kasia', 'weronika', 'anna'];
@@ -523,7 +523,7 @@
       var rawCity = (q.city || '').split(',')[0].trim();
       var cKey = norm(rawCity.replace(/\s+\d+[a-z]?$/i, ''));
       var cHit = cKey && !BAD_CITY[cKey] ? CITIES[cKey] : null;
-      var cityDisplay = cHit ? cHit[0] : (rawCity && cKey.length >= 2 && !BAD_CITY[cKey] ? rawCity : 'Twoja okolica');
+      var cityDisplay = cHit ? cHit[0] : (rawCity && cKey.length >= 2 && !BAD_CITY[cKey] ? rawCity : 'w okolicy');
       var cityLoc = cHit ? cHit[1] : (rawCity && cKey.length >= 2 && !BAD_CITY[cKey] ? ('w okolicy ' + rawCity) : 'w okolicy');
       var peersCnt = cityDisplay === 'Warszawa' ? 38 : (cityDisplay === 'Kraków' || cityDisplay === 'Wrocław' ? 27 : 19);
 
@@ -533,7 +533,7 @@
         document.getElementById('lockImg').src = persona.lock;
       }
       document.getElementById('userName').textContent = persona.name;
-      document.getElementById('userSub').textContent = 'Online teraz · ' + cityDisplay;
+      document.getElementById('userSub').textContent = 'Teraz online · ' + cityDisplay;
       document.getElementById('msgText').textContent = persona.msg.replace('{loc}', cityLoc);
       document.getElementById('replyHint').textContent = 'Napisz do ' + persona.dative + '...';
       document.getElementById('peersTxt').textContent = '+' + peersCnt + ' kobiet online ' + cityLoc;
