@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D12" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Pesan Baru (1) · Online di sekitar</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0D12'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23FF2D55'/%3E%3C/svg%3E" />
+  <link rel="dns-prefetch" href="https://4xth8.bemobtrcks.com" />
+  <link rel="preconnect" href="https://4xth8.bemobtrcks.com" crossorigin />
+  <link rel="preload" as="image" href="/assets/ugc/id_putri.webp" fetchpriority="high" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: #0B0D12;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.35;
+    }
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 10px 12px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: #131722;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .user-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .ava-wrap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+    .ava-wrap img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      border: 2px solid #22C55E;
+      display: block;
+    }
+    .ava-dot {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #22C55E;
+      border: 2px solid #131722;
+    }
+    .user-meta { min-width: 0; }
+    .user-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4ADE80;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .age-pill {
+      flex-shrink: 0;
+      background: rgba(255, 45, 85, 0.16);
+      border: 1px solid rgba(255, 45, 85, 0.42);
+      color: #FF6B88;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .chat-card {
+      margin-top: 10px;
+      background: #131722;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+    }
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 2px;
+      background: #0B0D12;
+      height: 34vh;
+      min-height: 208px;
+      max-height: 285px;
+    }
+    .hero-slot, .lock-slot {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      text-decoration: none;
+      background: #1A2030;
+    }
+    .hero-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 22%;
+      display: block;
+    }
+    .lock-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 22%;
+      filter: blur(11px) brightness(0.62);
+      transform: scale(1.12);
+      display: block;
+    }
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      text-align: center;
+      background: rgba(11, 13, 18, 0.28);
+    }
+    .lock-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 45, 85, 0.92);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(255, 45, 85, 0.45);
+    }
+    .lock-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+    .lock-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: #E2E8F0;
+    }
+    .hero-tag {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(11, 13, 18, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .chat-body {
+      padding: 12px 13px 14px;
+    }
+    .time-sep {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748B;
+      margin-bottom: 8px;
+    }
+    .bubble {
+      display: block;
+      text-decoration: none;
+      background: #1E2536;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px 16px 16px 4px;
+      padding: 11px 13px;
+      color: #F8FAFC;
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.42;
+    }
+    .bubble-meta {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #94A3B8;
+    }
+    .qr-row {
+      margin-top: 9px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .qr-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 8px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #E2E8F0;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      line-height: 1.25;
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+    .qr-chip:active {
+      background: rgba(255, 45, 85, 0.2);
+      transform: scale(0.98);
+    }
+    .cta {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 56px;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #FF3B63 0%, #E11D48 100%);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      box-shadow: 0 12px 26px -8px rgba(255, 45, 85, 0.65);
+      transition: transform 0.1s ease, filter 0.1s ease;
+    }
+    .cta:active { transform: scale(0.98); filter: brightness(0.94); }
+    .reply-bar {
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #0F131D;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 13px;
+      text-decoration: none;
+      color: #94A3B8;
+      font-size: 13.5px;
+    }
+    .reply-send {
+      flex-shrink: 0;
+      background: #22C55E;
+      color: #052E16;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .peers-strip {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: #131722;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      text-decoration: none;
+      color: #E2E8F0;
+    }
+    .peers-left { display: flex; align-items: center; min-width: 0; }
+    .avas { display: flex; flex-shrink: 0; }
+    .avas img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      border: 2px solid #131722;
+      margin-left: -7px;
+      background: #1E2536;
+    }
+    .avas img:first-child { margin-left: 0; }
+    .peers-txt {
+      margin-left: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .peers-go {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #FF6B88;
+      white-space: nowrap;
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+    .foot {
+      margin-top: auto;
+      padding-top: 16px;
+      text-align: center;
+      font-size: 10.5px;
+      color: #64748B;
+      line-height: 1.45;
+    }
+    .foot-links { margin-top: 4px; }
+    .foot-links button {
+      background: none;
+      border: 0;
+      color: #64748B;
+      font-size: 10.5px;
+      padding: 2px 5px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 50;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #131722;
+      color: #E2E8F0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      padding: 18px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .modal h3 { font-size: 16px; margin-bottom: 8px; color: #FFFFFF; }
+    .modal button {
+      margin-top: 12px;
+      width: 100%;
+      height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: #FF2D55;
+      color: #FFFFFF;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    @media (max-height: 670px) {
+      .media-grid { height: 30vh; min-height: 184px; }
+      .cta { height: 50px; font-size: 15px; }
+      .bubble { font-size: 14px; padding: 9px 11px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a id="topHref" class="topbar" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+      <div class="user-left">
+        <div class="ava-wrap">
+          <img id="avaImg" src="/assets/ugc/id_putri_thumb.webp" alt="" width="40" height="40" />
+          <span class="ava-dot" aria-hidden="true"></span>
+        </div>
+        <div class="user-meta">
+          <div class="user-name" id="userName">Putri, 24</div>
+          <div class="user-sub" id="userSub">Lagi online · di sekitar kamu</div>
+        </div>
+      </div>
+      <span class="age-pill">18+</span>
+    </a>
+
+    <article class="chat-card">
+      <div class="media-grid">
+        <a id="heroHref" class="hero-slot" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <img id="heroImg" src="/assets/ugc/id_putri.webp" alt="" fetchpriority="high" decoding="async" />
+          <span class="hero-tag" id="heroTag">Aktif sekarang</span>
+        </a>
+        <a id="lockHref" class="lock-slot" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <img id="lockImg" src="/assets/ugc/id_ayu.webp" alt="" decoding="async" />
+          <div class="lock-overlay">
+            <span class="lock-icon">18+</span>
+            <span class="lock-title">+3 foto</span>
+            <span class="lock-sub">Ketuk buat buka</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="chat-body">
+        <div class="time-sep">Baru saja</div>
+
+        <a id="bubbleHref" class="bubble" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <span id="msgText">“Hai! Lagi santai tapi gabut banget nih. Kamu juga di sekitar sini? Mau temenin aku ngobrol sebentar? Privasi aman, nggak ribet.”</span>
+          <div class="bubble-meta">
+            <span>Chat pribadi · 18+</span>
+            <span>Sekarang ✓✓</span>
+          </div>
+        </a>
+
+        <div class="qr-row">
+          <a id="qr1Href" class="qr-chip" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">Hai, boleh ngobrol?</a>
+          <a id="qr2Href" class="qr-chip" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">Yuk, aku lagi santai</a>
+        </div>
+
+        <a id="ctaHref" class="cta" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <span id="ctaText">YA, SAYA 18+ · BALAS SEKARANG</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+
+        <a id="replyHref" class="reply-bar" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+          <span id="replyHint">Balas pesan Putri...</span>
+          <span class="reply-send">Kirim</span>
+        </a>
+      </div>
+    </article>
+
+    <a id="peersHref" class="peers-strip" href="https://4xth8.bemobtrcks.com/click/1" rel="noopener">
+      <div class="peers-left">
+        <div class="avas">
+          <img src="/assets/ugc/id_ayu_thumb.webp" alt="" width="28" height="28" />
+          <img src="/assets/ugc/id_rina_thumb.webp" alt="" width="28" height="28" />
+          <img src="/assets/ugc/id_nadia_thumb.webp" alt="" width="28" height="28" />
+        </div>
+        <span class="peers-txt" id="peersTxt">+21 cewek online di sekitar sini</span>
+      </div>
+      <span class="peers-go">Lihat &rsaquo;</span>
+    </a>
+
+    <footer class="foot">
+      <div>Foto hanya ilustrasi. Halaman ini khusus usia 18+ dan mengarahkan ke layanan kencan mitra.</div>
+      <div class="foot-links">
+        <button type="button" data-legal="privacy">Privasi</button>
+        <button type="button" data-legal="terms">Syarat</button>
+        <button type="button" data-legal="contact">Kontak</button>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="modalTitle">Informasi</h3>
+      <p id="modalBody"></p>
+      <button type="button" id="modalClose">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var BEMOB_BASE = 'https://4xth8.bemobtrcks.com/click/1';
+      var PERSONAS = {
+        putri: {
+          name: 'Putri, 24',
+          shortName: 'Putri',
+          img: '/assets/ugc/id_putri.webp',
+          thumb: '/assets/ugc/id_putri_thumb.webp',
+          lock: '/assets/ugc/id_ayu.webp',
+          msgDay: '“Hai! Lagi santai tapi gabut banget nih. Kamu juga {loc}? Mau temenin aku ngobrol sebentar? Privasi aman, nggak ribet.”',
+          msgEve: '“Hai! Malam ini lagi kosong & gabut banget nih. Kamu juga {loc}? Mau temenin aku ngobrol santai? Privasi aman, nggak ribet.”'
+        },
+        ayu: {
+          name: 'Ayu, 25',
+          shortName: 'Ayu',
+          img: '/assets/ugc/id_ayu.webp',
+          thumb: '/assets/ugc/id_ayu_thumb.webp',
+          lock: '/assets/ugc/id_putri.webp',
+          msgDay: '“Hai! Lagi free nih {loc}, bosan banget. Mau chat-an santai sebentar? Privasi aman kok.”',
+          msgEve: '“Belum tidur nih {loc}. Kalau kamu juga lagi santai (18+), yuk ngobrol sebentar. Nggak ribet.”'
+        }
+      };
+
+      var CITIES = {
+        jakarta: 'Jakarta',
+        dkijakarta: 'Jakarta',
+        jakartapusat: 'Jakarta Pusat',
+        centraljakarta: 'Jakarta Pusat',
+        jakartaselatan: 'Jakarta Selatan',
+        southjakarta: 'Jakarta Selatan',
+        jakartabarat: 'Jakarta Barat',
+        westjakarta: 'Jakarta Barat',
+        jakartatimur: 'Jakarta Timur',
+        eastjakarta: 'Jakarta Timur',
+        jakartautara: 'Jakarta Utara',
+        northjakarta: 'Jakarta Utara',
+        surabaya: 'Surabaya',
+        bandung: 'Bandung',
+        medan: 'Medan',
+        bekasi: 'Bekasi',
+        tangerang: 'Tangerang',
+        tangerangselatan: 'Tangerang Selatan',
+        southtangerang: 'Tangerang Selatan',
+        depok: 'Depok',
+        semarang: 'Semarang',
+        palembang: 'Palembang',
+        makassar: 'Makassar',
+        ujungpandang: 'Makassar',
+        bogor: 'Bogor',
+        malang: 'Malang',
+        yogyakarta: 'Jogja',
+        jogja: 'Jogja',
+        denpasar: 'Denpasar',
+        kuta: 'Bali',
+        badung: 'Bali',
+        bali: 'Bali',
+        batam: 'Batam',
+        pekanbaru: 'Pekanbaru',
+        balikpapan: 'Balikpapan',
+        bandarlampung: 'Bandar Lampung',
+        lampung: 'Bandar Lampung',
+        padang: 'Padang',
+        surakarta: 'Solo',
+        solo: 'Solo',
+        banjarmasin: 'Banjarmasin',
+        samarinda: 'Samarinda',
+        manado: 'Manado',
+        pontianak: 'Pontianak',
+        cimahi: 'Cimahi',
+        tasikmalaya: 'Tasikmalaya',
+        serang: 'Serang',
+        cilegon: 'Cilegon',
+        cirebon: 'Cirebon',
+        mataram: 'Mataram',
+        jambi: 'Jambi',
+        bengkulu: 'Bengkulu',
+        kupang: 'Kupang',
+        ambon: 'Ambon',
+        jayapura: 'Jayapura',
+        kediri: 'Kediri',
+        sidoarjo: 'Sidoarjo',
+        gresik: 'Gresik',
+        karawang: 'Karawang',
+        cikarang: 'Cikarang',
+        sukabumi: 'Sukabumi',
+        purwokerto: 'Purwokerto',
+        tegal: 'Tegal',
+        pekalongan: 'Pekalongan',
+        magelang: 'Magelang',
+        salatiga: 'Salatiga',
+        probolinggo: 'Probolinggo',
+        pasuruan: 'Pasuruan',
+        madiun: 'Madiun',
+        blitar: 'Blitar',
+        jember: 'Jember',
+        banyuwangi: 'Banyuwangi',
+        bandaaceh: 'Banda Aceh',
+        binjai: 'Binjai',
+        pematangsiantar: 'Pematangsiantar',
+        dumai: 'Dumai',
+        palangkaraya: 'Palangkaraya',
+        palu: 'Palu',
+        kendari: 'Kendari',
+        gorontalo: 'Gorontalo',
+        ternate: 'Ternate',
+        sorong: 'Sorong'
+      };
+
+      var BAD_CITY = {
+        unknown: 1, none: 1, 'null': 1, undefined: 1, na: 1, city: 1, other: 1,
+        indonesia: 1, id: 1, asia: 1, southeastasia: 1, java: 1, jawa: 1,
+        sumatra: 1, sumatera: 1, kalimantan: 1, sulawesi: 1, papua: 1
+      };
+
+      function norm(s) {
+        var str = String(s || '');
+        return (str.normalize ? str.normalize('NFD') : str)
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '');
+      }
+
+      function parseParams() {
+        var out = {};
+        try {
+          var sp = new URLSearchParams(location.search);
+          sp.forEach(function (v, k) {
+            var lk = (k || '').toLowerCase();
+            var tv = (v || '').trim();
+            if (tv && tv.indexOf('{') === -1 && tv.indexOf('}') === -1 && !out[lk]) out[lk] = tv;
+          });
+        } catch (e) {}
+        return out;
+      }
+
+      function beacon(ev) {
+        try {
+          var u = '/t/' + ev + '?r=' + Math.random().toString(36).slice(2, 9);
+          if (window.fetch) {
+            fetch(u, { method: 'GET', keepalive: true, cache: 'no-store', credentials: 'omit' }).catch(function () {});
+          } else {
+            var i = new Image();
+            i.src = u;
+          }
+        } catch (e) {}
+      }
+
+      var q = parseParams();
+      // Only override default persona when explicit ?look= is provided (avoids double-downloading hero WebP)
+      var lookKey = PERSONAS[norm(q.look)] ? norm(q.look) : 'putri';
+      var persona = PERSONAS[lookKey] || PERSONAS.putri;
+
+      var rawCity = (q.city || '').split(',')[0].trim();
+      var cleanedRaw = rawCity.replace(/^(kota|kabupaten|kab\.?)\s+/i, '').trim();
+      var cKey = norm(cleanedRaw);
+      var cHit = cKey && !BAD_CITY[cKey] ? CITIES[cKey] : null;
+      var hasCity = Boolean(cHit || (cleanedRaw && cKey.length >= 3 && !BAD_CITY[cKey]));
+      var cityDisplay = cHit || (hasCity ? cleanedRaw : 'di sekitar kamu');
+      var cityLoc = hasCity ? ('di ' + cityDisplay) : 'di sekitar sini';
+
+      var peersCnt = 21;
+      if (cityDisplay.indexOf('Jakarta') === 0) peersCnt = 38;
+      else if (cityDisplay === 'Surabaya' || cityDisplay === 'Bandung' || cityDisplay === 'Medan') peersCnt = 29;
+      else if (cityDisplay === 'Bekasi' || cityDisplay === 'Tangerang' || cityDisplay === 'Tangerang Selatan' || cityDisplay === 'Depok' || cityDisplay === 'Semarang' || cityDisplay === 'Makassar') peersCnt = 25;
+
+      var hr = new Date().getHours();
+      var isEve = hr >= 18 || hr < 5;
+      var msgTemplate = isEve ? persona.msgEve : persona.msgDay;
+
+      if (persona !== PERSONAS.putri) {
+        document.getElementById('heroImg').src = persona.img;
+        document.getElementById('avaImg').src = persona.thumb;
+        document.getElementById('lockImg').src = persona.lock;
+      }
+      document.getElementById('userName').textContent = persona.name;
+      document.getElementById('userSub').textContent = 'Lagi online · ' + cityDisplay;
+      document.getElementById('msgText').textContent = msgTemplate.replace('{loc}', cityLoc);
+      document.getElementById('replyHint').textContent = 'Balas pesan ' + persona.shortName + '...';
+      document.getElementById('peersTxt').textContent = '+' + peersCnt + ' cewek online ' + cityLoc;
+
+      // Build clean BeMob click URL (strictly ONLY bemobdata, zero duplicate cid)
+      var clickUrl = BEMOB_BASE;
+      if (q.bemobdata) {
+        clickUrl = BEMOB_BASE + '?bemobdata=' + encodeURIComponent(q.bemobdata);
+      }
+      ['topHref', 'heroHref', 'lockHref', 'bubbleHref', 'qr1Href', 'qr2Href', 'ctaHref', 'replyHref', 'peersHref'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.href = clickUrl;
+        el.addEventListener('click', function () {
+          beacon('idchat-cta');
+        });
+      });
+
+      beacon('idchat-view');
+
+      var LEGAL = {
+        privacy: ['Kebijakan Privasi', 'Halaman ini tidak mengumpulkan data pribadi atau alamat email. Setelah dialihkan ke layanan kencan mitra, kebijakan privasi operator mitra yang berlaku.'],
+        terms: ['Syarat & Ketentuan (18+)', 'Layanan ini khusus untuk pengguna berusia 18 tahun ke atas. Foto yang ditampilkan hanya sebagai ilustrasi dan halaman ini mengarahkan ke penawaran mitra.'],
+        contact: ['Kontak', 'Untuk pertanyaan atau laporan, hubungi kami melalui email: kontakt@bliskopl.online.']
+      };
+      var bg = document.getElementById('modalBg');
+      document.querySelectorAll('[data-legal]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = LEGAL[btn.getAttribute('data-legal')];
+          if (!item) return;
+          document.getElementById('modalTitle').textContent = item[0];
+          document.getElementById('modalBody').textContent = item[1];
+          bg.classList.add('open');
+        });
+      });
+      document.getElementById('modalClose').addEventListener('click', function () { bg.classList.remove('open'); });
+      bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.remove('open'); });
+    })();
+  </script>
+</body>
+</html>

@@ -63,6 +63,14 @@
       "destination": "/pl-chat.html"
     },
     {
+      "source": "/id-chat",
+      "destination": "/id-chat.html"
+    },
+    {
+      "source": "/id-chat/",
+      "destination": "/id-chat.html"
+    },
+    {
       "source": "/",
       "has": [
         {
